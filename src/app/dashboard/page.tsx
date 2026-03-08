@@ -35,7 +35,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 text-primary font-bold text-[10px] md:text-xs tracking-widest uppercase">
             <Crown className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500 animate-bounce" /> Pathshala Pro Student
           </div>
-          <h1 className="text-2xl md:text-4xl font-headline font-bold text-white tracking-tight leading-tight">Namaste, Student!</h1>
+          <h1 className="text-2xl md:text-4xl font-headline font-bold text-slate-900 tracking-tight leading-tight">Namaste, Student!</h1>
           <p className="text-muted-foreground max-w-lg text-sm md:text-lg leading-relaxed">
             Your personalized AI Roadmap is ready. You're mastering <strong>Calculus</strong> faster than 85% of your peers.
           </p>
@@ -46,7 +46,7 @@ export default function DashboardPage() {
               </Link>
             </Button>
             <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95">Resume Last Session</Button>
-            <Button variant="outline" className="rounded-full px-5 h-10 text-xs md:text-sm border-white/10 hover:bg-white/5 transition-all">View Weak Topics</Button>
+            <Button variant="outline" className="rounded-full px-5 h-10 text-xs md:text-sm border-slate-200 hover:bg-slate-50 transition-all hover:scale-105 active:scale-95">View Weak Topics</Button>
           </div>
         </div>
       </section>
@@ -55,7 +55,7 @@ export default function DashboardPage() {
       <section className="space-y-4 md:space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg md:text-2xl font-headline font-bold">AI Startup Hub</h2>
-          <Link href="/dashboard/doubt-solver" className="text-xs text-primary flex items-center gap-1 hover:underline group">
+          <Link href="/dashboard/doubt-solver" className="text-xs text-primary font-bold flex items-center gap-1 hover:underline group tap-scale">
             Explore AI Features <ChevronRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -79,9 +79,9 @@ export default function DashboardPage() {
           {/* AI Recommended Study */}
           <section className="space-y-4">
             <h2 className="text-lg md:text-xl font-headline font-bold flex items-center gap-2">
-              <Star className="h-4 w-4 md:h-5 md:w-5 text-accent fill-accent/20 animate-spin-slow" /> AI Recommended Study
+              <Star className="h-4 w-4 md:h-5 md:w-5 text-accent fill-accent/20 animate-[spin_10s_linear_infinite]" /> AI Recommended Study
             </h2>
-            <div className="grid gap-3 md:grid-gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 md:gap-4 sm:grid-cols-2">
               <RecommendationCard 
                 title="Advanced Trigonometry" 
                 desc="Master SOH CAH TOA with AI visual diagrams."
@@ -104,7 +104,7 @@ export default function DashboardPage() {
             <h2 className="text-lg md:text-xl font-headline font-bold flex items-center gap-2">
               <TrendingUp className="h-4 w-4 md:h-5 md:w-5 text-primary" /> Learning Velocity
             </h2>
-            <Card className="glass-card border-white/5 bg-background/20 p-6 md:p-8 rounded-2xl md:rounded-[2rem]">
+            <Card className="glass-card border-slate-100 bg-white/40 p-6 md:p-8 rounded-2xl md:rounded-[2rem] hover-lift">
               <div className="space-y-6">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <div className="space-y-1">
@@ -128,12 +128,12 @@ export default function DashboardPage() {
 
         {/* Sidebar Widgets */}
         <div className="space-y-6 md:space-y-8">
-          <Card className="glass-card border-primary/20 bg-primary/5 rounded-2xl md:rounded-[2rem] overflow-hidden hover-lift">
+          <Card className="glass-card border-primary/10 bg-primary/[0.02] rounded-2xl md:rounded-[2rem] overflow-hidden hover-lift">
             <CardHeader className="p-5 md:p-6 pb-0 md:pb-0">
               <CardTitle className="text-base md:text-lg">Recent AI Doubt</CardTitle>
             </CardHeader>
             <CardContent className="p-5 md:p-6 space-y-4">
-              <div className="p-3 md:p-4 bg-background/50 rounded-xl border border-white/5 text-[11px] md:text-xs italic text-muted-foreground leading-relaxed">
+              <div className="p-3 md:p-4 bg-white/80 rounded-xl border border-slate-100 text-[11px] md:text-xs italic text-muted-foreground leading-relaxed shadow-sm">
                 "Explain the Heisenberg Uncertainty Principle like I'm 10..."
               </div>
               <div className="flex items-center gap-3">
@@ -141,12 +141,14 @@ export default function DashboardPage() {
                   <AvatarImage src="https://picsum.photos/seed/ai-bot/32/32" />
                 </Avatar>
                 <div className="flex-1">
-                  <p className="text-[9px] font-bold text-primary uppercase">AI Tutor Response</p>
-                  <p className="text-[11px] md:text-xs font-medium">Imagine trying to take a picture of a bee that never stops...</p>
+                  <p className="text-[9px] font-bold text-primary uppercase tracking-tighter">AI Tutor Response</p>
+                  <p className="text-[11px] md:text-xs font-medium text-slate-700">Imagine trying to take a picture of a bee that never stops...</p>
                 </div>
               </div>
-              <Button variant="ghost" className="w-full text-[11px] text-primary h-8 transition-colors hover:bg-primary/10" asChild>
-                <Link href="/dashboard/doubt-solver">Continue Conversation <ChevronRight className="ml-1 h-3 w-3" /></Link>
+              <Button variant="ghost" className="w-full text-[11px] text-primary font-bold h-9 transition-all hover:bg-primary/5 tap-scale" asChild>
+                <Link href="/dashboard/doubt-solver" className="flex items-center justify-center gap-1">
+                  Continue Conversation <ChevronRight className="h-3 w-3" />
+                </Link>
               </Button>
             </CardContent>
           </Card>
@@ -159,12 +161,12 @@ export default function DashboardPage() {
 function ToolCategoryCard({ icon, title, color, url }: { icon: React.ReactNode, title: string, color: string, url: string }) {
   return (
     <Link href={url} className="tap-scale">
-      <Card className="glass-card border-white/5 bg-background/40 hover:bg-white/10 transition-all group cursor-pointer border-none shadow-md h-full hover-lift">
+      <Card className="glass-card border-transparent bg-white/60 hover:bg-white transition-all group cursor-pointer border-none shadow-sm h-full hover-lift">
         <CardContent className="p-3 md:p-4 flex flex-col items-center justify-center gap-2 md:gap-3 text-center">
-          <div className={`h-10 w-10 md:h-12 md:w-12 rounded-xl md:rounded-2xl bg-white/5 flex items-center justify-center text-xl md:text-2xl ${color} group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shadow-inner`}>
+          <div className={`h-10 w-10 md:h-12 md:w-12 rounded-xl md:rounded-2xl bg-slate-50 flex items-center justify-center text-xl md:text-2xl ${color} group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 shadow-inner`}>
             {icon}
           </div>
-          <p className="text-[10px] md:text-xs font-bold tracking-tight leading-tight group-hover:text-white transition-colors">{title}</p>
+          <p className="text-[10px] md:text-xs font-bold tracking-tight text-slate-600 group-hover:text-primary transition-colors">{title}</p>
         </CardContent>
       </Card>
     </Link>
@@ -173,19 +175,19 @@ function ToolCategoryCard({ icon, title, color, url }: { icon: React.ReactNode, 
 
 function RecommendationCard({ title, desc, subject, type, icon }: any) {
   return (
-    <div className="p-4 md:p-6 rounded-2xl md:rounded-[2rem] bg-card border border-white/5 hover:border-primary/40 transition-all group cursor-pointer shadow-xl relative overflow-hidden flex flex-col h-full hover-lift">
-      <div className="absolute top-0 right-0 p-3 md:p-4 opacity-5 group-hover:opacity-10 transition-all group-hover:rotate-12 group-hover:scale-150">
+    <div className="p-4 md:p-6 rounded-2xl md:rounded-[2rem] bg-white border border-slate-100 hover:border-primary/30 transition-all group cursor-pointer shadow-sm relative overflow-hidden flex flex-col h-full hover-lift">
+      <div className="absolute top-0 right-0 p-3 md:p-4 opacity-[0.03] group-hover:opacity-[0.08] transition-all group-hover:rotate-12 group-hover:scale-150">
         {icon}
       </div>
-      <div className="h-8 w-8 md:h-10 md:w-10 rounded-lg md:rounded-xl bg-background flex items-center justify-center mb-3 md:mb-4 group-hover:scale-110 group-hover:rotate-3 transition-all shadow-inner">
+      <div className="h-8 w-8 md:h-10 md:w-10 rounded-lg md:rounded-xl bg-slate-50 flex items-center justify-center mb-3 md:mb-4 group-hover:scale-110 group-hover:-rotate-3 transition-all shadow-inner">
         {icon}
       </div>
-      <h4 className="text-xs md:text-sm font-bold leading-tight mb-1">{title}</h4>
+      <h4 className="text-xs md:text-sm font-bold leading-tight mb-1 text-slate-800">{title}</h4>
       <p className="text-[10px] md:text-xs text-muted-foreground mb-4 line-clamp-2 leading-relaxed">{desc}</p>
       <div className="flex items-center justify-between mt-auto">
         <div className="flex flex-col">
-           <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">{subject}</span>
-           <Badge variant="outline" className="text-[8px] px-1.5 h-3.5 border-white/10 w-fit mt-1 group-hover:bg-primary/10 transition-colors">{type}</Badge>
+           <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{subject}</span>
+           <Badge variant="outline" className="text-[8px] px-1.5 h-3.5 border-slate-100 bg-slate-50/50 w-fit mt-1 group-hover:bg-primary/10 group-hover:text-primary transition-colors">{type}</Badge>
         </div>
         <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-primary opacity-0 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all">
           <ArrowUpRight size={12} />
