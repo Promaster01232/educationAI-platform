@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -46,7 +47,6 @@ import {
   LineChart,
   Calendar,
   Mic,
-  Camera,
   Globe,
   Settings,
   User,
@@ -61,7 +61,6 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, useUser, initiateSignOut } from "@/firebase";
-import { Button } from "@/components/ui/button";
 
 const navGroups = [
   {
@@ -88,14 +87,6 @@ const navGroups = [
         children: [
           { title: "AI Math Solver", url: "/dashboard/doubt-solver?cat=math" },
           { title: "AI Physics Solver", url: "/dashboard/doubt-solver?cat=physics" },
-        ]
-      },
-      {
-        title: "AI Vision (Scanner)",
-        icon: Camera,
-        children: [
-          { title: "Photo Solver", url: "/dashboard/doubt-solver?mode=scan" },
-          { title: "Diagram Scanner", url: "/dashboard/doubt-solver?mode=diagram-scan" },
         ]
       },
       {
@@ -194,13 +185,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     setMounted(true);
-    // Initialize theme from localStorage
     const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
     if (savedTheme) {
       setTheme(savedTheme);
       document.documentElement.classList.toggle('dark', savedTheme === 'dark');
     } else {
-      // Default to dark for premium Pathshala feel
       document.documentElement.classList.add('dark');
       localStorage.setItem('theme', 'dark');
     }
