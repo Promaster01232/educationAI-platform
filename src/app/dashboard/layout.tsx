@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -68,7 +67,6 @@ const navGroups = [
   {
     label: "Overview",
     items: [
-      { title: "Home", icon: Home, url: "/" },
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
     ]
   },
@@ -76,180 +74,182 @@ const navGroups = [
     label: "📚 Study Material",
     items: [
       {
-        title: "Digital Library",
+        title: "Library & Books",
         icon: Book,
         children: [
           { title: "Class 1–5 Books", url: "/dashboard/library?cat=class-1-5" },
           { title: "Class 6–8 Books", url: "/dashboard/library?cat=class-6-8" },
           { title: "Class 9–10 Books", url: "/dashboard/library?cat=class-9-10" },
           { title: "Class 11–12 Books", url: "/dashboard/library?cat=class-11-12" },
-          { title: "NCERT Official", url: "/dashboard/library?cat=ncert" },
-          { title: "Revision Notes", url: "/dashboard/smart-notes" },
+          { title: "NCERT Books", url: "/dashboard/library?cat=ncert" },
           { title: "PDF Library", url: "/dashboard/library" },
-          { title: "Chapter Study", url: "/dashboard/library?mode=chapter" },
-          { title: "Important Qs", url: "/dashboard/library?mode=important" },
+          { title: "Chapter Wise Study", url: "/dashboard/library?mode=chapter" },
+          { title: "Important Questions", url: "/dashboard/library?mode=important" },
         ]
       }
     ]
   },
   {
-    label: "🤖 AI Intelligence",
+    label: "🤖 AI Study Tools",
     items: [
       {
-        title: "AI Learning",
+        title: "AI Learning Tools",
         icon: Brain,
         children: [
-          { title: "Doubt Solver", url: "/dashboard/doubt-solver" },
-          { title: "Homework Helper", url: "/dashboard/doubt-solver?mode=homework" },
-          { title: "Topic Explainer", url: "/dashboard/concept-explainer" },
-          { title: "Concept Simplifier", url: "/dashboard/concept-explainer?mode=simplify" },
-          { title: "Example Gen", url: "/dashboard/concept-explainer?mode=examples" },
-          { title: "Diagram Gen", url: "/dashboard/concept-explainer?mode=diagram" },
+          { title: "AI Doubt Solver", url: "/dashboard/doubt-solver" },
+          { title: "AI Homework Helper", url: "/dashboard/doubt-solver?mode=homework" },
+          { title: "AI Topic Explainer", url: "/dashboard/concept-explainer" },
+          { title: "AI Concept Simplifier", url: "/dashboard/concept-explainer?mode=simplify" },
+          { title: "AI Example Generator", url: "/dashboard/concept-explainer?mode=examples" },
+          { title: "AI Diagram Generator", url: "/dashboard/concept-explainer?mode=diagram" },
         ]
       },
       {
-        title: "AI Solver",
+        title: "AI Problem Solver",
         icon: Calculator,
         children: [
-          { title: "Math Solver", url: "/dashboard/doubt-solver?cat=math" },
-          { title: "Physics Solver", url: "/dashboard/doubt-solver?cat=physics" },
-          { title: "Chemistry Solver", url: "/dashboard/doubt-solver?cat=chemistry" },
-          { title: "Biology Solver", url: "/dashboard/doubt-solver?cat=biology" },
-          { title: "Statistics Solver", url: "/dashboard/doubt-solver?cat=stats" },
+          { title: "AI Math Solver", url: "/dashboard/doubt-solver?cat=math" },
+          { title: "AI Physics Solver", url: "/dashboard/doubt-solver?cat=physics" },
+          { title: "AI Chemistry Solver", url: "/dashboard/doubt-solver?cat=chemistry" },
+          { title: "AI Biology Solver", url: "/dashboard/doubt-solver?cat=biology" },
+          { title: "AI Statistics Solver", url: "/dashboard/doubt-solver?cat=stats" },
         ]
       },
       {
-        title: "AI Vision",
+        title: "AI Vision (Scanner)",
         icon: Camera,
         children: [
-          { title: "Photo Solve", url: "/dashboard/doubt-solver?mode=scan" },
-          { title: "Detection", url: "/dashboard/doubt-solver?mode=detect" },
-          { title: "Step-by-Step", url: "/dashboard/doubt-solver?mode=steps" },
+          { title: "Photo se Question Solve", url: "/dashboard/doubt-solver?mode=scan" },
+          { title: "AI Question Detection", url: "/dashboard/doubt-solver?mode=detect" },
           { title: "Handwriting Reader", url: "/dashboard/doubt-solver?mode=handwriting" },
+          { title: "Diagram Scanner", url: "/dashboard/doubt-solver?mode=diagram-scan" },
         ]
       },
       {
-        title: "AI Writer",
+        title: "AI Writing Tools",
         icon: PenTool,
         children: [
-          { title: "Essay Writer", url: "/dashboard/writing?tool=essay" },
-          { title: "Paragraph Writer", url: "/dashboard/writing?tool=paragraph" },
-          { title: "Story Writer", url: "/dashboard/writing?tool=story" },
-          { title: "Summary Maker", url: "/dashboard/writing?tool=summary" },
-          { title: "Grammar Checker", url: "/dashboard/writing?tool=grammar" },
+          { title: "AI Essay Writer", url: "/dashboard/writing?tool=essay" },
+          { title: "AI Paragraph Writer", url: "/dashboard/writing?tool=paragraph" },
+          { title: "AI Story Writer", url: "/dashboard/writing?tool=story" },
+          { title: "AI Summary Maker", url: "/dashboard/writing?tool=summary" },
+          { title: "AI Grammar Checker", url: "/dashboard/writing?tool=grammar" },
         ]
       },
       {
-        title: "AI Voice",
+        title: "AI Voice Tools",
         icon: Mic,
         children: [
-          { title: "Voice Tutor", url: "/dashboard/voice?mode=tutor" },
-          { title: "Voice Q&A", url: "/dashboard/voice?mode=qa" },
-          { title: "Text-to-Speech", url: "/dashboard/voice?mode=tts" },
-          { title: "Speech-to-Text", url: "/dashboard/voice?mode=stt" },
+          { title: "AI Voice Tutor", url: "/dashboard/voice?mode=tutor" },
+          { title: "AI Voice Q&A", url: "/dashboard/voice?mode=qa" },
+          { title: "AI Text-to-Speech", url: "/dashboard/voice?mode=tts" },
+          { title: "AI Speech-to-Text", url: "/dashboard/voice?mode=stt" },
         ]
       }
     ]
   },
   {
-    label: "📊 Performance",
+    label: "📊 Analysis & Planning",
     items: [
       {
         title: "AI Analysis",
         icon: LineChart,
         children: [
-          { title: "Weak Topic Finder", url: "/dashboard/analysis?tab=weak" },
-          { title: "Performance Stats", url: "/dashboard/analysis?tab=perf" },
-          { title: "Progress Tracker", url: "/dashboard/analysis?tab=progress" },
-          { title: "Smart Recs", url: "/dashboard/analysis?tab=rec" },
+          { title: "AI Weak Topic Finder", url: "/dashboard/analysis?tab=weak" },
+          { title: "AI Performance Analysis", url: "/dashboard/analysis?tab=perf" },
+          { title: "AI Progress Tracker", url: "/dashboard/analysis?tab=progress" },
+          { title: "AI Smart Recommendation", url: "/dashboard/analysis?tab=rec" },
         ]
       },
       {
-        title: "Exam Tools",
+        title: "Practice & Tests",
         icon: ClipboardList,
         children: [
-          { title: "Chapter Quiz", url: "/dashboard/quiz-generator?mode=chapter" },
-          { title: "Daily Practice", url: "/dashboard/quiz-generator?mode=dpq" },
+          { title: "Chapter Wise Quiz", url: "/dashboard/quiz-generator?mode=chapter" },
+          { title: "Daily Practice Questions", url: "/dashboard/quiz-generator?mode=dpq" },
           { title: "Mock Tests", url: "/dashboard/quiz-generator?mode=mock" },
-          { title: "Prev Year Qs", url: "/dashboard/quiz-generator?mode=pyq" },
-          { title: "Paper Generator", url: "/dashboard/quiz-generator?mode=paper" },
-          { title: "Question Predictor", url: "/dashboard/quiz-generator?mode=predict" },
+          { title: "Previous Year Questions", url: "/dashboard/quiz-generator?mode=pyq" },
+          { title: "AI Mock Test Generator", url: "/dashboard/quiz-generator?mode=gen" },
+          { title: "AI Important Q Predictor", url: "/dashboard/quiz-generator?mode=predict" },
         ]
       },
       {
-        title: "Planner",
+        title: "Study Planning",
         icon: Calendar,
         children: [
           { title: "Daily Study Plan", url: "/dashboard/planner?mode=daily" },
-          { title: "Exam Strategy", url: "/dashboard/planner?mode=strategy" },
-          { title: "Revision Plan", url: "/dashboard/planner?mode=revision" },
-          { title: "Countdown", url: "/dashboard/planner?mode=countdown" },
+          { title: "AI Exam Strategy", url: "/dashboard/planner?mode=strategy" },
+          { title: "AI Revision Planner", url: "/dashboard/planner?mode=revision" },
+          { title: "Exam Countdown", url: "/dashboard/planner?mode=countdown" },
         ]
       }
     ]
   },
   {
-    label: "💼 Career & Jobs",
+    label: "💼 Job & Career",
     items: [
       {
-        title: "Job Prep",
+        title: "Job Preparation",
         icon: Briefcase,
         children: [
-          { title: "SSC Prep", url: "/dashboard/exam-prep?cat=ssc" },
-          { title: "Railway Prep", url: "/dashboard/exam-prep?cat=railway" },
-          { title: "Banking Prep", url: "/dashboard/exam-prep?cat=banking" },
-          { title: "UPSC Prep", url: "/dashboard/exam-prep?cat=upsc" },
+          { title: "SSC Preparation", url: "/dashboard/exam-prep?cat=ssc" },
+          { title: "Railway Preparation", url: "/dashboard/exam-prep?cat=railway" },
+          { title: "Banking Preparation", url: "/dashboard/exam-prep?cat=banking" },
+          { title: "UPSC Preparation", url: "/dashboard/exam-prep?cat=upsc" },
           { title: "Police Exam", url: "/dashboard/exam-prep?cat=police" },
+          { title: "Other Competitive Exams", url: "/dashboard/exam-prep?cat=other" },
         ]
       },
       {
-        title: "Career AI",
+        title: "AI Career Tools",
         icon: Target,
         children: [
-          { title: "Career Advisor", url: "/dashboard/career?mode=advisor" },
-          { title: "Resume Builder", url: "/dashboard/career?mode=resume" },
-          { title: "Interview AI", url: "/dashboard/career?mode=interview" },
-          { title: "Skills Boost", url: "/dashboard/career?mode=skills" },
+          { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
+          { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
+          { title: "AI Interview Practice", url: "/dashboard/career?mode=interview" },
+          { title: "AI Skill Suggestion", url: "/dashboard/career?mode=skills" },
         ]
       },
       {
-        title: "Languages",
+        title: "Language Tools",
         icon: Globe,
         children: [
           { title: "Hindi ↔ English", url: "/dashboard/language?mode=hi-en" },
-          { title: "Vocab Builder", url: "/dashboard/language?mode=vocab" },
-          { title: "Pronunciation", url: "/dashboard/language?mode=coach" },
+          { title: "Vocabulary Builder", url: "/dashboard/language?mode=vocab" },
+          { title: "Pronunciation Coach", url: "/dashboard/language?mode=coach" },
+          { title: "AI Translator", url: "/dashboard/language?mode=translator" },
         ]
       }
     ]
   },
   {
-    label: "👥 Community",
+    label: "👥 Community & Teachers",
     items: [
       {
         title: "Community",
         icon: Users,
         children: [
-          { title: "Forum", url: "/dashboard/community?tab=forum" },
+          { title: "Discussion Forum", url: "/dashboard/community?tab=forum" },
+          { title: "Ask Doubt", url: "/dashboard/community?tab=ask" },
           { title: "Group Study", url: "/dashboard/community?tab=groups" },
         ]
       },
       {
-        title: "Teachers",
+        title: "Teacher Section",
         icon: UserCheck,
         children: [
-          { title: "Upload Material", url: "/dashboard/teacher?action=upload" },
+          { title: "Upload Notes", url: "/dashboard/teacher?action=upload" },
           { title: "Create Test", url: "/dashboard/teacher?action=test" },
-          { title: "Track Students", url: "/dashboard/teacher?action=progress" },
+          { title: "Student Progress", url: "/dashboard/teacher?action=progress" },
         ]
       }
     ]
   },
   {
-    label: "Premium",
+    label: "Account & Premium",
     items: [
       {
-        title: "Membership",
+        title: "Courses & Premium",
         icon: Crown,
         children: [
           { title: "Paid Courses", url: "/dashboard/premium?tab=courses" },
@@ -257,7 +257,8 @@ const navGroups = [
           { title: "Certificates", url: "/dashboard/premium?tab=certs" },
         ]
       },
-      { title: "Settings", icon: Settings, url: "/dashboard/settings" },
+      { title: "My Account", icon: User, url: "/dashboard/settings" },
+      { title: "Settings", icon: Settings, url: "/dashboard/settings?tab=general" },
     ]
   }
 ];
@@ -270,7 +271,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setMounted(true);
   }, []);
 
-  // Prevent hydration mismatch by only rendering the sidebar-dependent tree after mount
   if (!mounted) {
     return <div className="min-h-screen bg-[#0a0c10]" />;
   }
@@ -384,7 +384,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
             </div>
           </header>
-          <main className="flex-1 p-4 lg:p-6 max-w-7xl mx-auto w-full overflow-x-hidden">
+          <main className="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full overflow-x-hidden">
             {children}
           </main>
         </SidebarInset>
