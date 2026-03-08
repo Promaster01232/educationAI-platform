@@ -25,29 +25,28 @@ import {
 } from "@/components/ui/collapsible";
 import { 
   BookOpen, 
-  HelpCircle, 
-  GraduationCap, 
-  LayoutDashboard, 
   BrainCircuit, 
   PenTool, 
-  Lightbulb, 
+  LayoutDashboard, 
   Search, 
   Bell, 
   ChevronRight, 
   Home, 
-  Rss, 
-  Star, 
-  Camera, 
-  FileText, 
-  Briefcase, 
-  StickyNote, 
-  Calendar, 
-  Languages, 
-  Users, 
-  UserCheck, 
-  Crown, 
+  Calculator,
+  LineChart,
+  Calendar,
+  Mic,
+  Camera,
+  Briefcase,
+  Languages,
+  GraduationCap,
+  Settings,
   User,
-  Settings
+  Star,
+  Rss,
+  Crown,
+  UserCheck,
+  Users
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -58,88 +57,107 @@ const navGroups = [
     items: [
       { title: "Home", icon: Home, url: "/" },
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
-      { title: "Latest Updates", icon: Rss, url: "/dashboard/updates" },
-      { title: "Recommended Study", icon: Star, url: "/dashboard/recommended" },
-    ]
-  },
-  {
-    label: "📚 Study Material",
-    items: [
-      {
-        title: "Books & Notes",
-        icon: BookOpen,
-        children: [
-          { title: "Class 1–5 Books", url: "/dashboard/library?cat=school-primary" },
-          { title: "Class 6–8 Books", url: "/dashboard/library?cat=school-middle" },
-          { title: "Class 9–10 Books", url: "/dashboard/library?cat=school-secondary" },
-          { title: "Class 11–12 Books", url: "/dashboard/library?cat=school-senior" },
-          { title: "PDF Library", url: "/dashboard/library?type=pdf" },
-        ]
-      }
     ]
   },
   {
     label: "🧠 AI Study Tools",
     items: [
       {
-        title: "AI Assistants",
+        title: "AI Learning Tools",
         icon: BrainCircuit,
         children: [
-          { title: "AI Doubt Solver", url: "/dashboard/doubt-solver" },
-          { title: "AI Homework Helper", url: "/dashboard/homework-helper" },
-          { title: "AI Math Solver", url: "/dashboard/math-solver" },
-          { title: "AI Essay Writer", url: "/dashboard/essay-writer" },
-          { title: "AI Coding Helper", url: "/dashboard/coding-helper" },
+          { title: "AI Topic Explainer", url: "/dashboard/concept-explainer" },
+          { title: "AI Concept Simplifier", url: "/dashboard/concept-explainer?mode=simplify" },
+          { title: "AI Example Generator", url: "/dashboard/concept-explainer?mode=examples" },
+          { title: "AI Diagram Generator", url: "/dashboard/concept-explainer?mode=diagram" },
         ]
       },
       {
-        title: "AI Visual Solver",
-        icon: Camera,
+        title: "AI Writing Tools",
+        icon: PenTool,
         children: [
-          { title: "Photo se Question", url: "/dashboard/doubt-solver?mode=scan" },
-          { title: "Diagram Explanation", url: "/dashboard/concept-explainer?mode=diagram" },
+          { title: "AI Essay Writer", url: "/dashboard/writing?tool=essay" },
+          { title: "AI Paragraph Writer", url: "/dashboard/writing?tool=paragraph" },
+          { title: "AI Story Writer", url: "/dashboard/writing?tool=story" },
+          { title: "AI Grammar Checker", url: "/dashboard/writing?tool=grammar" },
+          { title: "AI Summary Maker", url: "/dashboard/writing?tool=summary" },
+        ]
+      },
+      {
+        title: "AI Problem Solver",
+        icon: Calculator,
+        children: [
+          { title: "AI Math Solver", url: "/dashboard/doubt-solver?cat=math" },
+          { title: "AI Physics Solver", url: "/dashboard/doubt-solver?cat=physics" },
+          { title: "AI Chemistry Solver", url: "/dashboard/doubt-solver?cat=chemistry" },
+          { title: "AI Statistics Solver", url: "/dashboard/doubt-solver?cat=stats" },
+        ]
+      },
+      {
+        title: "AI Voice & Image",
+        icon: Mic,
+        children: [
+          { title: "AI Voice Tutor", url: "/dashboard/voice?mode=tutor" },
+          { title: "AI Question Scanner", url: "/dashboard/doubt-solver?mode=scan" },
+          { title: "AI Handwriting Reader", url: "/dashboard/doubt-solver?mode=handwriting" },
+          { title: "AI Text-to-Speech", url: "/dashboard/voice?mode=tts" },
         ]
       }
     ]
   },
   {
-    label: "📝 Practice & Tests",
+    label: "📊 Analysis & Planning",
     items: [
       {
-        title: "Tests",
-        icon: FileText,
+        title: "AI Study Analysis",
+        icon: LineChart,
         children: [
-          { title: "Chapter Wise Quiz", url: "/dashboard/quiz-generator" },
-          { title: "Mock Tests", url: "/dashboard/exam-prep" },
-          { title: "Previous Year Questions", url: "/dashboard/exam-prep?tab=pyq" },
-          { title: "Daily Practice (DPQ)", url: "/dashboard/exam-prep?tab=dpq" },
+          { title: "Weak Topic Finder", url: "/dashboard/analysis?tab=weak-topics" },
+          { title: "Performance Analysis", url: "/dashboard/analysis?tab=performance" },
+          { title: "Smart Recommendation", url: "/dashboard/analysis?tab=rec" },
+        ]
+      },
+      {
+        title: "AI Planning Tools",
+        icon: Calendar,
+        children: [
+          { title: "AI Study Planner", url: "/dashboard/planner?mode=study" },
+          { title: "AI Exam Strategy", url: "/dashboard/planner?mode=exam" },
+          { title: "AI Revision Planner", url: "/dashboard/planner?mode=revision" },
         ]
       }
     ]
   },
   {
-    label: "💼 Job Preparation",
+    label: "💼 Career & Exams",
     items: [
       {
-        title: "Competitive Exams",
+        title: "AI Career Tools",
         icon: Briefcase,
         children: [
-          { title: "SSC", url: "/dashboard/exam-prep?exam=ssc" },
-          { title: "Railway", url: "/dashboard/exam-prep?exam=railway" },
-          { title: "Banking", url: "/dashboard/exam-prep?exam=banking" },
-          { title: "UPSC", url: "/dashboard/exam-prep?exam=upsc" },
-          { title: "Police", url: "/dashboard/exam-prep?exam=police" },
+          { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
+          { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
+          { title: "AI Interview Practice", url: "/dashboard/career?mode=interview" },
+        ]
+      },
+      {
+        title: "AI Language Tools",
+        icon: Languages,
+        children: [
+          { title: "AI Translator", url: "/dashboard/language-tools?mode=translator" },
+          { title: "AI Pronunciation Coach", url: "/dashboard/language-tools?mode=coach" },
+          { title: "AI Vocabulary Builder", url: "/dashboard/language-tools?mode=vocab" },
+        ]
+      },
+      {
+        title: "AI Exam Master",
+        icon: GraduationCap,
+        children: [
+          { title: "Mock Test Generator", url: "/dashboard/quiz-generator?mode=mock" },
+          { title: "Paper Generator", url: "/dashboard/quiz-generator?mode=paper" },
+          { title: "Question Predictor", url: "/dashboard/quiz-generator?mode=predict" },
         ]
       }
-    ]
-  },
-  {
-    label: "Other Tools",
-    items: [
-      { title: "Smart Notes", icon: StickyNote, url: "/dashboard/smart-notes" },
-      { title: "Study Planner", icon: Calendar, url: "/dashboard/planner" },
-      { title: "Language Tools", icon: Languages, url: "/dashboard/language-tools" },
-      { title: "Community", icon: Users, url: "/dashboard/community" },
     ]
   },
   {
@@ -161,13 +179,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex min-h-screen w-full bg-background">
         <Sidebar className="border-r border-white/5 shadow-2xl" collapsible="icon">
           <SidebarHeader className="p-4 flex items-center gap-2">
-            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-headline text-lg shrink-0">P</div>
+            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-headline text-lg shrink-0 shadow-lg shadow-primary/20">P</div>
             <span className="font-headline font-bold text-xl text-primary group-data-[collapsible=icon]:hidden">Pathshala AI</span>
           </SidebarHeader>
-          <SidebarContent className="px-2">
+          <SidebarContent className="px-2 scrollbar-hide">
             {navGroups.map((group, idx) => (
               <SidebarGroup key={idx}>
-                <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden text-[10px] uppercase tracking-widest text-muted-foreground/50">
+                <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden text-[10px] uppercase tracking-widest text-muted-foreground/50 font-bold mb-1">
                   {group.label}
                 </SidebarGroupLabel>
                 <SidebarGroupContent>
@@ -220,7 +238,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Search className="absolute left-3 h-4 w-4 text-muted-foreground" />
               <input
                 type="search"
-                placeholder="Search Class 10 Maths, UPSC PYQs, AI Doubts..."
+                placeholder="Search AI Tools, Career advice, Class 10 PDF..."
                 className="h-10 w-full rounded-full border border-white/10 bg-muted/30 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
             </div>
