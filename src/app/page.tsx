@@ -7,10 +7,11 @@ import Link from "next/link";
 import { useAuth, useUser, initiateEmailSignIn, initiateAnonymousSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Mail, Lock, GraduationCap, Laptop, BarChart3, ArrowRight } from "lucide-react";
+import { Loader2, Mail, Lock, GraduationCap, Laptop, BarChart3, ArrowRight, Brain } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-export default function RootLoginPage() {
+export default function RootPage() {
+  const [showIntro, setShowIntro] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -59,13 +60,80 @@ export default function RootLoginPage() {
 
   if (isUserLoading) {
     return (
-      <div className="min-h-screen bg-[#0a0c10] flex flex-col items-center justify-center gap-4">
-        <div className="h-12 w-12 bg-primary rounded-xl animate-pulse flex items-center justify-center text-white font-headline text-xl">P</div>
-        <p className="text-primary font-bold text-xs uppercase tracking-widest animate-pulse">Loading Pathshala AI...</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+        <div className="h-12 w-12 bg-primary rounded-xl animate-pulse flex items-center justify-center text-white font-headline text-xl shadow-lg shadow-primary/20">P</div>
+        <p className="text-primary font-bold text-xs uppercase tracking-widest animate-pulse">Initializing...</p>
       </div>
     );
   }
 
+  // --- INTRO SCREEN (GYAN SARATHI) ---
+  if (showIntro) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 font-body overflow-hidden relative">
+        {/* Molecular Network Background */}
+        <div className="absolute inset-0 z-0 opacity-10">
+          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="network" width="100" height="100" patternUnits="userSpaceOnUse">
+                <circle cx="10" cy="10" r="2" fill="currentColor" />
+                <circle cx="60" cy="40" r="2" fill="currentColor" />
+                <circle cx="30" cy="80" r="2" fill="currentColor" />
+                <line x1="10" y1="10" x2="60" y2="40" stroke="currentColor" strokeWidth="0.5" />
+                <line x1="60" y1="40" x2="30" y2="80" stroke="currentColor" strokeWidth="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#network)" className="text-primary" />
+          </svg>
+        </div>
+
+        <div className="max-w-md w-full bg-white rounded-[2.5rem] p-10 md:p-14 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] text-center relative z-10 animate-in fade-in zoom-in-95 duration-700">
+          {/* Logo with Concentric Pulse */}
+          <div className="relative h-24 w-24 mx-auto mb-10 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border border-primary/20 animate-[ping_3s_infinite]" />
+            <div className="absolute inset-2 rounded-full border border-primary/10 animate-[ping_4s_infinite]" />
+            <div className="h-20 w-20 bg-primary/5 rounded-full flex items-center justify-center relative shadow-inner">
+              <div className="relative">
+                <Brain className="h-10 w-10 text-orange-500" />
+                <GraduationCap className="h-6 w-6 text-primary absolute -top-4 -right-2 transform rotate-12" />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4 mb-12">
+            <h1 className="text-4xl font-headline font-bold">
+              <span className="text-orange-500">Gyan</span>{" "}
+              <span className="text-slate-900">Sarathi</span>
+            </h1>
+            <div className="space-y-1">
+              <p className="text-slate-600 font-medium">Your AI-powered <span className="font-bold">learning companion.</span></p>
+              <p className="text-slate-500 text-sm">Personalized guidance, anytime, anywhere.</p>
+            </div>
+          </div>
+
+          <Button 
+            onClick={() => setShowIntro(false)}
+            className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-bold text-base rounded-2xl shadow-xl shadow-primary/30 flex items-center justify-center gap-3 group tap-scale transition-all"
+          >
+            Start Learning Journey
+            <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+          </Button>
+
+          <div className="mt-16 flex flex-col items-center gap-2">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Developed by</p>
+            <div className="flex items-center gap-1.5">
+              <div className="h-5 w-5 bg-orange-500/10 rounded-md flex items-center justify-center">
+                <Laptop className="h-3 w-3 text-orange-500" />
+              </div>
+              <span className="text-primary font-bold text-sm tracking-tight">InnovateED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- LOGIN SCREEN ---
   return (
     <div className="min-h-screen bg-[#0a0c10] flex items-center justify-center p-4 relative overflow-hidden font-body">
       {/* Dynamic Background */}
