@@ -159,7 +159,7 @@ export default function LoginPage() {
 
             <Button 
               variant="outline" 
-              className="w-full h-12 border-muted hover:bg-muted/10 text-[#0a0c10] font-bold text-xs uppercase tracking-widest rounded-xl gap-3"
+              className="w-full h-12 bg-white border-gray-200 hover:bg-gray-50 text-[#0a0c10] font-bold text-xs uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all"
             >
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="h-4 w-4" alt="Google" />
               Continue with Google
