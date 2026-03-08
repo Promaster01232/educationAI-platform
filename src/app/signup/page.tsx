@@ -8,13 +8,14 @@ import { useAuth, useUser, initiateEmailSignUp } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3 } from "lucide-react";
+import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const auth = useAuth();
@@ -29,7 +30,17 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    if (!email || !password || !confirmPassword) return;
+
+    if (password !== confirmPassword) {
+      toast({
+        variant: "destructive",
+        title: "Passwords mismatch",
+        description: "Your password and confirm password do not match.",
+      });
+      return;
+    }
+
     setIsLoading(true);
     
     try {
@@ -93,15 +104,31 @@ export default function SignupPage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password" title="Min. 8 characters" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
-                  required
-                />
+                <div className="relative group">
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="confirmPassword" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Confirm Password</Label>
+                <div className="relative group">
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                    required
+                  />
+                </div>
               </div>
             </div>
 
