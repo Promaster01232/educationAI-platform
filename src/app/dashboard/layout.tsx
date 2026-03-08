@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/collapsible";
 import { 
   BookOpen, 
-  BrainCircuit, 
+  Brain, 
   PenTool, 
   LayoutDashboard, 
   Search, 
@@ -47,7 +47,6 @@ import {
   UserCheck,
   Users,
   Book,
-  FileText,
   Award,
   ClipboardList,
   MessageSquare,
@@ -94,7 +93,7 @@ const navGroups = [
     items: [
       {
         title: "AI Learning",
-        icon: BrainCircuit,
+        icon: Brain,
         children: [
           { title: "AI Doubt Solver", url: "/dashboard/doubt-solver" },
           { title: "AI Homework Helper", url: "/dashboard/doubt-solver?mode=homework" },

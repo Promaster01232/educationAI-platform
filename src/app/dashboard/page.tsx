@@ -1,18 +1,15 @@
 
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  BookOpen, 
   ChevronRight, 
-  Clock, 
   TrendingUp,
-  BrainCircuit,
+  Brain,
   Star,
   Zap,
-  Play,
   ArrowUpRight,
   PenTool,
   Mic,
@@ -23,12 +20,10 @@ import {
   Calculator,
   Target,
   Rss,
-  Bell,
   MessageSquare,
   GraduationCap,
   Crown
 } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 
@@ -71,7 +66,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* AI Tool Categories Hub - Startup Level Hub */}
+      {/* AI Tool Categories Hub */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-headline font-bold">AI Startup Hub</h2>
@@ -80,7 +75,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          <ToolCategoryCard icon={<BrainCircuit />} title="AI Learning" color="text-primary" url="/dashboard/concept-explainer" />
+          <ToolCategoryCard icon={<Brain />} title="AI Learning" color="text-primary" url="/dashboard/concept-explainer" />
           <ToolCategoryCard icon={<PenTool />} title="AI Writing" color="text-purple-400" url="/dashboard/writing" />
           <ToolCategoryCard icon={<Calculator />} title="AI Solver" color="text-orange-400" url="/dashboard/doubt-solver" />
           <ToolCategoryCard icon={<Mic />} title="AI Voice" color="text-rose-400" url="/dashboard/voice" />
@@ -95,7 +90,6 @@ export default function DashboardPage() {
 
       {/* Main Content Grid */}
       <div className="grid lg:grid-cols-3 gap-8">
-        {/* Recommended & Feed */}
         <div className="lg:col-span-2 space-y-8">
           <section className="space-y-4">
             <div className="flex items-center justify-between">
@@ -166,22 +160,11 @@ export default function DashboardPage() {
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
-                    <p className="text-xs text-muted-foreground mb-1 uppercase tracking-widest font-bold">Weak Subject</p>
-                    <p className="font-bold text-rose-400">Physics - Thermodynamics</p>
-                  </div>
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
-                    <p className="text-xs text-muted-foreground mb-1 uppercase tracking-widest font-bold">Next Goal</p>
-                    <p className="font-bold text-emerald-400">SSC Mock Test #14</p>
-                  </div>
-                </div>
               </div>
             </Card>
           </section>
         </div>
 
-        {/* Sidebar Widgets */}
         <div className="space-y-8">
           <Card className="glass-card border-primary/20 bg-primary/5 rounded-[2rem] overflow-hidden">
             <CardHeader>
@@ -203,32 +186,6 @@ export default function DashboardPage() {
               <Button variant="ghost" className="w-full text-xs text-primary h-8" asChild>
                 <Link href="/dashboard/doubt-solver">Continue Conversation <ChevronRight className="ml-1 h-3 w-3" /></Link>
               </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card border-accent/20 bg-accent/5 rounded-[2.5rem]">
-            <CardHeader>
-              <CardTitle className="text-lg">Global Leaderboard</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {[
-                { name: "Siddharth M.", points: "9.2k", rank: 1, avatar: "https://picsum.photos/seed/s1/32/32" },
-                { name: "Priya V.", points: "8.8k", rank: 2, avatar: "https://picsum.photos/seed/s2/32/32" },
-                { name: "You", points: "8.4k", rank: 3, avatar: "https://picsum.photos/seed/user/32/32", active: true },
-              ].map((user, i) => (
-                <div key={i} className={`flex items-center gap-3 p-3 rounded-2xl transition-all ${user.active ? 'bg-primary/20 ring-1 ring-primary/50' : 'hover:bg-white/5'}`}>
-                  <span className={`w-4 text-xs font-bold text-center ${i === 0 ? 'text-yellow-500' : 'text-muted-foreground'}`}>{user.rank}</span>
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src={user.avatar} />
-                    <AvatarFallback>{user.name[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <p className="text-xs font-bold">{user.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{user.points} XP</p>
-                  </div>
-                  {user.active && <TrendingUp className="h-3 w-3 text-emerald-400" />}
-                </div>
-              ))}
             </CardContent>
           </Card>
         </div>
@@ -273,25 +230,5 @@ function RecommendationCard({ title, desc, subject, type, icon }: any) {
         </div>
       </div>
     </div>
-  );
-}
-
-function ArrowUpRight(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M7 7h10v10" />
-      <path d="M7 17 17 7" />
-    </svg>
   );
 }
