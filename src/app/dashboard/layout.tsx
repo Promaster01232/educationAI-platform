@@ -257,7 +257,6 @@ const navGroups = [
           { title: "Certificates", url: "/dashboard/premium?tab=certs" },
         ]
       },
-      { title: "My Account", icon: User, url: "/dashboard/settings" },
       { title: "Settings", icon: Settings, url: "/dashboard/settings?tab=general" },
     ]
   }
@@ -289,7 +288,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
           </SidebarHeader>
           
-          <SidebarContent className="px-2 scrollbar-hide py-2">
+          <SidebarContent className="px-2 py-2">
             {navGroups.map((group, idx) => (
               <SidebarGroup key={idx} className="mb-2">
                 <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden text-[9px] uppercase tracking-widest text-muted-foreground/50 font-bold mb-2 px-2">
