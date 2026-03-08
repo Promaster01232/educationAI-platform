@@ -1,6 +1,8 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { aiDoubtSolver, DoubtSolverOutput } from "@/ai/flows/ai-doubt-solver-flow";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,7 +10,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-export default function DoubtSolverPage() {
+function DoubtSolverContent() {
+  const searchParams = useSearchParams();
+  const cat = searchParams.get("cat") || "general";
+  
+  const subjectName = cat === 'math' ? 'Mathematics' : 
+                      cat === 'physics' ? 'Physics' : 
+                      cat === 'chemistry' ? 'Chemistry' : 
+                      cat === 'biology' ? 'Biology' : 
+                      cat === 'history' ? 'History' : 
+                      cat === 'geography' ? 'Geography' :
+                      cat === 'economics' ? 'Economics' : 'Academic';
+
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DoubtSolverOutput | null>(null);
@@ -19,7 +32,7 @@ export default function DoubtSolverPage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await aiDoubtSolver({ questionText: question });
+      const response = await aiDoubtSolver({ questionText: `[Subject: ${subjectName}] ${question}` });
       setResult(response);
     } catch (err) {
       setError("Failed to solve doubt. Please try again later.");
@@ -29,16 +42,15 @@ export default function DoubtSolverPage() {
   };
 
   const handleImageUpload = () => {
-    // Mock image upload trigger
     alert("Photo upload feature would open camera/gallery here.");
   };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <section className="text-center space-y-4">
-        <h1 className="text-3xl font-headline font-bold">AI Doubt Solver</h1>
+        <h1 className="text-3xl font-headline font-bold">AI {subjectName} Solver</h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          Ask anything about Math, Science, Coding, or Homework. Get step-by-step solutions instantly.
+          Ask anything about {subjectName}. Get step-by-step solutions instantly powered by Pathshala AI.
         </p>
       </section>
 
@@ -46,7 +58,7 @@ export default function DoubtSolverPage() {
         <CardContent className="p-0">
           <div className="p-6 space-y-4">
             <Textarea
-              placeholder="Type your question here or upload a photo..."
+              placeholder={`Type your ${subjectName} question here or upload a photo...`}
               className="min-h-[150px] text-lg resize-none border-none focus-visible:ring-0 p-0 shadow-none"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
@@ -110,6 +122,18 @@ export default function DoubtSolverPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function DoubtSolverPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    }>
+      <DoubtSolverContent />
+    </Suspense>
   );
 }
 

@@ -87,6 +87,11 @@ const navGroups = [
         children: [
           { title: "AI Math Solver", url: "/dashboard/doubt-solver?cat=math" },
           { title: "AI Physics Solver", url: "/dashboard/doubt-solver?cat=physics" },
+          { title: "AI Chemistry Solver", url: "/dashboard/doubt-solver?cat=chemistry" },
+          { title: "AI Biology Solver", url: "/dashboard/doubt-solver?cat=biology" },
+          { title: "AI History Solver", url: "/dashboard/doubt-solver?cat=history" },
+          { title: "AI Geography Solver", url: "/dashboard/doubt-solver?cat=geography" },
+          { title: "AI Economics Solver", url: "/dashboard/doubt-solver?cat=economics" },
         ]
       },
       {
