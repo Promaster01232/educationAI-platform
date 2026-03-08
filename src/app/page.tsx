@@ -17,7 +17,8 @@ import {
   Target,
   ClipboardList,
   Search,
-  ChevronRight
+  ChevronRight,
+  ShieldCheck
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -46,15 +47,6 @@ export default function Home() {
       ]
     },
     {
-      label: "💼 Job Preparation",
-      items: [
-        { name: "SSC Preparation", href: "/dashboard/exam-prep?cat=ssc" },
-        { name: "Banking Prep", href: "/dashboard/exam-prep?cat=banking" },
-        { name: "UPSC / Civil", href: "/dashboard/exam-prep?cat=upsc" },
-        { name: "Railway Exams", href: "/dashboard/exam-prep?cat=railway" },
-      ]
-    },
-    {
       label: "📊 Analysis & Planning",
       items: [
         { name: "AI Study Planner", href: "/dashboard/planner" },
@@ -80,11 +72,11 @@ export default function Home() {
           <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/exam-prep">
             Exams
           </Link>
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/concept-explainer">
-            AI Tools
+          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/login">
+            Sign In
           </Link>
-          <Button asChild variant="default" size="sm">
-            <Link href="/dashboard">Dashboard</Link>
+          <Button asChild variant="default" size="sm" className="rounded-full px-6 font-bold shadow-md shadow-primary/20">
+            <Link href="/signup">Get Started</Link>
           </Button>
         </nav>
 
@@ -125,9 +117,12 @@ export default function Home() {
                       </div>
                     </div>
                   ))}
-                  <div className="pt-4">
+                  <div className="pt-4 space-y-3">
                     <Button asChild className="w-full h-12 rounded-full font-bold shadow-lg shadow-primary/20">
-                      <Link href="/dashboard">Go to Dashboard</Link>
+                      <Link href="/signup">Sign Up for Free</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full h-12 rounded-full font-bold">
+                      <Link href="/login">Already a Student? Login</Link>
                     </Button>
                   </div>
                 </div>
@@ -156,7 +151,7 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Button asChild size="lg" className="h-14 px-8 text-lg font-bold rounded-full">
-                    <Link href="/dashboard">Start Learning Now <ArrowRight className="ml-2 h-5 w-5" /></Link>
+                    <Link href="/signup">Start Learning Now <ArrowRight className="ml-2 h-5 w-5" /></Link>
                   </Button>
                   <Button variant="outline" size="lg" className="h-14 px-8 text-lg font-bold rounded-full border-2" asChild>
                     <Link href="/dashboard/library">Explore Library</Link>
