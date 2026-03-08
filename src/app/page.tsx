@@ -1,13 +1,67 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BookOpen, BrainCircuit, GraduationCap, ArrowRight, Lightbulb, PenTool, Menu } from "lucide-react";
+import { 
+  BookOpen, 
+  BrainCircuit, 
+  GraduationCap, 
+  ArrowRight, 
+  Lightbulb, 
+  PenTool, 
+  Menu,
+  Calculator,
+  Mic,
+  Camera,
+  Briefcase,
+  Languages,
+  LineChart,
+  Target,
+  ClipboardList,
+  Search,
+  ChevronRight
+} from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function Home() {
-  const navLinks = [
-    { name: "Features", href: "#features" },
-    { name: "Library", href: "/dashboard/library" },
-    { name: "Exams", href: "/dashboard/exam-prep" },
+  const menuGroups = [
+    {
+      label: "📚 Study Material",
+      items: [
+        { name: "Class 1–5 Books", href: "/dashboard/library?cat=class-1-5" },
+        { name: "Class 6–8 Books", href: "/dashboard/library?cat=class-6-8" },
+        { name: "Class 9–12 Books", href: "/dashboard/library?cat=class-9-12" },
+        { name: "NCERT Books", href: "/dashboard/library?cat=ncert" },
+        { name: "Revision Notes", href: "/dashboard/smart-notes" },
+      ]
+    },
+    {
+      label: "🤖 AI Study Tools",
+      items: [
+        { name: "AI Doubt Solver", href: "/dashboard/doubt-solver" },
+        { name: "AI Topic Explainer", href: "/dashboard/concept-explainer" },
+        { name: "AI Problem Solver", href: "/dashboard/doubt-solver?cat=math" },
+        { name: "AI Writing Tools", href: "/dashboard/writing" },
+        { name: "AI Voice Tutor", href: "/dashboard/voice" },
+        { name: "AI Question Scanner", href: "/dashboard/doubt-solver?mode=scan" },
+      ]
+    },
+    {
+      label: "💼 Job Preparation",
+      items: [
+        { name: "SSC Preparation", href: "/dashboard/exam-prep?cat=ssc" },
+        { name: "Banking Prep", href: "/dashboard/exam-prep?cat=banking" },
+        { name: "UPSC / Civil", href: "/dashboard/exam-prep?cat=upsc" },
+        { name: "Railway Exams", href: "/dashboard/exam-prep?cat=railway" },
+      ]
+    },
+    {
+      label: "📊 Analysis & Planning",
+      items: [
+        { name: "AI Study Planner", href: "/dashboard/planner" },
+        { name: "Mock Test Analysis", href: "/dashboard/analysis" },
+        { name: "Career Advisor", href: "/dashboard/career" },
+      ]
+    }
   ];
 
   return (
@@ -20,17 +74,21 @@ export default function Home() {
         
         {/* Desktop Navigation */}
         <nav className="ml-auto hidden md:flex gap-4 sm:gap-6 items-center">
-          {navLinks.map((link) => (
-            <Link key={link.name} className="text-sm font-medium hover:text-primary transition-colors" href={link.href}>
-              {link.name}
-            </Link>
-          ))}
+          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/library">
+            Library
+          </Link>
+          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/exam-prep">
+            Exams
+          </Link>
+          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/concept-explainer">
+            AI Tools
+          </Link>
           <Button asChild variant="default" size="sm">
-            <Link href="/dashboard">Get Started</Link>
+            <Link href="/dashboard">Dashboard</Link>
           </Button>
         </nav>
 
-        {/* Mobile Navigation (Three-line system) */}
+        {/* Mobile Navigation (Complete AI Menu) */}
         <div className="ml-auto md:hidden">
           <Sheet>
             <SheetTrigger asChild>
@@ -39,27 +97,41 @@ export default function Home() {
                 <span className="sr-only">Toggle Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <SheetHeader>
+            <SheetContent side="right" className="w-[320px] sm:w-[400px] p-0 flex flex-col">
+              <SheetHeader className="p-6 border-b">
                 <SheetTitle className="flex items-center gap-2">
                   <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-headline text-sm">P</div>
-                  Pathshala AI
+                  Pathshala AI Menu
                 </SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col gap-4 mt-8">
-                {navLinks.map((link) => (
-                  <Link 
-                    key={link.name} 
-                    href={link.href}
-                    className="text-lg font-medium p-2 hover:bg-primary/5 rounded-md transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
-                <Button asChild className="mt-4 h-12">
-                  <Link href="/dashboard">Get Started</Link>
-                </Button>
-              </nav>
+              <ScrollArea className="flex-1">
+                <div className="p-6 space-y-8 pb-20">
+                  {menuGroups.map((group) => (
+                    <div key={group.label} className="space-y-4">
+                      <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/70 px-2">
+                        {group.label}
+                      </h3>
+                      <div className="grid gap-1">
+                        {group.items.map((item) => (
+                          <Link 
+                            key={item.name} 
+                            href={item.href}
+                            className="flex items-center justify-between p-3 rounded-xl hover:bg-primary/5 transition-all group"
+                          >
+                            <span className="text-sm font-medium group-hover:text-primary">{item.name}</span>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary" />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="pt-4">
+                    <Button asChild className="w-full h-12 rounded-full font-bold shadow-lg shadow-primary/20">
+                      <Link href="/dashboard">Go to Dashboard</Link>
+                    </Button>
+                  </div>
+                </div>
+              </ScrollArea>
             </SheetContent>
           </Sheet>
         </div>
