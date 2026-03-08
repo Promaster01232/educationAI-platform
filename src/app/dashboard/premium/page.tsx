@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -49,10 +48,10 @@ export default function PremiumPage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
+    <div className="max-w-6xl mx-auto space-y-12 animate-page-in pb-20">
       <section className="text-center space-y-4 py-8">
-        <Badge className="bg-primary/10 text-primary border-primary/20 py-1 px-4 hover:bg-primary/20 transition-colors">
-          <Crown className="h-3 w-3 mr-2" /> Premium Membership
+        <Badge className="bg-primary/10 text-primary border-primary/20 py-1 px-4 hover:bg-primary/20 transition-colors shadow-sm">
+          <Crown className="h-3 w-3 mr-2 animate-bounce" /> Premium Membership
         </Badge>
         <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tight">
           Unlock the full power of <span className="text-primary">AI.</span>
@@ -66,14 +65,14 @@ export default function PremiumPage() {
         {plans.map((plan) => (
           <Card 
             key={plan.name} 
-            className={`flex flex-col relative overflow-hidden transition-all duration-500 hover-lift ${
+            className={`flex flex-col relative overflow-hidden transition-all duration-500 hover-lift shadow-2xl ${
               plan.featured 
-                ? "border-primary/50 shadow-2xl shadow-primary/10 bg-primary/[0.03] ring-1 ring-primary/20 lg:scale-105 z-10" 
-                : "glass-card border-white/5"
+                ? "border-primary/50 shadow-primary/20 bg-primary/[0.03] ring-1 ring-primary/20 lg:scale-105 z-10" 
+                : "glass-card border-white/5 bg-white/80"
             }`}
           >
             {plan.featured && (
-              <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-4 py-1.5 rounded-bl-2xl uppercase tracking-widest shadow-lg">
+              <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-4 py-1.5 rounded-bl-2xl uppercase tracking-widest shadow-lg animate-pulse">
                 Recommended
               </div>
             )}
@@ -81,7 +80,7 @@ export default function PremiumPage() {
             <CardHeader className="p-8 pb-4">
               <div className="flex items-center justify-between mb-2">
                 <CardTitle className="text-xl font-headline">{plan.name}</CardTitle>
-                {plan.featured && <Zap className="h-5 w-5 text-primary fill-primary/20" />}
+                {plan.featured && <Zap className="h-5 w-5 text-primary fill-primary/20 animate-pulse" />}
               </div>
               <div className="flex items-baseline gap-1 mt-2">
                 <span className="text-4xl font-bold">{plan.price}</span>
@@ -96,32 +95,32 @@ export default function PremiumPage() {
               <div className="h-px bg-border/50 w-full mb-6" />
               {plan.features.map((feature) => (
                 <div key={feature} className="flex items-start gap-3 group">
-                  <div className="mt-1 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                  <div className="mt-1 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                     <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                   </div>
-                  <span className="text-sm font-medium text-foreground/80 group-hover:text-foreground transition-colors">{feature}</span>
+                  <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">{feature}</span>
                 </div>
               ))}
             </CardContent>
 
             <CardFooter className="p-8">
               <Button 
-                className={`w-full h-12 font-bold rounded-xl transition-all gap-2 ${
-                  plan.featured ? "shadow-lg shadow-primary/25" : ""
+                className={`w-full h-12 font-bold rounded-xl transition-all gap-2 tap-scale ${
+                  plan.featured ? "shadow-lg shadow-primary/25" : "shadow-md"
                 }`} 
                 variant={plan.variant}
                 disabled={plan.disabled}
                 onClick={() => handleUpgrade(plan.name)}
               >
                 {plan.button}
-                {!plan.disabled && <ArrowRight className="h-4 w-4" />}
+                {!plan.disabled && <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />}
               </Button>
             </CardFooter>
           </Card>
         ))}
       </div>
 
-      <section className="grid md:grid-cols-3 gap-8 py-16 px-8 rounded-[3rem] bg-white/[0.02] border border-white/5 backdrop-blur-sm shadow-inner">
+      <section className="grid md:grid-cols-3 gap-8 py-16 px-8 rounded-[3rem] bg-white border border-slate-100 shadow-xl">
         <FeaturePoint 
           icon={<ShieldCheck className="h-6 w-6" />} 
           title="Safe & Secure" 
@@ -144,12 +143,12 @@ export default function PremiumPage() {
 
 function FeaturePoint({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
   return (
-    <div className="flex flex-col items-center text-center space-y-4 p-4 hover:translate-y-[-2px] transition-transform">
-      <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner border border-primary/10">
+    <div className="flex flex-col items-center text-center space-y-4 p-4 hover-lift transition-transform">
+      <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner border border-primary/5 group-hover:scale-110 transition-transform">
         {icon}
       </div>
       <div className="space-y-1">
-        <h4 className="font-bold text-base">{title}</h4>
+        <h4 className="font-bold text-base text-slate-800">{title}</h4>
         <p className="text-xs text-muted-foreground leading-relaxed px-4">{desc}</p>
       </div>
     </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -46,7 +45,7 @@ function DoubtSolverContent() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
       <section className="text-center space-y-4">
         <h1 className="text-3xl font-headline font-bold">AI {subjectName} Solver</h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
@@ -54,25 +53,25 @@ function DoubtSolverContent() {
         </p>
       </section>
 
-      <Card className="border-primary/20 shadow-xl overflow-hidden">
+      <Card className="border-primary/20 shadow-xl overflow-hidden hover-lift bg-white/60 backdrop-blur-md">
         <CardContent className="p-0">
           <div className="p-6 space-y-4">
             <Textarea
               placeholder={`Type your ${subjectName} question here or upload a photo...`}
-              className="min-h-[150px] text-lg resize-none border-none focus-visible:ring-0 p-0 shadow-none"
+              className="min-h-[150px] text-lg resize-none border-none focus-visible:ring-0 p-0 shadow-none bg-transparent"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
             />
             <div className="flex items-center justify-between pt-4 border-t">
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary" onClick={handleImageUpload}>
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary tap-scale" onClick={handleImageUpload}>
                   <Camera className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary" onClick={handleImageUpload}>
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary tap-scale" onClick={handleImageUpload}>
                   <ImageIcon className="h-5 w-5" />
                 </Button>
               </div>
-              <Button onClick={handleSolve} disabled={loading || !question.trim()}>
+              <Button onClick={handleSolve} disabled={loading || !question.trim()} className="shadow-lg shadow-primary/25">
                 {loading ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Solving...
@@ -89,7 +88,7 @@ function DoubtSolverContent() {
       </Card>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
@@ -98,8 +97,8 @@ function DoubtSolverContent() {
 
       {result && (
         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Card>
-            <CardHeader className="bg-primary/5">
+          <Card className="hover-lift border-none shadow-lg">
+            <CardHeader className="bg-primary/5 rounded-t-lg">
               <CardTitle className="flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-primary" /> Step-by-Step Solution
               </CardTitle>
@@ -109,8 +108,8 @@ function DoubtSolverContent() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="bg-accent/5">
+          <Card className="hover-lift border-none shadow-lg">
+            <CardHeader className="bg-accent/5 rounded-t-lg">
               <CardTitle className="text-accent-foreground flex items-center gap-2">
                 <BrainCircuit className="h-5 w-5" /> Conceptual Explanation
               </CardTitle>

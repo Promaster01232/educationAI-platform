@@ -83,11 +83,11 @@
   }
   
   .hover-lift {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/5 active:scale-[0.98];
+    @apply transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-primary/10 active:scale-[0.98];
   }
   
   .tap-scale {
-    @apply active:scale-95 transition-transform duration-150;
+    @apply active:scale-95 transition-transform duration-150 ease-out;
   }
 
   .glass-card {
@@ -99,7 +99,6 @@
   }
 }
 
-/* Floating Animation */
 @keyframes floating {
   0% { transform: translateY(0px) rotate(0deg); }
   50% { transform: translateY(-20px) rotate(5deg); }
@@ -110,7 +109,6 @@
   animation: floating 6s ease-in-out infinite;
 }
 
-/* Custom Stylish Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

@@ -26,8 +26,8 @@ export default function ConceptExplainerPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <section className="text-center space-y-4 bg-primary rounded-3xl p-12 text-primary-foreground overflow-hidden relative">
+    <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
+      <section className="text-center space-y-4 bg-primary rounded-3xl p-12 text-primary-foreground overflow-hidden relative shadow-2xl shadow-primary/20">
         <div className="absolute top-0 right-0 p-8 opacity-10">
           <GraduationCap size={120} />
         </div>
@@ -40,13 +40,13 @@ export default function ConceptExplainerPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="e.g., Quantum Entanglement, French Revolution..."
-              className="bg-white text-foreground pl-10 h-12"
+              className="bg-white text-foreground pl-10 h-12 rounded-xl focus:ring-accent"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleExplain()}
             />
           </div>
-          <Button className="bg-accent text-accent-foreground hover:bg-accent/90 h-12 px-6" onClick={handleExplain} disabled={loading || !topic.trim()}>
+          <Button className="bg-accent text-accent-foreground hover:bg-accent/90 h-12 px-6 shadow-lg shadow-accent/20 tap-scale" onClick={handleExplain} disabled={loading || !topic.trim()}>
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Explain"}
           </Button>
         </div>
@@ -54,7 +54,7 @@ export default function ConceptExplainerPage() {
 
       {loading && (
         <div className="grid gap-4">
-          <Card className="animate-pulse">
+          <Card className="animate-pulse bg-white/40">
             <CardHeader>
               <div className="h-6 w-1/3 bg-muted rounded"></div>
             </CardHeader>
@@ -68,7 +68,7 @@ export default function ConceptExplainerPage() {
       )}
 
       {result && !loading && (
-        <Card className="animate-in fade-in zoom-in-95 duration-500 border-none shadow-xl">
+        <Card className="animate-in fade-in zoom-in-95 duration-500 border-none shadow-2xl hover-lift bg-white">
           <CardHeader className="border-b">
             <CardTitle className="flex items-center gap-3 text-2xl font-headline">
               <Lightbulb className="h-6 w-6 text-accent fill-accent/20" />
@@ -76,7 +76,7 @@ export default function ConceptExplainerPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8 prose prose-blue lg:prose-xl max-w-none">
-            <div className="whitespace-pre-wrap leading-relaxed">
+            <div className="whitespace-pre-wrap leading-relaxed text-slate-700">
               {result.explanation}
             </div>
           </CardContent>
@@ -96,7 +96,7 @@ export default function ConceptExplainerPage() {
             <Button
               key={suggestion}
               variant="outline"
-              className="h-auto p-4 flex flex-col items-start gap-1 text-left hover:border-accent hover:bg-accent/5"
+              className="h-auto p-4 flex flex-col items-start gap-1 text-left hover:border-accent hover:bg-accent/5 hover-lift tap-scale bg-white shadow-sm"
               onClick={() => { setTopic(suggestion); }}
             >
               <span className="text-xs text-muted-foreground">Explain...</span>
