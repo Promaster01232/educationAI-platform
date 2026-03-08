@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -65,7 +66,7 @@ import { Badge } from "@/components/ui/badge";
 
 const navGroups = [
   {
-    label: "Overview",
+    label: "Main",
     items: [
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
     ]
@@ -211,20 +212,6 @@ const navGroups = [
     ]
   },
   {
-    label: "👥 Community",
-    items: [
-      {
-        title: "Community",
-        icon: Users,
-        children: [
-          { title: "Discussion Forum", url: "/dashboard/community?tab=forum" },
-          { title: "Ask Doubt", url: "/dashboard/community?tab=ask" },
-          { title: "Group Study", url: "/dashboard/community?tab=groups" },
-        ]
-      }
-    ]
-  },
-  {
     label: "Account & Premium",
     items: [
       {
@@ -236,6 +223,7 @@ const navGroups = [
           { title: "Certificates", url: "/dashboard/premium?tab=certs" },
         ]
       },
+      { title: "My Account", icon: User, url: "/dashboard/profile" },
       { title: "Settings", icon: Settings, url: "/dashboard/settings?tab=general" },
     ]
   }
@@ -250,7 +238,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, []);
 
   if (!mounted) {
-    return <div className="min-h-screen bg-[#0a0c10]" />;
+    return (
+      <div className="min-h-screen bg-[#0a0c10] flex items-center justify-center">
+        <div className="h-8 w-8 bg-primary rounded-lg animate-pulse" />
+      </div>
+    );
   }
 
   return (
@@ -267,7 +259,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
           </SidebarHeader>
           
-          <SidebarContent className="px-2 py-2">
+          <SidebarContent className="px-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent py-2">
             {navGroups.map((group, idx) => (
               <SidebarGroup key={idx} className="mb-2">
                 <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden text-[9px] uppercase tracking-widest text-muted-foreground/50 font-bold mb-2 px-2">
@@ -282,9 +274,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <CollapsibleTrigger asChild>
                               <SidebarMenuButton 
                                 tooltip={item.title}
-                                className="h-9 rounded-lg hover:bg-white/5 data-[state=open]:bg-white/5 transition-all"
+                                className="h-9 rounded-lg hover:bg-white/5 data-[state=open]:bg-white/5 transition-all text-muted-foreground hover:text-sidebar-accent-foreground"
                               >
-                                <item.icon className="h-4 w-4 text-muted-foreground group-hover/collapsible:text-primary transition-colors" />
+                                <item.icon className="h-4 w-4 transition-colors" />
                                 <span className="text-xs font-medium">{item.title}</span>
                                 <ChevronRight className="ml-auto h-3 w-3 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 text-muted-foreground/30" />
                               </SidebarMenuButton>
@@ -312,7 +304,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             asChild 
                             tooltip={item.title} 
                             isActive={pathname === item.url}
-                            className="h-9 rounded-lg hover:bg-white/5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all"
+                            className="h-9 rounded-lg hover:bg-white/5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all text-muted-foreground hover:text-sidebar-accent-foreground"
                           >
                             <Link href={item.url} className="flex items-center gap-2.5 w-full">
                               <item.icon className="h-4 w-4" />
