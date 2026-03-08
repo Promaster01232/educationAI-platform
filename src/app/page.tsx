@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BookOpen, BrainCircuit, GraduationCap, ArrowRight, Lightbulb, PenTool } from "lucide-react";
+import { BookOpen, BrainCircuit, GraduationCap, ArrowRight, Lightbulb, PenTool, Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export default function Home() {
+  const navLinks = [
+    { name: "Features", href: "#features" },
+    { name: "Library", href: "/dashboard/library" },
+    { name: "Exams", href: "/dashboard/exam-prep" },
+  ];
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-20 flex items-center border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
@@ -10,15 +17,54 @@ export default function Home() {
           <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center text-primary-foreground font-headline text-xl">P</div>
           <span className="font-headline font-bold text-2xl text-primary tracking-tight">Pathshala AI</span>
         </Link>
-        <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="#features">Features</Link>
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/library">Library</Link>
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="/dashboard/exam-prep">Exams</Link>
+        
+        {/* Desktop Navigation */}
+        <nav className="ml-auto hidden md:flex gap-4 sm:gap-6 items-center">
+          {navLinks.map((link) => (
+            <Link key={link.name} className="text-sm font-medium hover:text-primary transition-colors" href={link.href}>
+              {link.name}
+            </Link>
+          ))}
           <Button asChild variant="default" size="sm">
             <Link href="/dashboard">Get Started</Link>
           </Button>
         </nav>
+
+        {/* Mobile Navigation (Three-line system) */}
+        <div className="ml-auto md:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Toggle Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetHeader>
+                <SheetTitle className="flex items-center gap-2">
+                  <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-headline text-sm">P</div>
+                  Pathshala AI
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col gap-4 mt-8">
+                {navLinks.map((link) => (
+                  <Link 
+                    key={link.name} 
+                    href={link.href}
+                    className="text-lg font-medium p-2 hover:bg-primary/5 rounded-md transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+                <Button asChild className="mt-4 h-12">
+                  <Link href="/dashboard">Get Started</Link>
+                </Button>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
       </header>
+      
       <main className="flex-1">
         <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-background overflow-hidden relative">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(21,110,204,0.1),transparent)] pointer-events-none" />
@@ -40,8 +86,8 @@ export default function Home() {
                   <Button asChild size="lg" className="h-14 px-8 text-lg font-bold rounded-full">
                     <Link href="/dashboard">Start Learning Now <ArrowRight className="ml-2 h-5 w-5" /></Link>
                   </Button>
-                  <Button variant="outline" size="lg" className="h-14 px-8 text-lg font-bold rounded-full border-2">
-                    Explore Library
+                  <Button variant="outline" size="lg" className="h-14 px-8 text-lg font-bold rounded-full border-2" asChild>
+                    <Link href="/dashboard/library">Explore Library</Link>
                   </Button>
                 </div>
               </div>
