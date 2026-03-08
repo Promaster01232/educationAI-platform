@@ -56,8 +56,11 @@ import {
   LogOut,
   Moon,
   Sun,
-  Check
+  Check,
+  Zap,
+  GraduationCap
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, useUser, initiateSignOut } from "@/firebase";
@@ -384,10 +387,69 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               />
             </div>
             <div className="ml-auto flex items-center gap-2.5">
-              <button className="h-9 w-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-200 tap-scale relative group">
-                <Bell size={18} className="group-hover:rotate-12 transition-transform" />
-                <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 bg-primary rounded-full border border-background animate-pulse"></span>
-              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="h-9 w-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-200 tap-scale relative group">
+                    <Bell size={18} className="group-hover:rotate-12 transition-transform" />
+                    <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 bg-primary rounded-full border border-background animate-pulse"></span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80 glass-card border-border p-2">
+                  <div className="p-2 flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-widest opacity-50">Notifications</h3>
+                    <Badge variant="outline" className="text-[9px] bg-primary/10 text-primary border-primary/20">3 New</Badge>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <div className="space-y-1 py-1 max-h-[350px] overflow-y-auto">
+                    <DropdownMenuItem className="p-3 rounded-xl focus:bg-white/5 cursor-pointer">
+                      <div className="flex gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-400 shrink-0">
+                          <LineChart size={16} />
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-bold">AI Analysis Ready</p>
+                            <span className="text-[9px] text-muted-foreground">2m ago</span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">Your weekly performance breakdown is now ready for review.</p>
+                        </div>
+                      </div>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="p-3 rounded-xl focus:bg-white/5 cursor-pointer">
+                      <div className="flex gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                          <GraduationCap size={16} />
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-bold">Mock Test Available</p>
+                            <span className="text-[9px] text-muted-foreground">1h ago</span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">New 'SSC GD Constable' mock test added to your dashboard.</p>
+                        </div>
+                      </div>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="p-3 rounded-xl focus:bg-white/5 cursor-pointer">
+                      <div className="flex gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-amber-400/10 flex items-center justify-center text-amber-400 shrink-0">
+                          <Zap size={16} />
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-bold">Study Streak!</p>
+                            <span className="text-[9px] text-muted-foreground">3h ago</span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">You've hit 12 days! Complete today's task to keep it up.</p>
+                        </div>
+                      </div>
+                    </DropdownMenuItem>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="justify-center text-[10px] font-bold text-primary hover:bg-primary/10 h-9 rounded-lg cursor-pointer">
+                    See All Notifications
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Link href="/dashboard/profile" className="tap-scale">
                 <div className="h-8 w-8 rounded-lg border border-primary/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all duration-300">
                   <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/32/32`} alt="Avatar" className="w-full h-full object-cover" />
