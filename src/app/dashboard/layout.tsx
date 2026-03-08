@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -42,8 +43,7 @@ import {
   Crown,
   ClipboardList,
   Target,
-  LogOut,
-  Home
+  LogOut
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -54,7 +54,6 @@ const navGroups = [
   {
     label: "Overview",
     items: [
-      { title: "Home", icon: Home, url: "/" },
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
     ]
   },
@@ -185,12 +184,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (mounted && !isUserLoading && !user) {
-      router.push("/login");
+      router.push("/");
     }
   }, [user, isUserLoading, mounted, router]);
 
   const handleLogout = () => {
-    initiateSignOut(auth);
+    initiateSignOut(auth).then(() => {
+      router.push("/");
+    });
   };
 
   if (!mounted || isUserLoading) {
@@ -207,7 +208,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex min-h-screen w-full bg-[#0a0c10]">
         <Sidebar className="border-r border-white/5 bg-[#0d1117]/80 backdrop-blur-xl" collapsible="icon">
           <SidebarHeader className="p-4">
-            <Link href="/" className="flex items-center gap-3 group tap-scale">
+            <Link href="/dashboard" className="flex items-center gap-3 group tap-scale">
               <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white font-headline text-lg shadow-lg shadow-primary/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">P</div>
               <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                 <span className="font-headline font-bold text-sm text-white leading-none">Pathshala AI</span>

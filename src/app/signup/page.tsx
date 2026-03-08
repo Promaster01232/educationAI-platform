@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -7,8 +8,7 @@ import { useAuth, useUser, initiateEmailSignUp } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, UserPlus, Sparkles, CheckCircle2, ChevronLeft, GraduationCap, Laptop, BarChart3 } from "lucide-react";
+import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SignupPage() {
@@ -46,16 +46,16 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0c10] flex items-center justify-center p-4 relative overflow-hidden font-body">
-      {/* Dynamic Background with Tech Elements */}
+      {/* Background */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.05),transparent)]" />
         <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] animate-pulse delay-700" />
       </div>
 
-      <div className="w-full max-w-4xl grid lg:grid-cols-[340px_1fr] gap-0 relative z-10 bg-black/40 backdrop-blur-md rounded-[2rem] overflow-hidden border border-white/5 shadow-[0_0_100px_rgba(0,0,0,0.5)]">
+      <div className="w-full max-w-4xl grid lg:grid-cols-[340px_1fr] gap-0 relative z-10 bg-black/40 backdrop-blur-md rounded-[2.5rem] overflow-hidden border border-white/5 shadow-2xl">
         
-        {/* Left Side: Signup Form Card */}
+        {/* Signup Form Card */}
         <div className="bg-white/95 backdrop-blur-2xl flex flex-col justify-center p-8 lg:p-10 space-y-6 animate-in fade-in slide-in-from-left-8 duration-1000">
           <div className="text-center space-y-1">
             <Link href="/" className="flex items-center justify-center gap-2 mb-4 group tap-scale">
@@ -107,7 +107,7 @@ export default function SignupPage() {
 
             <Button 
               type="submit" 
-              className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover-lift mt-2"
+              className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover-lift mt-2 active:scale-95 transition-all"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -128,7 +128,7 @@ export default function SignupPage() {
 
             <Button 
               variant="outline" 
-              className="w-full h-10 bg-white border-gray-200 hover:bg-gray-50 text-[#0a0c10] font-bold text-[9px] uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all"
+              className="w-full h-10 bg-white border-gray-200 hover:bg-gray-50 text-[#0a0c10] font-bold text-[9px] uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
             >
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="h-4 w-4" alt="Google" />
               Google Sign Up
@@ -138,16 +138,16 @@ export default function SignupPage() {
           <div className="text-center pt-1">
             <p className="text-[11px] text-muted-foreground">
               Already a student?{" "}
-              <Link href="/login" className="text-primary font-bold hover:underline">Log In</Link>
+              <Link href="/" className="text-primary font-bold hover:underline transition-colors">Log In</Link>
             </p>
           </div>
         </div>
 
-        {/* Right Side: Feature Showcase */}
+        {/* Feature Showcase */}
         <div className="hidden lg:flex flex-col justify-center p-12 space-y-8 relative overflow-hidden group">
           <div className="absolute inset-0 z-0 opacity-20">
             <img 
-              src="https://picsum.photos/seed/pathshala_join_hero/800/800" 
+              src="https://picsum.photos/seed/pathshala_signup_root/800/800" 
               alt="Hero" 
               className="w-full h-full object-cover grayscale transition-transform duration-1000 group-hover:scale-110"
               data-ai-hint="student learning futuristic"
