@@ -223,7 +223,7 @@ const navGroups = [
     ]
   },
   {
-    label: "👥 Community & Teachers",
+    label: "👥 Community",
     items: [
       {
         title: "Community",
@@ -232,15 +232,6 @@ const navGroups = [
           { title: "Discussion Forum", url: "/dashboard/community?tab=forum" },
           { title: "Ask Doubt", url: "/dashboard/community?tab=ask" },
           { title: "Group Study", url: "/dashboard/community?tab=groups" },
-        ]
-      },
-      {
-        title: "Teacher Section",
-        icon: UserCheck,
-        children: [
-          { title: "Upload Notes", url: "/dashboard/teacher?action=upload" },
-          { title: "Create Test", url: "/dashboard/teacher?action=test" },
-          { title: "Student Progress", url: "/dashboard/teacher?action=progress" },
         ]
       }
     ]
