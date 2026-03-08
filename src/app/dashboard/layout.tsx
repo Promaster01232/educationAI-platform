@@ -26,6 +26,17 @@ import {
   CollapsibleTrigger 
 } from "@/components/ui/collapsible";
 import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "@/components/ui/dropdown-menu";
+import { 
   Brain, 
   PenTool, 
   LayoutDashboard, 
@@ -43,7 +54,9 @@ import {
   Crown,
   ClipboardList,
   Target,
-  LogOut
+  LogOut,
+  Moon,
+  Sun
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -194,6 +207,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     });
   };
 
+  const toggleTheme = (theme: 'light' | 'dark') => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
   if (!mounted || isUserLoading) {
     return (
       <div className="min-h-screen bg-[#0a0c10] flex flex-col items-center justify-center gap-4">
@@ -278,25 +299,75 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             ))}
           </SidebarContent>
 
-          <SidebarFooter className="p-3 border-t border-white/5 space-y-2">
-            <div className="flex items-center gap-3 p-2 rounded-xl bg-white/5 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center">
-              <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0">
-                <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/36/36`} alt="Avatar" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-                <span className="text-xs font-bold text-white truncate">{user?.displayName || "Student"}</span>
-                <span className="text-[10px] text-muted-foreground truncate">{user?.email}</span>
-              </div>
-            </div>
-            
-            <Button 
-              variant="ghost" 
-              className="w-full h-9 rounded-lg hover:bg-destructive/10 hover:text-destructive group transition-all group-data-[collapsible=icon]:p-0"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4 shrink-0" />
-              <span className="text-xs font-bold ml-2 group-data-[collapsible=icon]:hidden">Sign Out</span>
-            </Button>
+          <SidebarFooter className="p-3 border-t border-white/5">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex w-full items-center gap-3 p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-all outline-none group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center">
+                  <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0">
+                    <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/36/36`} alt="Avatar" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex flex-col items-start min-w-0 group-data-[collapsible=icon]:hidden">
+                    <span className="text-xs font-bold text-white truncate">{user?.displayName || "Student"}</span>
+                    <span className="text-[10px] text-muted-foreground truncate">{user?.email}</span>
+                  </div>
+                  <ChevronRight className="ml-auto h-3 w-3 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end" className="w-56 glass-card border-white/10 text-white p-1">
+                <DropdownMenuLabel className="text-xs font-bold px-2 py-1.5 opacity-50 uppercase tracking-widest">My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-white/5" />
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/profile" className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-lg hover:bg-white/5 transition-colors">
+                    <User className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-medium">View Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors">
+                    <Globe className="h-4 w-4 text-blue-400" />
+                    <span className="text-xs font-medium">Language</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="glass-card border-white/10 text-white min-w-[140px]">
+                    <DropdownMenuItem className="text-xs cursor-pointer hover:bg-white/5">English</DropdownMenuItem>
+                    <DropdownMenuItem className="text-xs cursor-pointer hover:bg-white/5">Hindi (हिंदी)</DropdownMenuItem>
+                    <DropdownMenuItem className="text-xs cursor-pointer hover:bg-white/5">Spanish (Español)</DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors">
+                    <Sun className="h-4 w-4 text-amber-400 dark:hidden" />
+                    <Moon className="h-4 w-4 text-indigo-400 hidden dark:block" />
+                    <span className="text-xs font-medium">Appearance</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="glass-card border-white/10 text-white min-w-[140px]">
+                    <DropdownMenuItem onClick={() => toggleTheme('light')} className="text-xs cursor-pointer flex items-center gap-2">
+                      <Sun className="h-3 w-3" /> Light Mode
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => toggleTheme('dark')} className="text-xs cursor-pointer flex items-center gap-2">
+                      <Moon className="h-3 w-3" /> Dark Mode
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/settings" className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-lg hover:bg-white/5 transition-colors">
+                    <Settings className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs font-medium">Settings</span>
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator className="bg-white/5" />
+                <DropdownMenuItem 
+                  onClick={handleLogout} 
+                  className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-lg text-destructive hover:bg-destructive/10 focus:text-destructive focus:bg-destructive/10 transition-colors"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="text-xs font-bold">Sign Out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarFooter>
         </Sidebar>
 
