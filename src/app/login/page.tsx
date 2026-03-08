@@ -7,8 +7,8 @@ import { useAuth, useUser, initiateEmailSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowRight, Sparkles, ShieldCheck, ChevronLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2, Mail, Lock, ChevronLeft, Sparkles, BrainCircuit, Activity } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -33,85 +33,125 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0c10] flex items-center justify-center p-4 relative overflow-hidden font-body">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent/10 rounded-full blur-[120px] animate-pulse delay-700" />
-      
-      <div className="w-full max-w-md relative z-10 space-y-6">
-        <Link 
-          href="/" 
-          className="inline-flex items-center text-xs text-muted-foreground hover:text-white transition-colors gap-1 group mb-4"
-        >
-          <ChevronLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-          Back to Home
-        </Link>
+      {/* Dynamic Background Image with Overlay */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000"
+        style={{ backgroundImage: `url('https://picsum.photos/seed/pathshala_lib/1920/1080')` }}
+        data-ai-hint="futuristic library sunset"
+      >
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
+      </div>
 
-        <Card className="glass-card border-white/5 animate-in fade-in zoom-in-95 duration-700 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
-          <CardHeader className="space-y-4 text-center pb-8">
-            <div className="flex justify-center">
-              <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center text-white font-headline text-2xl shadow-2xl shadow-primary/40 rotate-3 hover:rotate-0 transition-transform duration-500">P</div>
-            </div>
-            <div className="space-y-1">
-              <CardTitle className="text-3xl font-headline font-bold text-white tracking-tight">Welcome Back</CardTitle>
-              <CardDescription className="text-muted-foreground/80">Sign in to your Pathshala AI account</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs font-bold uppercase tracking-widest text-muted-foreground/70">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white/5 border-white/10 text-white focus:ring-primary/50 focus:border-primary/50 transition-all rounded-xl"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-bold uppercase tracking-widest text-muted-foreground/70">Password</Label>
-                  <Link href="#" className="text-[10px] text-primary hover:underline font-bold uppercase tracking-widest">Forgot?</Link>
+      {/* Holographic Nodes & Elements */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-20 left-20 w-64 h-64 bg-cyan-500/20 rounded-full blur-[100px] animate-pulse" />
+        <div className="absolute bottom-20 right-20 w-64 h-64 bg-primary/20 rounded-full blur-[100px] animate-pulse delay-700" />
+        
+        {/* Floating Hologram Icons */}
+        <div className="absolute top-[15%] left-[10%] animate-bounce delay-100 opacity-40">
+           <Activity className="text-cyan-400 h-12 w-12" />
+        </div>
+        <div className="absolute top-[25%] right-[15%] animate-pulse opacity-40">
+           <BrainCircuit className="text-primary h-16 w-16" />
+        </div>
+      </div>
+      
+      <div className="w-full max-w-lg relative z-10 space-y-8 flex flex-col items-center">
+        {/* Branding Header */}
+        <div className="text-center space-y-2 animate-in fade-in slide-in-from-top-8 duration-1000">
+          <h1 className="text-6xl font-headline font-bold text-white tracking-tighter">PATHSHALA</h1>
+          <p className="text-cyan-400 font-medium tracking-widest text-sm uppercase">Your AI Learning Partner</p>
+        </div>
+
+        <Card className="glass-card bg-black/40 border-cyan-500/30 w-full rounded-[2.5rem] shadow-[0_0_50px_rgba(6,182,212,0.2)] animate-in fade-in zoom-in-95 duration-700">
+          <CardContent className="p-8 md:p-12 space-y-8">
+            <form onSubmit={handleLogin} className="space-y-6">
+              <div className="space-y-4">
+                {/* Email Input */}
+                <div className="relative group">
+                  <div className="absolute left-6 top-1/2 -translate-y-1/2 text-cyan-400/70 group-focus-within:text-cyan-400 transition-colors">
+                    <Mail size={18} />
+                  </div>
+                  <Input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-14 bg-white/10 border-white/20 text-white pl-14 pr-14 rounded-full focus:ring-cyan-500/50 focus:border-cyan-500 transition-all text-lg placeholder:text-white/40"
+                    required
+                  />
+                  <div className="absolute right-6 top-1/2 -translate-y-1/2 text-cyan-400/30">
+                     <Sparkles size={16} />
+                  </div>
                 </div>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 bg-white/5 border-white/10 text-white focus:ring-primary/50 focus:border-primary/50 transition-all rounded-xl"
-                  required
-                />
+
+                {/* Password Input */}
+                <div className="relative group">
+                  <div className="absolute left-6 top-1/2 -translate-y-1/2 text-cyan-400/70 group-focus-within:text-cyan-400 transition-colors">
+                    <Lock size={18} />
+                  </div>
+                  <Input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-14 bg-white/10 border-white/20 text-white pl-14 pr-14 rounded-full focus:ring-cyan-500/50 focus:border-cyan-500 transition-all text-lg placeholder:text-white/40"
+                    required
+                  />
+                  <div className="absolute right-6 top-1/2 -translate-y-1/2 text-cyan-400/30">
+                     <Lock size={16} />
+                  </div>
+                </div>
               </div>
-              <Button type="submit" className="w-full h-12 font-bold shadow-2xl shadow-primary/30 hover-lift text-lg rounded-xl" disabled={isLoading}>
-                {isLoading ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <span className="flex items-center gap-2">Sign In <ArrowRight size={18} /></span>
-                )}
-              </Button>
+
+              {/* Action Links */}
+              <div className="flex items-center justify-between text-xs px-2">
+                <Link href="#" className="text-white/60 hover:text-cyan-400 transition-colors uppercase font-bold tracking-widest">Forgot Password?</Link>
+                <Link href="/signup" className="text-white/60 hover:text-cyan-400 transition-colors uppercase font-bold tracking-widest">Sign Up</Link>
+              </div>
+
+              {/* Futuristic Circular Log In Button */}
+              <div className="flex justify-center pt-4">
+                <button 
+                  type="submit" 
+                  disabled={isLoading}
+                  className="h-24 w-24 rounded-full bg-cyan-500 hover:bg-cyan-400 text-white font-bold text-sm uppercase tracking-tighter flex flex-col items-center justify-center gap-1 shadow-[0_0_30px_rgba(6,182,212,0.6)] hover:shadow-[0_0_50px_rgba(6,182,212,0.8)] transition-all duration-300 transform active:scale-90"
+                >
+                  {isLoading ? (
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                  ) : (
+                    <>
+                      <div className="h-1 w-4 bg-white/50 rounded-full mb-1 animate-bounce" />
+                      LOG IN
+                    </>
+                  )}
+                </button>
+              </div>
             </form>
           </CardContent>
-          <CardFooter className="flex flex-col space-y-6 pt-2 pb-8">
-            <div className="relative w-full">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-white/5"></span>
-              </div>
-              <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-widest">
-                <span className="bg-[#0d1117] px-4 text-muted-foreground/50">New to Pathshala AI?</span>
-              </div>
-            </div>
-            <Button variant="outline" className="w-full h-12 border-white/10 hover:bg-white/5 rounded-xl font-bold" asChild>
-              <Link href="/signup">Create Student Account</Link>
-            </Button>
-          </CardFooter>
         </Card>
         
-        <p className="text-center text-[10px] text-muted-foreground/40 uppercase tracking-tighter">
-          Secure access powered by Firebase Enterprise Security
-        </p>
+        {/* Navigation Back */}
+        <Link 
+          href="/" 
+          className="inline-flex items-center text-xs text-white/40 hover:text-cyan-400 transition-colors gap-2 uppercase font-bold tracking-widest animate-in fade-in duration-1000 delay-500"
+        >
+          <ChevronLeft size={16} />
+          Back to Terminal
+        </Link>
+      </div>
+
+      {/* AI Bot Visual Asset (Mascot) */}
+      <div className="absolute bottom-10 left-10 hidden xl:block animate-in fade-in slide-in-from-left-20 duration-1000 delay-700">
+        <div className="relative group">
+          <div className="absolute inset-0 bg-cyan-500/20 blur-2xl rounded-full scale-150 group-hover:bg-cyan-500/40 transition-all" />
+          <img 
+            src="https://picsum.photos/seed/aistudentbot/200/200" 
+            alt="AI Bot" 
+            className="w-48 h-48 object-contain relative z-10 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)]" 
+            data-ai-hint="cute robot assistant"
+          />
+        </div>
       </div>
     </div>
   );
