@@ -72,7 +72,7 @@ const navGroups = [
     label: "📚 Study Material",
     items: [
       {
-        title: "School Library",
+        title: "Library & Books",
         icon: Book,
         children: [
           { title: "Class 1–5 Books", url: "/dashboard/library?cat=class-1-5" },
@@ -92,7 +92,7 @@ const navGroups = [
     label: "🤖 AI Study Tools",
     items: [
       {
-        title: "AI Learning",
+        title: "AI Learning Tools",
         icon: Brain,
         children: [
           { title: "AI Doubt Solver", url: "/dashboard/doubt-solver" },
@@ -115,7 +115,7 @@ const navGroups = [
         ]
       },
       {
-        title: "AI Vision",
+        title: "AI Vision (Scanner)",
         icon: Camera,
         children: [
           { title: "Photo se Question Solve", url: "/dashboard/doubt-solver?mode=scan" },
@@ -125,7 +125,7 @@ const navGroups = [
         ]
       },
       {
-        title: "AI Writing",
+        title: "AI Writing Tools",
         icon: PenTool,
         children: [
           { title: "AI Essay Writer", url: "/dashboard/writing?tool=essay" },
@@ -136,7 +136,7 @@ const navGroups = [
         ]
       },
       {
-        title: "AI Voice",
+        title: "AI Voice Tools",
         icon: Mic,
         children: [
           { title: "AI Voice Tutor", url: "/dashboard/voice?mode=tutor" },
@@ -172,7 +172,7 @@ const navGroups = [
         ]
       },
       {
-        title: "AI Planning",
+        title: "Study Planning",
         icon: Calendar,
         children: [
           { title: "Daily Study Plan", url: "/dashboard/planner?mode=daily" },
@@ -188,7 +188,7 @@ const navGroups = [
     label: "💼 Job & Career",
     items: [
       {
-        title: "Job Prep",
+        title: "Job Preparation",
         icon: Briefcase,
         children: [
           { title: "SSC Preparation", url: "/dashboard/exam-prep?cat=ssc" },
@@ -196,16 +196,17 @@ const navGroups = [
           { title: "Banking Preparation", url: "/dashboard/exam-prep?cat=banking" },
           { title: "UPSC Preparation", url: "/dashboard/exam-prep?cat=upsc" },
           { title: "Police Exam", url: "/dashboard/exam-prep?cat=police" },
-          { title: "Other Exams", url: "/dashboard/exam-prep?cat=other" },
+          { title: "Other Competitive Exams", url: "/dashboard/exam-prep?cat=other" },
         ]
       },
       {
-        title: "AI Exam Tools",
-        icon: GraduationCap,
+        title: "AI Career Tools",
+        icon: Target,
         children: [
-          { title: "AI Mock Test Gen", url: "/dashboard/quiz-generator?mode=mock" },
-          { title: "AI Question Predictor", url: "/dashboard/quiz-generator?mode=predict" },
-          { title: "AI Test Analysis", url: "/dashboard/analysis?tab=test" },
+          { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
+          { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
+          { title: "AI Interview Practice", url: "/dashboard/career?mode=interview" },
+          { title: "Skill Suggestion", url: "/dashboard/career?mode=skills" },
         ]
       },
       {
@@ -214,41 +215,58 @@ const navGroups = [
         children: [
           { title: "Hindi → English", url: "/dashboard/language?mode=hi-en" },
           { title: "English → Hindi", url: "/dashboard/language?mode=en-hi" },
+          { title: "Grammar Checker", url: "/dashboard/language?mode=grammar" },
           { title: "Vocabulary Builder", url: "/dashboard/language?mode=vocab" },
           { title: "Pronunciation Coach", url: "/dashboard/language?mode=coach" },
-        ]
-      },
-      {
-        title: "Career Tools",
-        icon: Target,
-        children: [
-          { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
-          { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
-          { title: "AI Interview Practice", url: "/dashboard/career?mode=interview" },
-          { title: "Skill Suggestion", url: "/dashboard/career?mode=skills" },
         ]
       }
     ]
   },
   {
-    label: "👥 Community",
+    label: "👥 Community & Teachers",
     items: [
-      { title: "Discussion Forum", icon: MessageSquare, url: "/dashboard/community?tab=forum" },
-      { title: "Ask Doubt", icon: HelpCircle, url: "/dashboard/doubt-solver" },
-      { title: "Group Study", icon: Users, url: "/dashboard/community?tab=groups" },
-      { title: "Teacher Section", icon: UserCheck, url: "/dashboard/teacher" },
+      {
+        title: "Community",
+        icon: Users,
+        children: [
+          { title: "Discussion Forum", url: "/dashboard/community?tab=forum" },
+          { title: "Ask Doubt", url: "/dashboard/doubt-solver" },
+          { title: "Group Study", url: "/dashboard/community?tab=groups" },
+        ]
+      },
+      {
+        title: "Teacher Section",
+        icon: UserCheck,
+        children: [
+          { title: "Upload Notes", url: "/dashboard/teacher?action=upload" },
+          { title: "Create Test", url: "/dashboard/teacher?action=test" },
+          { title: "Student Progress", url: "/dashboard/teacher?action=progress" },
+        ]
+      }
     ]
   },
   {
-    label: "Account",
+    label: "Account & Premium",
     items: [
-      { title: "Paid Courses", icon: Crown, url: "/dashboard/premium?tab=courses" },
-      { title: "Test Series", icon: ClipboardList, url: "/dashboard/premium?tab=series" },
-      { title: "Certificates", icon: Award, url: "/dashboard/premium?tab=certs" },
-      { title: "My Profile", icon: User, url: "/dashboard/profile" },
-      { title: "My Progress", icon: LineChart, url: "/dashboard/profile?tab=progress" },
-      { title: "Saved Notes", icon: BookOpen, url: "/dashboard/profile?tab=saved" },
-      { title: "Settings", icon: Settings, url: "/dashboard/settings" },
+      {
+        title: "Courses & Premium",
+        icon: Crown,
+        children: [
+          { title: "Paid Courses", url: "/dashboard/premium?tab=courses" },
+          { title: "Test Series", url: "/dashboard/premium?tab=series" },
+          { title: "Certificates", url: "/dashboard/premium?tab=certs" },
+        ]
+      },
+      {
+        title: "My Account",
+        icon: User,
+        children: [
+          { title: "My Profile", url: "/dashboard/profile" },
+          { title: "My Progress", url: "/dashboard/profile?tab=progress" },
+          { title: "Saved Notes", url: "/dashboard/profile?tab=saved" },
+          { title: "Settings", url: "/dashboard/settings" },
+        ]
+      }
     ]
   }
 ];

@@ -66,7 +66,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* AI Tool Categories Hub */}
+      {/* AI Startup Hub Categories */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-headline font-bold">AI Startup Hub</h2>
@@ -91,6 +91,7 @@ export default function DashboardPage() {
       {/* Main Content Grid */}
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
+          {/* AI Recommended Study */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-headline font-bold flex items-center gap-2">
@@ -143,6 +144,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
+          {/* Learning Velocity Section */}
           <section className="space-y-4">
             <h2 className="text-xl font-headline font-bold flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" /> Learning Velocity
@@ -165,6 +167,7 @@ export default function DashboardPage() {
           </section>
         </div>
 
+        {/* Sidebar Widgets */}
         <div className="space-y-8">
           <Card className="glass-card border-primary/20 bg-primary/5 rounded-[2rem] overflow-hidden">
             <CardHeader>
