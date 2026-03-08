@@ -288,15 +288,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarContent>
 
           <SidebarFooter className="p-3 border-t border-white/5">
-            <div className="bg-gradient-to-br from-primary/10 to-accent/10 p-3 rounded-xl border border-white/5 group-data-[collapsible=icon]:hidden">
-              <p className="text-[9px] font-bold text-primary uppercase tracking-tighter mb-1">Weekly Goal</p>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold text-white">85% Mastery</span>
+            <Link href="/dashboard/profile">
+              <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center">
+                <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0">
+                  <img src="https://picsum.photos/seed/user/36/36" alt="Avatar" className="w-full h-full object-cover" />
+                </div>
+                <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
+                  <span className="text-xs font-bold text-white truncate">Student Name</span>
+                  <span className="text-[10px] text-muted-foreground truncate">student@example.com</span>
+                </div>
+                <ChevronRight className="ml-auto h-3 w-3 text-muted-foreground/30 group-data-[collapsible=icon]:hidden" />
               </div>
-              <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-primary w-[85%] rounded-full shadow-[0_0_8px_rgba(var(--primary),0.5)]"></div>
-              </div>
-            </div>
+            </Link>
           </SidebarFooter>
         </Sidebar>
 
