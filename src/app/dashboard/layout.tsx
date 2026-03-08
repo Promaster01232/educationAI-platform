@@ -147,14 +147,6 @@ const navGroups = [
           { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
           { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
         ]
-      },
-      {
-        title: "Language Tools",
-        icon: Globe,
-        children: [
-          { title: "Hindi ↔ English", url: "/dashboard/language?mode=hi-en" },
-          { title: "Vocab Builder", url: "/dashboard/language?mode=vocab" },
-        ]
       }
     ]
   },
@@ -300,13 +292,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarFooter className="p-3 border-t border-sidebar-border">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex w-full items-center gap-3 p-2 rounded-xl bg-sidebar-accent/50 hover:bg-sidebar-accent transition-all outline-none group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center shadow-inner">
+                <button className="flex w-full items-center gap-3 p-2 rounded-xl bg-sidebar-accent/50 hover:bg-sidebar-accent transition-all outline-none group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center shadow-inner text-left">
                   <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0">
                     <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/36/36`} alt="Avatar" className="w-full h-full object-cover" />
                   </div>
-                  <div className="flex flex-col items-start min-w-0 group-data-[collapsible=icon]:hidden">
-                    <span className="text-xs font-bold text-sidebar-foreground truncate">{user?.displayName || "Student"}</span>
-                    <span className="text-[10px] text-muted-foreground truncate">{user?.email}</span>
+                  <div className="flex flex-col items-start min-w-0 group-data-[collapsible=icon]:hidden overflow-hidden">
+                    <span className="text-xs font-bold text-sidebar-foreground truncate w-full">{user?.displayName || "Student"}</span>
+                    <span className="text-[10px] text-muted-foreground truncate w-full">{user?.email}</span>
                   </div>
                   <ChevronRight className="ml-auto h-3 w-3 text-muted-foreground group-data-[collapsible=icon]:hidden" />
                 </button>
