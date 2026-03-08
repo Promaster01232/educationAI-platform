@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import { aiDoubtSolver, DoubtSolverOutput } from "@/ai/flows/ai-doubt-solver-flow";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+export default function DoubtSolverPage() {
+  const [question, setQuestion] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<DoubtSolverOutput | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSolve = async () => {
+    if (!question.trim()) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await aiDoubtSolver({ questionText: question });
+      setResult(response);
+    } catch (err) {
+      setError("Failed to solve doubt. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleImageUpload = () => {
+    // Mock image upload trigger
+    alert("Photo upload feature would open camera/gallery here.");
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8">
+      <section className="text-center space-y-4">
+        <h1 className="text-3xl font-headline font-bold">AI Doubt Solver</h1>
+        <p className="text-muted-foreground max-w-xl mx-auto">
+          Ask anything about Math, Science, Coding, or Homework. Get step-by-step solutions instantly.
+        </p>
+      </section>
+
+      <Card className="border-primary/20 shadow-xl overflow-hidden">
+        <CardContent className="p-0">
+          <div className="p-6 space-y-4">
+            <Textarea
+              placeholder="Type your question here or upload a photo..."
+              className="min-h-[150px] text-lg resize-none border-none focus-visible:ring-0 p-0 shadow-none"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+            <div className="flex items-center justify-between pt-4 border-t">
+              <div className="flex gap-2">
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary" onClick={handleImageUpload}>
+                  <Camera className="h-5 w-5" />
+                </Button>
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary" onClick={handleImageUpload}>
+                  <ImageIcon className="h-5 w-5" />
+                </Button>
+              </div>
+              <Button onClick={handleSolve} disabled={loading || !question.trim()}>
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Solving...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4 mr-2" /> Solve Now
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {result && (
+        <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
+          <Card>
+            <CardHeader className="bg-primary/5">
+              <CardTitle className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-primary" /> Step-by-Step Solution
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 prose max-w-none prose-blue">
+              <div className="whitespace-pre-wrap">{result.solution}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="bg-accent/5">
+              <CardTitle className="text-accent-foreground flex items-center gap-2">
+                <BrainCircuit className="h-5 w-5" /> Conceptual Explanation
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 prose max-w-none prose-cyan">
+              <div className="whitespace-pre-wrap">{result.explanation}</div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BrainCircuit(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 4.5V10" />
+      <path d="M18 11V16" />
+      <path d="M6 11V16" />
+      <path d="M12 16V21" />
+      <path d="M12 10C10.8954 10 10 9.10457 10 8C10 6.89543 10.8954 6 12 6C13.1046 6 14 6.89543 14 8C14 9.10457 13.1046 10 12 10Z" />
+      <path d="M18 16C16.8954 16 16 15.1046 16 14C16 12.8954 16.8954 12 18 12C19.1046 12 20 12.8954 20 14C20 15.1046 19.1046 16 18 16Z" />
+      <path d="M6 16C4.89543 16 4 15.1046 4 14C4 12.8954 4.89543 12 6 12C7.10457 12 8 12.8954 8 14C8 15.1046 7.10457 16 6 16Z" />
+    </svg>
+  );
+}
