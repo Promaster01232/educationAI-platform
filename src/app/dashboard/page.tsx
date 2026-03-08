@@ -25,7 +25,8 @@ import {
   Rss,
   Bell,
   MessageSquare,
-  GraduationCap
+  GraduationCap,
+  Crown
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -275,7 +276,7 @@ function RecommendationCard({ title, desc, subject, type, icon }: any) {
   );
 }
 
-function Crown(props: any) {
+function ArrowUpRight(props: any) {
   return (
     <svg
       {...props}
@@ -289,10 +290,8 @@ function Crown(props: any) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M11.5 15.5 17 11 22.5 15.5 20 21H3L0.5 15.5 6 11L11.5 15.5Z" />
-      <path d="M11.5 3V11" />
-      <path d="M11.5 11 6 6" />
-      <path d="M11.5 11 17 6" />
+      <path d="M7 7h10v10" />
+      <path d="M7 17 17 7" />
     </svg>
   );
 }
