@@ -69,6 +69,20 @@
   }
 }
 
+@layer utilities {
+  .animate-page-in {
+    @apply animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-forwards ease-out;
+  }
+  
+  .hover-lift {
+    @apply transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/10 active:scale-[0.98];
+  }
+  
+  .tap-scale {
+    @apply active:scale-95 transition-transform duration-150;
+  }
+}
+
 /* Custom Stylish Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -89,7 +103,7 @@
 }
 
 .glass-card {
-  @apply bg-white/5 backdrop-blur-xl border border-white/5 shadow-xl;
+  @apply bg-white/5 backdrop-blur-xl border border-white/5 shadow-xl transition-all duration-300;
 }
 
 .scrollbar-hide::-webkit-scrollbar {

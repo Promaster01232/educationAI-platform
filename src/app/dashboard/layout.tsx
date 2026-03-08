@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -26,7 +25,6 @@ import {
   CollapsibleTrigger 
 } from "@/components/ui/collapsible";
 import { 
-  BookOpen, 
   Brain, 
   PenTool, 
   LayoutDashboard, 
@@ -38,14 +36,12 @@ import {
   Calendar,
   Mic,
   Camera,
-  Languages,
+  Globe,
   Settings,
   User,
   Crown,
-  Book,
   ClipboardList,
-  Target,
-  Globe
+  Target
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -215,10 +211,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-[#0a0c10]">
-        <Sidebar className="border-r border-white/5 bg-[#0d1117]/80 backdrop-blur-xl" collapsible="icon">
+        <Sidebar className="border-r border-white/5 bg-[#0d1117]/80 backdrop-blur-xl transition-all duration-300" collapsible="icon">
           <SidebarHeader className="p-4">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white font-headline text-lg shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">P</div>
+            <Link href="/" className="flex items-center gap-3 group tap-scale">
+              <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white font-headline text-lg shadow-lg shadow-primary/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">P</div>
               <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                 <span className="font-headline font-bold text-sm text-white leading-none">Pathshala AI</span>
                 <span className="text-[9px] text-primary font-bold uppercase tracking-widest mt-0.5">Education 2.0</span>
@@ -241,21 +237,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <CollapsibleTrigger asChild>
                               <SidebarMenuButton 
                                 tooltip={item.title}
-                                className="h-9 rounded-lg hover:bg-white/5 data-[state=open]:bg-white/5 transition-all text-muted-foreground hover:text-sidebar-accent-foreground"
+                                className="h-9 rounded-lg hover:bg-white/5 data-[state=open]:bg-white/5 transition-all duration-200 text-muted-foreground hover:text-sidebar-accent-foreground"
                               >
-                                <item.icon className="h-4 w-4 transition-colors" />
+                                <item.icon className="h-4 w-4 transition-colors group-hover/collapsible:text-primary" />
                                 <span className="text-xs font-medium">{item.title}</span>
                                 <ChevronRight className="ml-auto h-3 w-3 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 text-muted-foreground/30" />
                               </SidebarMenuButton>
                             </CollapsibleTrigger>
-                            <CollapsibleContent>
+                            <CollapsibleContent className="animate-in fade-in slide-in-from-top-1 duration-200">
                               <SidebarMenuSub className="ml-3 border-l border-white/5 mt-0.5 gap-0.5">
                                 {item.children.map((subItem) => (
                                   <SidebarMenuSubItem key={subItem.title}>
                                     <SidebarMenuSubButton 
                                       asChild 
                                       isActive={pathname === subItem.url}
-                                      className="h-8 rounded-md hover:bg-white/5 px-3 text-[11px] font-medium text-muted-foreground data-[active=true]:text-primary data-[active=true]:bg-primary/10 transition-all"
+                                      className="h-8 rounded-md hover:bg-white/5 px-3 text-[11px] font-medium text-muted-foreground data-[active=true]:text-primary data-[active=true]:bg-primary/10 transition-all duration-200"
                                     >
                                       <Link href={subItem.url}>{subItem.title}</Link>
                                     </SidebarMenuSubButton>
@@ -271,10 +267,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             asChild 
                             tooltip={item.title} 
                             isActive={pathname === item.url}
-                            className="h-9 rounded-lg hover:bg-white/5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all text-muted-foreground hover:text-sidebar-accent-foreground"
+                            className="h-9 rounded-lg hover:bg-white/5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all duration-200 text-muted-foreground hover:text-sidebar-accent-foreground"
                           >
                             <Link href={item.url} className="flex items-center gap-2.5 w-full">
-                              <item.icon className="h-4 w-4" />
+                              <item.icon className="h-4 w-4 transition-colors" />
                               <span className="text-xs font-medium">{item.title}</span>
                             </Link>
                           </SidebarMenuButton>
@@ -288,16 +284,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarContent>
 
           <SidebarFooter className="p-3 border-t border-white/5">
-            <Link href="/dashboard/profile">
-              <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center">
-                <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0">
-                  <img src="https://picsum.photos/seed/user/36/36" alt="Avatar" className="w-full h-full object-cover" />
+            <Link href="/dashboard/profile" className="tap-scale">
+              <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-all duration-200 cursor-pointer group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center group">
+                <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0 group-hover:border-primary transition-colors">
+                  <img src="https://picsum.photos/seed/user/36/36" alt="Avatar" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 </div>
                 <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
                   <span className="text-xs font-bold text-white truncate">Student Name</span>
                   <span className="text-[10px] text-muted-foreground truncate">student@example.com</span>
                 </div>
-                <ChevronRight className="ml-auto h-3 w-3 text-muted-foreground/30 group-data-[collapsible=icon]:hidden" />
+                <ChevronRight className="ml-auto h-3 w-3 text-muted-foreground/30 group-data-[collapsible=icon]:hidden group-hover:text-primary transition-colors" />
               </div>
             </Link>
           </SidebarFooter>
@@ -305,9 +301,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <SidebarInset className="bg-[#0a0c10]">
           <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b border-white/5 bg-[#0a0c10]/80 px-4 md:px-6 backdrop-blur-md">
-            <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors" />
-            <div className="flex-1 max-w-xl mx-auto hidden md:flex items-center relative">
-              <Search className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground/50" />
+            <SidebarTrigger className="text-muted-foreground hover:text-white transition-all duration-200 tap-scale" />
+            <div className="flex-1 max-w-xl mx-auto hidden md:flex items-center relative group">
+              <Search className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground/50 group-focus-within:text-primary transition-colors" />
               <input
                 type="search"
                 placeholder="Search AI Tools or Skills..."
@@ -315,16 +311,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               />
             </div>
             <div className="ml-auto flex items-center gap-2.5">
-              <button className="h-9 w-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-white hover:bg-white/5 transition-all relative">
-                <Bell size={18} />
-                <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 bg-primary rounded-full border border-[#0a0c10]"></span>
+              <button className="h-9 w-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-white hover:bg-white/5 transition-all duration-200 tap-scale relative group">
+                <Bell size={18} className="group-hover:rotate-12 transition-transform" />
+                <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 bg-primary rounded-full border border-[#0a0c10] animate-pulse"></span>
               </button>
-              <div className="h-8 w-8 rounded-lg border border-primary/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
-                <img src="https://picsum.photos/seed/user/32/32" alt="Avatar" className="w-full h-full object-cover" />
-              </div>
+              <Link href="/dashboard/profile" className="tap-scale">
+                <div className="h-8 w-8 rounded-lg border border-primary/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all duration-300">
+                  <img src="https://picsum.photos/seed/user/32/32" alt="Avatar" className="w-full h-full object-cover" />
+                </div>
+              </Link>
             </div>
           </header>
-          <main className="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full overflow-x-hidden">
+          <main className="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full overflow-x-hidden animate-page-in">
             {children}
           </main>
         </SidebarInset>
