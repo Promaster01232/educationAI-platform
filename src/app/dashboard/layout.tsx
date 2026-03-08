@@ -189,18 +189,6 @@ const navGroups = [
     label: "💼 Job & Career",
     items: [
       {
-        title: "Job Preparation",
-        icon: Briefcase,
-        children: [
-          { title: "SSC Preparation", url: "/dashboard/exam-prep?cat=ssc" },
-          { title: "Railway Preparation", url: "/dashboard/exam-prep?cat=railway" },
-          { title: "Banking Preparation", url: "/dashboard/exam-prep?cat=banking" },
-          { title: "UPSC Preparation", url: "/dashboard/exam-prep?cat=upsc" },
-          { title: "Police Exam", url: "/dashboard/exam-prep?cat=police" },
-          { title: "Other Competitive Exams", url: "/dashboard/exam-prep?cat=other" },
-        ]
-      },
-      {
         title: "AI Career Tools",
         icon: Target,
         children: [
