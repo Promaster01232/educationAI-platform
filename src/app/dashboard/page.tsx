@@ -19,7 +19,8 @@ import {
   Calculator,
   Target,
   GraduationCap,
-  Crown
+  Crown,
+  MessageSquare
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
@@ -39,6 +40,11 @@ export default function DashboardPage() {
             Your personalized AI Roadmap is ready. You're mastering <strong>Calculus</strong> faster than 85% of your peers.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
+            <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg shadow-accent/20 transition-all hover:scale-105 active:scale-95" asChild>
+              <Link href="/dashboard/doubt-solver" className="flex items-center gap-2">
+                <MessageSquare className="h-4 w-4" /> Chat to AI
+              </Link>
+            </Button>
             <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95">Resume Last Session</Button>
             <Button variant="outline" className="rounded-full px-5 h-10 text-xs md:text-sm border-white/10 hover:bg-white/5 transition-all">View Weak Topics</Button>
           </div>
