@@ -33,61 +33,28 @@ import {
   Search, 
   Bell, 
   ChevronRight, 
-  Home, 
   Calculator,
   LineChart,
   Calendar,
   Mic,
   Camera,
-  Briefcase,
   Languages,
-  GraduationCap,
   Settings,
   User,
-  Star,
   Crown,
-  UserCheck,
-  Users,
   Book,
-  Award,
   ClipboardList,
-  MessageSquare,
-  HelpCircle,
   Target,
-  Zap,
-  Sparkles,
-  SearchCode,
-  Globe,
-  FileText
+  Globe
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 
 const navGroups = [
   {
-    label: "Main",
+    label: "Overview",
     items: [
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
-    ]
-  },
-  {
-    label: "📚 Study Material",
-    items: [
-      {
-        title: "Library & Books",
-        icon: Book,
-        children: [
-          { title: "Class 1–5 Books", url: "/dashboard/library?cat=class-1-5" },
-          { title: "Class 6–8 Books", url: "/dashboard/library?cat=class-6-8" },
-          { title: "Class 9–10 Books", url: "/dashboard/library?cat=class-9-10" },
-          { title: "Class 11–12 Books", url: "/dashboard/library?cat=class-11-12" },
-          { title: "NCERT Books", url: "/dashboard/library?cat=ncert" },
-          { title: "PDF Library", url: "/dashboard/library" },
-          { title: "Chapter Wise Study", url: "/dashboard/library?mode=chapter" },
-          { title: "Important Questions", url: "/dashboard/library?mode=important" },
-        ]
-      }
     ]
   },
   {
@@ -340,7 +307,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Search className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground/50" />
               <input
                 type="search"
-                placeholder="Search AI Tools, Books, or Mock Tests..."
+                placeholder="Search AI Tools or Skills..."
                 className="h-9 w-full rounded-lg border border-white/5 bg-white/5 pl-10 pr-4 text-xs text-white focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-muted-foreground/40 shadow-inner"
               />
             </div>
