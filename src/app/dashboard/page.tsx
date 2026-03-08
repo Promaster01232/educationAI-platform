@@ -24,7 +24,8 @@ import {
   Target,
   Rss,
   Bell,
-  MessageSquare
+  MessageSquare,
+  GraduationCap
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -69,25 +70,25 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* AI Tool Categories Hub */}
+      {/* AI Tool Categories Hub - Startup Level Hub */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-headline font-bold">AI Startup Hub</h2>
           <Link href="/dashboard/all-tools" className="text-sm text-primary flex items-center gap-1 hover:underline">
-            View All 100+ Features <ChevronRight className="h-4 w-4" />
+            Explore 100+ AI Features <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          <ToolCategoryCard icon={<BrainCircuit />} title="Learning" color="text-primary" url="/dashboard/concept-explainer" />
-          <ToolCategoryCard icon={<PenTool />} title="Writing" color="text-purple-400" url="/dashboard/writing" />
-          <ToolCategoryCard icon={<Calculator />} title="Solver" color="text-orange-400" url="/dashboard/doubt-solver" />
-          <ToolCategoryCard icon={<Mic />} title="Voice" color="text-rose-400" url="/dashboard/voice" />
-          <ToolCategoryCard icon={<Camera />} title="Vision" color="text-cyan-400" url="/dashboard/doubt-solver?mode=scan" />
-          <ToolCategoryCard icon={<Briefcase />} title="Career" color="text-emerald-400" url="/dashboard/career" />
-          <ToolCategoryCard icon={<Languages />} title="Language" color="text-blue-400" url="/dashboard/language-tools" />
-          <ToolCategoryCard icon={<LineChart />} title="Analysis" color="text-teal-400" url="/dashboard/analysis" />
-          <ToolCategoryCard icon={<GraduationCap />} title="Exams" color="text-indigo-400" url="/dashboard/quiz-generator" />
-          <ToolCategoryCard icon={<Target />} title="Strategy" color="text-amber-400" url="/dashboard/planner" />
+          <ToolCategoryCard icon={<BrainCircuit />} title="AI Learning" color="text-primary" url="/dashboard/concept-explainer" />
+          <ToolCategoryCard icon={<PenTool />} title="AI Writing" color="text-purple-400" url="/dashboard/writing" />
+          <ToolCategoryCard icon={<Calculator />} title="AI Solver" color="text-orange-400" url="/dashboard/doubt-solver" />
+          <ToolCategoryCard icon={<Mic />} title="AI Voice" color="text-rose-400" url="/dashboard/voice" />
+          <ToolCategoryCard icon={<Camera />} title="AI Vision" color="text-cyan-400" url="/dashboard/doubt-solver?mode=scan" />
+          <ToolCategoryCard icon={<Briefcase />} title="AI Career" color="text-emerald-400" url="/dashboard/career" />
+          <ToolCategoryCard icon={<Languages />} title="AI Language" color="text-blue-400" url="/dashboard/language-tools" />
+          <ToolCategoryCard icon={<LineChart />} title="AI Analysis" color="text-teal-400" url="/dashboard/analysis" />
+          <ToolCategoryCard icon={<GraduationCap />} title="AI Exams" color="text-indigo-400" url="/dashboard/quiz-generator" />
+          <ToolCategoryCard icon={<Target />} title="AI Strategy" color="text-amber-400" url="/dashboard/planner" />
         </div>
       </section>
 
@@ -119,7 +120,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Latest Updates Section (Fixed Rss reference) */}
+          {/* Latest Updates Section */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-headline font-bold flex items-center gap-2">

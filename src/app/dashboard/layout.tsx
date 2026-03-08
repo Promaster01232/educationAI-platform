@@ -43,10 +43,20 @@ import {
   Settings,
   User,
   Star,
-  Rss,
   Crown,
   UserCheck,
-  Users
+  Users,
+  Book,
+  FileText,
+  Smartphone,
+  Globe,
+  Award,
+  ClipboardList,
+  MessageSquare,
+  HelpCircle,
+  Lightbulb,
+  Zap,
+  Target
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -60,10 +70,27 @@ const navGroups = [
     ]
   },
   {
+    label: "📚 Study Material",
+    items: [
+      {
+        title: "School Books",
+        icon: Book,
+        children: [
+          { title: "Class 1–5 Books", url: "/dashboard/library?cat=class-1-5" },
+          { title: "Class 6–8 Books", url: "/dashboard/library?cat=class-6-8" },
+          { title: "Class 9–10 Books", url: "/dashboard/library?cat=class-9-10" },
+          { title: "Class 11–12 Books", url: "/dashboard/library?cat=class-11-12" },
+        ]
+      },
+      { title: "Study Notes", icon: FileText, url: "/dashboard/smart-notes" },
+      { title: "PDF Library", icon: BookOpen, url: "/dashboard/library" },
+    ]
+  },
+  {
     label: "🧠 AI Study Tools",
     items: [
       {
-        title: "AI Learning Tools",
+        title: "AI Learning",
         icon: BrainCircuit,
         children: [
           { title: "AI Topic Explainer", url: "/dashboard/concept-explainer" },
@@ -73,7 +100,7 @@ const navGroups = [
         ]
       },
       {
-        title: "AI Writing Tools",
+        title: "AI Writing",
         icon: PenTool,
         children: [
           { title: "AI Essay Writer", url: "/dashboard/writing?tool=essay" },
@@ -94,13 +121,22 @@ const navGroups = [
         ]
       },
       {
-        title: "AI Voice & Image",
+        title: "AI Voice Tools",
         icon: Mic,
         children: [
           { title: "AI Voice Tutor", url: "/dashboard/voice?mode=tutor" },
+          { title: "AI Voice Explanation", url: "/dashboard/voice?mode=explain" },
+          { title: "AI Text-to-Speech", url: "/dashboard/voice?mode=tts" },
+          { title: "AI Speech-to-Text", url: "/dashboard/voice?mode=stt" },
+        ]
+      },
+      {
+        title: "AI Image/Vision",
+        icon: Camera,
+        children: [
           { title: "AI Question Scanner", url: "/dashboard/doubt-solver?mode=scan" },
           { title: "AI Handwriting Reader", url: "/dashboard/doubt-solver?mode=handwriting" },
-          { title: "AI Text-to-Speech", url: "/dashboard/voice?mode=tts" },
+          { title: "AI Diagram Scanner", url: "/dashboard/doubt-solver?mode=diagram" },
         ]
       }
     ]
@@ -112,13 +148,14 @@ const navGroups = [
         title: "AI Study Analysis",
         icon: LineChart,
         children: [
-          { title: "Weak Topic Finder", url: "/dashboard/analysis?tab=weak-topics" },
-          { title: "Performance Analysis", url: "/dashboard/analysis?tab=performance" },
-          { title: "Smart Recommendation", url: "/dashboard/analysis?tab=rec" },
+          { title: "AI Weak Topic Finder", url: "/dashboard/analysis?tab=weak-topics" },
+          { title: "AI Performance Analysis", url: "/dashboard/analysis?tab=performance" },
+          { title: "AI Smart Recommendation", url: "/dashboard/analysis?tab=rec" },
+          { title: "AI Progress Tracker", url: "/dashboard/analysis?tab=tracker" },
         ]
       },
       {
-        title: "AI Planning Tools",
+        title: "AI Planning",
         icon: Calendar,
         children: [
           { title: "AI Study Planner", url: "/dashboard/planner?mode=study" },
@@ -138,6 +175,7 @@ const navGroups = [
           { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
           { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
           { title: "AI Interview Practice", url: "/dashboard/career?mode=interview" },
+          { title: "AI Skill Suggestion", url: "/dashboard/career?mode=skills" },
         ]
       },
       {
@@ -161,9 +199,17 @@ const navGroups = [
     ]
   },
   {
+    label: "👥 Community & Teachers",
+    items: [
+      { title: "Discussion Forum", icon: MessageSquare, url: "/dashboard/community?tab=forum" },
+      { title: "Ask Doubt", icon: HelpCircle, url: "/dashboard/doubt-solver" },
+      { title: "Group Study", icon: Users, url: "/dashboard/community?tab=groups" },
+      { title: "Teacher Section", icon: UserCheck, url: "/dashboard/teacher" },
+    ]
+  },
+  {
     label: "Account",
     items: [
-      { title: "Teacher Section", icon: UserCheck, url: "/dashboard/teacher" },
       { title: "Premium Courses", icon: Crown, url: "/dashboard/premium" },
       { title: "My Profile", icon: User, url: "/dashboard/profile" },
       { title: "Settings", icon: Settings, url: "/dashboard/settings" },
@@ -238,7 +284,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Search className="absolute left-3 h-4 w-4 text-muted-foreground" />
               <input
                 type="search"
-                placeholder="Search AI Tools, Career advice, Class 10 PDF..."
+                placeholder="Search AI Tools, Class 10 PDF, SSC Notes..."
                 className="h-10 w-full rounded-full border border-white/10 bg-muted/30 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
             </div>
