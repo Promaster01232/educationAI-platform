@@ -121,12 +121,16 @@ export default function RootPage() {
 
           <div className="mt-16 flex flex-col items-center gap-2">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Developed by</p>
-            <div className="flex items-center gap-1.5">
-              <div className="h-5 w-5 bg-orange-500/10 rounded-md flex items-center justify-center">
+            <Link 
+              href="https://ideasparkweb.com/" 
+              target="_blank" 
+              className="flex items-center gap-1.5 group/credit hover:opacity-80 transition-opacity"
+            >
+              <div className="h-5 w-5 bg-orange-500/10 rounded-md flex items-center justify-center transition-colors group-hover/credit:bg-orange-500/20">
                 <Laptop className="h-3 w-3 text-orange-500" />
               </div>
-              <span className="text-primary font-bold text-sm tracking-tight">InnovateED</span>
-            </div>
+              <span className="text-primary font-bold text-sm tracking-tight border-b border-transparent group-hover/credit:border-primary transition-all">Idea Spark</span>
+            </Link>
           </div>
         </div>
       </div>
