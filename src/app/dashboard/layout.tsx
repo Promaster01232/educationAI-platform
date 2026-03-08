@@ -70,9 +70,6 @@ const navGroups = [
     items: [
       { title: "Home", icon: Home, url: "/" },
       { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
-      { title: "Latest Updates", icon: Rss, url: "/dashboard?tab=updates" },
-      { title: "Recommended", icon: Star, url: "/dashboard?tab=recommended" },
-      { title: "Announcements", icon: Bell, url: "/dashboard?tab=announcements" },
     ]
   },
   {
@@ -385,4 +382,3 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     </SidebarProvider>
   );
 }
-
