@@ -1,5 +1,5 @@
 import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarTrigger, SidebarInset, SidebarHeader } from "@/components/ui/sidebar";
-import { BookOpen, HelpCircle, FileText, GraduationCap, LayoutDashboard, BrainCircuit, PenTool, Lightbulb, Search } from "lucide-react";
+import { BookOpen, HelpCircle, GraduationCap, LayoutDashboard, BrainCircuit, PenTool, Lightbulb, Search, Bell, Settings } from "lucide-react";
 import Link from "next/link";
 
 const menuItems = [
@@ -15,15 +15,15 @@ const menuItems = [
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
-        <Sidebar className="border-r shadow-sm">
+      <div className="flex min-h-screen w-full bg-background">
+        <Sidebar className="border-r border-white/5 shadow-2xl" collapsible="icon">
           <SidebarHeader className="p-4 flex items-center gap-2">
-            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-headline text-lg">P</div>
-            <span className="font-headline font-bold text-xl text-primary">Pathshala AI</span>
+            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-headline text-lg shrink-0">P</div>
+            <span className="font-headline font-bold text-xl text-primary group-data-[collapsible=icon]:hidden">Pathshala AI</span>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+              <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">Navigation</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {menuItems.map((item) => (
@@ -42,21 +42,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarContent>
         </Sidebar>
         <SidebarInset className="bg-background">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-md sm:px-6">
+          <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-white/5 bg-background/80 px-6 backdrop-blur-md">
             <SidebarTrigger />
+            <div className="flex-1 max-w-xl mx-auto hidden md:flex items-center relative">
+              <Search className="absolute left-3 h-4 w-4 text-muted-foreground" />
+              <input
+                type="search"
+                placeholder="Search concepts, books, doubts..."
+                className="h-10 w-full rounded-full border border-white/10 bg-muted/30 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              />
+            </div>
             <div className="ml-auto flex items-center gap-4">
-              <div className="relative hidden md:flex items-center">
-                <Search className="absolute left-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="search"
-                  placeholder="Search books, concepts..."
-                  className="h-9 w-64 rounded-md border border-input bg-background pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                />
+              <button className="h-10 w-10 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted/50 transition-colors">
+                <Bell size={20} />
+              </button>
+              <div className="h-8 w-8 rounded-full border-2 border-primary overflow-hidden">
+                <img src="https://picsum.photos/seed/user/32/32" alt="Avatar" />
               </div>
-              <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center font-bold text-xs">JD</div>
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+          <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto w-full">
             {children}
           </main>
         </SidebarInset>
