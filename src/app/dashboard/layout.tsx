@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import { 
   SidebarProvider, 
   Sidebar, 
@@ -263,6 +264,16 @@ const navGroups = [
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Prevent hydration mismatch by only rendering the sidebar-dependent tree after mount
+  if (!mounted) {
+    return <div className="min-h-screen bg-[#0a0c10]" />;
+  }
 
   return (
     <SidebarProvider>
