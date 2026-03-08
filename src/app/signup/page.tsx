@@ -8,7 +8,7 @@ import { useAuth, useUser, initiateEmailSignUp } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3, Lock } from "lucide-react";
+import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SignupPage() {
@@ -104,31 +104,27 @@ export default function SignupPage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password" title="Min. 8 characters" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Password</Label>
-                <div className="relative group">
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
-                    required
-                  />
-                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                  required
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="confirmPassword" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Confirm Password</Label>
-                <div className="relative group">
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
-                    required
-                  />
-                </div>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="••••••••"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                  required
+                />
               </div>
             </div>
 
@@ -154,6 +150,7 @@ export default function SignupPage() {
             </div>
 
             <Button 
+              type="button"
               variant="outline" 
               className="w-full h-10 bg-white border-gray-200 hover:bg-gray-50 text-[#0a0c10] font-bold text-[9px] uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
             >

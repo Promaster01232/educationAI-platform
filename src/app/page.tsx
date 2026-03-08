@@ -4,17 +4,17 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuth, useUser, initiateEmailSignIn } from "@/firebase";
+import { useAuth, useUser, initiateEmailSignIn, initiateAnonymousSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
-import { Loader2, Mail, Lock, ChevronLeft, GraduationCap, Laptop, BarChart3 } from "lucide-react";
+import { Loader2, Mail, Lock, GraduationCap, Laptop, BarChart3, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function RootLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGuestLoading, setIsGuestLoading] = useState(false);
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
@@ -39,6 +39,20 @@ export default function RootLoginPage() {
         variant: "destructive",
         title: "Login Failed",
         description: error.message || "Invalid credentials. Please try again.",
+      });
+    }
+  };
+
+  const handleGuestLogin = async () => {
+    setIsGuestLoading(true);
+    try {
+      await initiateAnonymousSignIn(auth);
+    } catch (error: any) {
+      setIsGuestLoading(false);
+      toast({
+        variant: "destructive",
+        title: "Guest Access Failed",
+        description: error.message || "Could not sign in as guest.",
       });
     }
   };
@@ -136,14 +150,24 @@ export default function RootLoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end">
-              <Link href="#" className="text-xs font-bold text-primary hover:underline uppercase tracking-widest">Forgot Password?</Link>
+            <div className="flex items-center justify-between">
+              <Button 
+                type="button" 
+                variant="link" 
+                className="p-0 h-auto text-[10px] font-bold uppercase tracking-widest text-primary hover:underline"
+                onClick={handleGuestLogin}
+                disabled={isGuestLoading || isLoading}
+              >
+                {isGuestLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <ArrowRight className="h-3 w-3 mr-1" />}
+                Skip & Continue as Guest
+              </Button>
+              <Link href="#" className="text-[10px] font-bold text-muted-foreground hover:text-primary hover:underline uppercase tracking-widest transition-colors">Forgot Password?</Link>
             </div>
 
             <Button 
               type="submit" 
               className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover-lift active:scale-95 transition-all"
-              disabled={isLoading}
+              disabled={isLoading || isGuestLoading}
             >
               {isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -162,6 +186,7 @@ export default function RootLoginPage() {
             </div>
 
             <Button 
+              type="button"
               variant="outline" 
               className="w-full h-12 bg-white border-gray-200 hover:bg-gray-50 text-[#0a0c10] font-bold text-xs uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
             >
