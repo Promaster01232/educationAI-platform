@@ -21,7 +21,10 @@ import {
   Languages,
   LineChart,
   Calculator,
-  Target
+  Target,
+  Rss,
+  Bell,
+  MessageSquare
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -93,9 +96,11 @@ export default function DashboardPage() {
         {/* Recommended & Feed */}
         <div className="lg:col-span-2 space-y-8">
           <section className="space-y-4">
-            <h2 className="text-xl font-headline font-bold flex items-center gap-2">
-              <Star className="h-5 w-5 text-accent fill-accent/20" /> AI Recommended Study
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-headline font-bold flex items-center gap-2">
+                <Star className="h-5 w-5 text-accent fill-accent/20" /> AI Recommended Study
+              </h2>
+            </div>
             <div className="grid gap-4 md:grid-cols-2">
               <RecommendationCard 
                 title="Advanced Trigonometry" 
@@ -114,6 +119,34 @@ export default function DashboardPage() {
             </div>
           </section>
 
+          {/* Latest Updates Section (Fixed Rss reference) */}
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-headline font-bold flex items-center gap-2">
+                <Rss className="h-5 w-5 text-primary" /> Latest Updates
+              </h2>
+              <Button variant="ghost" size="sm" className="text-xs text-muted-foreground">View All</Button>
+            </div>
+            <div className="space-y-3">
+              {[
+                { title: "New Mock Test released for SSC GD Constable", time: "2 hours ago", type: "Exam" },
+                { title: "AI Math Solver now supports complex Calculus 2 problems", time: "5 hours ago", type: "Feature" },
+                { title: "Weekly Leaderboard winners announced", time: "Yesterday", type: "Community" }
+              ].map((update, i) => (
+                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                    {update.type === "Exam" ? <GraduationCap size={18} /> : update.type === "Feature" ? <Zap size={18} /> : <MessageSquare size={18} />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{update.title}</p>
+                    <p className="text-[10px] text-muted-foreground">{update.time} • {update.type}</p>
+                  </div>
+                  <ChevronRight size={14} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
+              ))}
+            </div>
+          </section>
+
           <section className="space-y-4">
             <h2 className="text-xl font-headline font-bold flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" /> Learning Velocity
@@ -125,9 +158,9 @@ export default function DashboardPage() {
                     <p className="text-4xl font-bold">18.4 <span className="text-sm font-normal text-muted-foreground">hrs</span></p>
                     <p className="text-sm text-muted-foreground">Study time this week (Up 12%)</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 h-24 items-end">
                     {[30, 45, 60, 25, 80, 55, 90].map((h, i) => (
-                      <div key={i} className="w-4 bg-primary/20 rounded-t-sm hover:bg-primary transition-all cursor-pointer" style={{ height: `${h}px` }} />
+                      <div key={i} className="w-4 bg-primary/20 rounded-t-sm hover:bg-primary transition-all cursor-pointer" style={{ height: `${h}%` }} />
                     ))}
                   </div>
                 </div>
