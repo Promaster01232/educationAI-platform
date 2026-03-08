@@ -49,24 +49,6 @@ export default function DashboardPage() {
             <Button variant="outline" className="rounded-full px-5 h-10 text-xs md:text-sm border-white/10 hover:bg-white/5 transition-all">View Weak Topics</Button>
           </div>
         </div>
-        <div className="flex flex-col gap-4 relative z-10 mt-6 md:mt-0 w-full md:w-auto">
-          <div className="flex items-center justify-around md:justify-start gap-4 md:gap-6 bg-background/40 backdrop-blur-2xl p-4 md:p-6 rounded-2xl md:rounded-3xl border border-white/10 shadow-xl hover:shadow-primary/10 transition-shadow">
-            <div className="text-center group/stat">
-              <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter group-hover/stat:text-primary transition-colors">Daily Streak</p>
-              <p className="text-xl md:text-3xl font-bold text-primary group-hover/stat:scale-110 transition-transform">12</p>
-            </div>
-            <div className="h-10 w-[1px] bg-white/10"></div>
-            <div className="text-center group/stat">
-              <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter group-hover/stat:text-accent transition-colors">AI Rank</p>
-              <p className="text-xl md:text-3xl font-bold text-accent group-hover/stat:scale-110 transition-transform">#1,248</p>
-            </div>
-            <div className="h-10 w-[1px] bg-white/10"></div>
-            <div className="text-center group/stat">
-              <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter group-hover/stat:text-teal-400 transition-colors">Skill Score</p>
-              <p className="text-xl md:text-3xl font-bold text-teal-400 group-hover/stat:scale-110 transition-transform">842</p>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* AI Startup Hub Categories */}
