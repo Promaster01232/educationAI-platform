@@ -154,66 +154,6 @@ export default function ProfilePage() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Secondary Content Grid */}
-      <div className="grid md:grid-cols-2 gap-8 pb-12">
-        <Card className="glass-card border-none hover-lift shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-lg font-headline font-bold">Learning Activity</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ActivityItem 
-              icon={<BookOpen size={16} className="text-primary" />} 
-              title="Physics: Chapter 04" 
-              time="2 hours ago" 
-              status="Completed" 
-            />
-            <ActivityItem 
-              icon={<GraduationCap size={16} className="text-accent" />} 
-              title="Advanced Calculus Quiz" 
-              time="Yesterday" 
-              status="85% Score" 
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card border-none hover-lift shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-lg font-headline font-bold">Recent Achievements</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ActivityItem 
-              icon={<Trophy size={16} className="text-amber-500" />} 
-              title="Math Master 2024" 
-              time="Level 05 achieved" 
-              status="Awarded"
-            />
-            <ActivityItem 
-              icon={<User size={16} className="text-teal-500" />} 
-              title="Consistent Learner" 
-              time="7 day streak completed" 
-              status="Completed"
-            />
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-function ActivityItem({ icon, title, time, status }: any) {
-  return (
-    <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/50 border border-slate-100 hover:border-primary/20 transition-all group shadow-sm">
-      <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-        {icon}
-      </div>
-      <div className="flex-1">
-        <p className="text-sm font-bold text-slate-800">{title}</p>
-        <p className="text-[10px] text-slate-400 font-medium">{time}</p>
-      </div>
-      <Badge variant="outline" className="text-[9px] font-bold border-slate-200 bg-white group-hover:bg-primary group-hover:text-white transition-all">
-        {status}
-      </Badge>
     </div>
   );
 }
