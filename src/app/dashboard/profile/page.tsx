@@ -155,13 +155,6 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Stats Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <StatsCard icon={<BookOpen />} label="Courses Joined" value="12" />
-        <StatsCard icon={<GraduationCap />} label="Mastery Score" value="850" />
-        <StatsCard icon={<Trophy />} label="Certificates" value="04" />
-      </div>
-
       {/* Secondary Content Grid */}
       <div className="grid md:grid-cols-2 gap-8 pb-12">
         <Card className="glass-card border-none hover-lift shadow-xl">
@@ -205,20 +198,6 @@ export default function ProfilePage() {
         </Card>
       </div>
     </div>
-  );
-}
-
-function StatsCard({ icon, label, value }: any) {
-  return (
-    <Card className="glass-card border-none text-center p-8 space-y-3 hover-lift shadow-xl group">
-      <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto text-primary shadow-inner group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-500">
-        {icon}
-      </div>
-      <div className="space-y-1">
-        <p className="text-3xl font-bold text-slate-900">{value}</p>
-        <p className="text-[10px] uppercase font-bold text-slate-400 tracking-[0.2em]">{label}</p>
-      </div>
-    </Card>
   );
 }
 
