@@ -8,14 +8,37 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, BookOpen, GraduationCap, Trophy, Settings, Mail, Calendar, MapPin, Loader2 } from "lucide-react";
 import { useUser } from "@/firebase";
 import { useEffect, useState } from "react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogFooter, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { updateProfile } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
   const [mounted, setMounted] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (user?.displayName) {
+      setEditName(user.displayName);
+    }
+  }, [user]);
 
   if (isUserLoading || !mounted) {
     return (
@@ -32,6 +55,27 @@ export default function ProfilePage() {
   const joinDate = user?.metadata.creationTime 
     ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) 
     : "Joining now";
+
+  const handleSaveProfile = async () => {
+    if (!user || !editName.trim()) return;
+    setIsSaving(true);
+    try {
+      await updateProfile(user, { displayName: editName });
+      setIsEditing(false);
+      toast({
+        title: "Profile Updated",
+        description: "Your display name has been successfully updated.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Could not update profile.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
@@ -64,9 +108,42 @@ export default function ProfilePage() {
               </div>
             </div>
             <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
-              <Button size="sm" className="gap-2 bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg shadow-primary/20 transition-all hover-lift active:scale-95">
-                <Settings size={14} /> Edit Profile
-              </Button>
+              <Dialog open={isEditing} onOpenChange={setIsEditing}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="gap-2 bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg shadow-primary/20 transition-all hover-lift active:scale-95">
+                    <Settings size={14} /> Edit Profile
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle className="font-headline">Edit Profile</DialogTitle>
+                    <DialogDescription>
+                      Update your personal information below. Changes will be reflected across Pathshala AI.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="name" className="text-xs uppercase font-bold text-slate-400">Full Name</Label>
+                      <Input
+                        id="name"
+                        placeholder="e.g. Rahul Kumar"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="rounded-xl border-slate-200 focus:ring-primary h-11"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button 
+                      onClick={handleSaveProfile} 
+                      disabled={isSaving || !editName.trim()}
+                      className="rounded-xl font-bold uppercase tracking-widest text-xs h-11 px-8 shadow-lg shadow-primary/20"
+                    >
+                      {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
               <Button size="sm" variant="outline" className="gap-2 border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 transition-all hover-lift active:scale-95">
                 Public Profile
               </Button>
@@ -109,15 +186,17 @@ export default function ProfilePage() {
             <CardTitle className="text-lg font-headline font-bold">Recent Achievements</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <AchievementItem 
+            <ActivityItem 
               icon={<Trophy size={16} className="text-amber-500" />} 
               title="Math Master 2024" 
-              desc="Level 05 achieved" 
+              time="Level 05 achieved" 
+              status="Awarded"
             />
-            <AchievementItem 
+            <ActivityItem 
               icon={<User size={16} className="text-teal-500" />} 
               title="Consistent Learner" 
-              desc="7 day streak completed" 
+              time="7 day streak completed" 
+              status="Completed"
             />
           </CardContent>
         </Card>
@@ -153,20 +232,6 @@ function ActivityItem({ icon, title, time, status }: any) {
       <Badge variant="outline" className="text-[9px] font-bold border-slate-200 bg-white group-hover:bg-primary group-hover:text-white transition-all">
         {status}
       </Badge>
-    </div>
-  );
-}
-
-function AchievementItem({ icon, title, desc }: any) {
-  return (
-    <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/50 border border-slate-100 hover:border-accent/20 transition-all group shadow-sm">
-      <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-inner group-hover:scale-110 group-hover:rotate-3 transition-transform">
-        {icon}
-      </div>
-      <div className="flex-1">
-        <p className="text-sm font-bold text-slate-800">{title}</p>
-        <p className="text-[10px] text-slate-400 font-medium">{desc}</p>
-      </div>
     </div>
   );
 }
