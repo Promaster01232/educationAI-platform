@@ -1,10 +1,9 @@
-
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useAuth, useUser, initiateEmailSignIn, initiateAnonymousSignIn } from "@/firebase";
+import { useAuth, useUser, initiateEmailSignIn, initiateAnonymousSignIn, initiateGoogleSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Mail, Lock, GraduationCap, Lightbulb, BarChart3, ArrowRight, Brain, Laptop, Sparkles } from "lucide-react";
@@ -65,6 +64,18 @@ function RootPageContent() {
     }
   };
 
+  const handleGoogleLogin = () => {
+    try {
+      initiateGoogleSignIn(auth);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Google Sign-In Failed",
+        description: error.message || "Could not sign in with Google.",
+      });
+    }
+  };
+
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
@@ -74,11 +85,9 @@ function RootPageContent() {
     );
   }
 
-  // --- INTRO SCREEN (GYAN SARATHI) ---
   if (showIntro) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center p-4 font-body overflow-hidden relative">
-        {/* Animated Design Background */}
         <div className="absolute inset-0 z-0">
           <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] animate-floating" />
           <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-orange-500/5 rounded-full blur-[120px] animate-floating" style={{ animationDelay: '2s' }} />
@@ -93,7 +102,6 @@ function RootPageContent() {
         </div>
 
         <div className="max-w-md w-full bg-white/80 backdrop-blur-2xl rounded-[3rem] p-10 md:p-14 shadow-[0_32px_64px_-12px_rgba(0,0,0,0.08)] border border-white/50 text-center relative z-10 animate-in fade-in zoom-in-95 duration-1000">
-          {/* Logo with Concentric Pulse */}
           <div className="relative h-24 w-24 mx-auto mb-10 flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border border-primary/20 animate-[ping_3s_infinite]" />
             <div className="absolute inset-2 rounded-full border border-primary/10 animate-[ping_4s_infinite]" />
@@ -142,10 +150,8 @@ function RootPageContent() {
     );
   }
 
-  // --- LOGIN SCREEN (WHITE THEME) ---
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 relative overflow-hidden font-body">
-      {/* Animated Design Background */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.08),transparent)]" />
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-floating" />
@@ -153,8 +159,6 @@ function RootPageContent() {
       </div>
 
       <div className="w-full max-w-4xl grid lg:grid-cols-[1fr_0.9fr] gap-0 relative z-10 bg-white/60 backdrop-blur-3xl rounded-[3rem] overflow-hidden border border-white/50 shadow-[0_32px_80px_-16px_rgba(0,0,0,0.1)]">
-        
-        {/* Left Side: Feature Showcase (White Background) */}
         <div className="hidden lg:flex flex-col justify-center p-12 space-y-8 relative overflow-hidden group bg-primary/5">
           <div className="absolute inset-0 z-0 opacity-10">
             <img 
@@ -190,7 +194,6 @@ function RootPageContent() {
           </div>
         </div>
 
-        {/* Right Side: Login Form (Clean White) */}
         <div className="bg-white flex flex-col justify-center p-8 lg:p-12 space-y-8 animate-in fade-in slide-in-from-right-8 duration-1000">
           <div className="text-center space-y-2">
             <h2 className="text-3xl font-headline font-bold text-slate-900 tracking-tight">Welcome Back!</h2>
@@ -265,6 +268,7 @@ function RootPageContent() {
             <Button 
               type="button"
               variant="outline" 
+              onClick={handleGoogleLogin}
               className="w-full h-12 bg-white border-slate-200 hover:bg-slate-50 text-slate-900 font-bold text-xs uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
             >
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="h-4 w-4" alt="Google" />

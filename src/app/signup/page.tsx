@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuth, useUser, initiateEmailSignUp } from "@/firebase";
+import { useAuth, useUser, initiateEmailSignUp, initiateGoogleSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,9 +54,20 @@ export default function SignupPage() {
     }
   };
 
+  const handleGoogleSignup = () => {
+    try {
+      initiateGoogleSignIn(auth);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Google Sign-Up Failed",
+        description: error.message || "Could not sign up with Google.",
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 relative overflow-hidden font-body">
-      {/* Animated Design Background */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.08),transparent)]" />
         <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-floating" />
@@ -64,8 +75,6 @@ export default function SignupPage() {
       </div>
 
       <div className="w-full max-w-4xl grid lg:grid-cols-[1fr_0.9fr] gap-0 relative z-10 bg-white/60 backdrop-blur-3xl rounded-[3rem] overflow-hidden border border-white/50 shadow-[0_32px_80px_-16px_rgba(0,0,0,0.1)]">
-        
-        {/* Left Side: Feature Showcase (White Background) */}
         <div className="hidden lg:flex flex-col justify-center p-12 space-y-8 relative overflow-hidden group bg-primary/5">
           <div className="absolute inset-0 z-0 opacity-10">
             <img 
@@ -101,7 +110,6 @@ export default function SignupPage() {
           </div>
         </div>
 
-        {/* Right Side: Signup Form (Clean White) */}
         <div className="bg-white flex flex-col justify-center p-8 lg:p-12 space-y-8 animate-in fade-in slide-in-from-right-8 duration-1000">
           <div className="text-center space-y-2">
             <h2 className="text-3xl font-headline font-bold text-slate-900 tracking-tight">Create Account</h2>
@@ -183,6 +191,7 @@ export default function SignupPage() {
             <Button 
               type="button"
               variant="outline" 
+              onClick={handleGoogleSignup}
               className="w-full h-12 bg-white border-slate-200 hover:bg-slate-50 text-slate-900 font-bold text-xs uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
             >
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="h-4 w-4" alt="Google" />
@@ -199,7 +208,6 @@ export default function SignupPage() {
         </div>
       </div>
 
-      {/* Floating Back Button */}
       <Link 
         href="/" 
         className="fixed bottom-6 right-6 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-primary transition-colors group z-50 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-slate-100"
