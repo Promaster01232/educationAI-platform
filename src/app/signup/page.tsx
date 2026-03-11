@@ -8,7 +8,7 @@ import { useAuth, useUser, initiateEmailSignUp } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3 } from "lucide-react";
+import { Loader2, UserPlus, ChevronLeft, GraduationCap, Laptop, BarChart3, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SignupPage() {
@@ -56,73 +56,105 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0c10] flex items-center justify-center p-4 relative overflow-hidden font-body">
-      {/* Background */}
+    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 relative overflow-hidden font-body">
+      {/* Animated Design Background */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.05),transparent)]" />
-        <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] animate-pulse delay-700" />
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.08),transparent)]" />
+        <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-floating" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-orange-500/10 rounded-full blur-[120px] animate-floating" style={{ animationDelay: '3s' }} />
       </div>
 
-      <div className="w-full max-w-4xl grid lg:grid-cols-[340px_1fr] gap-0 relative z-10 bg-black/40 backdrop-blur-md rounded-[2.5rem] overflow-hidden border border-white/5 shadow-2xl">
+      <div className="w-full max-w-4xl grid lg:grid-cols-[1fr_0.9fr] gap-0 relative z-10 bg-white/60 backdrop-blur-3xl rounded-[3rem] overflow-hidden border border-white/50 shadow-[0_32px_80px_-16px_rgba(0,0,0,0.1)]">
         
-        {/* Signup Form Card */}
-        <div className="bg-white/95 backdrop-blur-2xl flex flex-col justify-center p-8 lg:p-10 space-y-6 animate-in fade-in slide-in-from-left-8 duration-1000">
-          <div className="text-center space-y-1">
-            <Link href="/" className="flex items-center justify-center gap-2 mb-4 group tap-scale">
-              <div className="h-7 w-7 bg-primary rounded-lg flex items-center justify-center text-white font-headline text-base shadow-lg">P</div>
-              <span className="font-headline font-bold text-lg text-[#0a0c10]">Pathshala AI</span>
-            </Link>
-            <h2 className="text-xl font-headline font-bold text-[#0a0c10]">Create Account</h2>
-            <p className="text-muted-foreground text-xs">Join the AI revolution in education.</p>
+        {/* Left Side: Feature Showcase (White Background) */}
+        <div className="hidden lg:flex flex-col justify-center p-12 space-y-8 relative overflow-hidden group bg-primary/5">
+          <div className="absolute inset-0 z-0 opacity-10">
+            <img 
+              src="https://picsum.photos/seed/pathshala_signup_hero/800/800" 
+              alt="Hero" 
+              className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+              data-ai-hint="student learning futuristic"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/80 to-transparent" />
           </div>
 
-          <form onSubmit={handleSignup} className="space-y-3">
-            <div className="space-y-2.5">
-              <div className="space-y-1">
-                <Label htmlFor="name" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Full Name</Label>
+          <div className="relative z-10 space-y-6 animate-in fade-in slide-in-from-left-8 duration-1000">
+            <div className="flex items-center gap-3 w-fit">
+              <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center text-white font-headline text-xl shadow-lg shadow-primary/30">P</div>
+              <span className="font-headline font-bold text-2xl text-slate-900 tracking-tight">Pathshala AI</span>
+            </div>
+
+            <div className="space-y-4">
+              <h1 className="text-4xl font-headline font-bold text-slate-900 leading-tight tracking-tighter">
+                Unlock Your <br />
+                <span className="text-primary flex items-center gap-2">Learning Potential <Sparkles className="h-6 w-6" /></span>
+              </h1>
+              <p className="text-slate-600 text-base max-w-xs leading-relaxed">
+                Empowering the next generation with world-class AI tools and personalized educational roadmaps.
+              </p>
+            </div>
+
+            <div className="space-y-4 pt-4">
+              <FeatureItem icon={<GraduationCap className="h-5 w-5" />} text="AI Personalized Tutors" />
+              <FeatureItem icon={<Laptop className="h-5 w-5" />} text="Interactive AI Courses" />
+              <FeatureItem icon={<BarChart3 className="h-5 w-5" />} text="Real-time Progress Tracker" />
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side: Signup Form (Clean White) */}
+        <div className="bg-white flex flex-col justify-center p-8 lg:p-12 space-y-8 animate-in fade-in slide-in-from-right-8 duration-1000">
+          <div className="text-center space-y-2">
+            <h2 className="text-3xl font-headline font-bold text-slate-900 tracking-tight">Create Account</h2>
+            <p className="text-sm text-slate-500">Join the AI revolution in education</p>
+          </div>
+
+          <form onSubmit={handleSignup} className="space-y-4">
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
                 <Input
                   id="name"
                   placeholder="Rahul Kumar"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                  className="h-11 bg-slate-50 border-slate-200 text-slate-900 focus:ring-primary focus:border-primary rounded-xl px-4 text-sm transition-all"
                   required
                 />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="email" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Email</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Email Address</Label>
                 <Input
                   id="email"
                   type="email"
                   placeholder="student@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                  className="h-11 bg-slate-50 border-slate-200 text-slate-900 focus:ring-primary focus:border-primary rounded-xl px-4 text-sm transition-all"
                   required
                 />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="password" title="Min. 8 characters" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Password</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="password" title="Min. 8 characters" className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Password</Label>
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                  className="h-11 bg-slate-50 border-slate-200 text-slate-900 focus:ring-primary focus:border-primary rounded-xl px-4 text-sm transition-all"
                   required
                 />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="confirmPassword" className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Confirm Password</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="confirmPassword" className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Confirm Password</Label>
                 <Input
                   id="confirmPassword"
                   type="password"
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="h-9 bg-transparent border-primary/20 text-[#0a0c10] focus:ring-primary rounded-xl px-4 text-xs"
+                  className="h-11 bg-slate-50 border-slate-200 text-slate-900 focus:ring-primary focus:border-primary rounded-xl px-4 text-sm transition-all"
                   required
                 />
               </div>
@@ -130,79 +162,48 @@ export default function SignupPage() {
 
             <Button 
               type="submit" 
-              className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover-lift mt-2 active:scale-95 transition-all"
+              className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover-lift active:scale-95 transition-all mt-4"
               disabled={isLoading}
             >
               {isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                <span className="flex items-center gap-2">Join Pathshala <UserPlus size={12} /></span>
+                <span className="flex items-center gap-2">Join Pathshala <UserPlus size={14} /></span>
               )}
             </Button>
 
-            <div className="relative py-1">
+            <div className="relative py-2">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-muted" />
+                <span className="w-full border-t border-slate-100" />
               </div>
-              <div className="relative flex justify-center text-[9px] uppercase font-bold tracking-widest">
-                <span className="bg-white px-2 text-muted-foreground">or</span>
+              <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-[0.2em]">
+                <span className="bg-white px-4 text-slate-300">or</span>
               </div>
             </div>
 
             <Button 
               type="button"
               variant="outline" 
-              className="w-full h-10 bg-white border-gray-200 hover:bg-gray-50 text-[#0a0c10] font-bold text-[9px] uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
+              className="w-full h-12 bg-white border-slate-200 hover:bg-slate-50 text-slate-900 font-bold text-xs uppercase tracking-widest rounded-xl gap-3 shadow-sm transition-all hover-lift active:scale-95"
             >
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="h-4 w-4" alt="Google" />
               Google Sign Up
             </Button>
           </form>
 
-          <div className="text-center pt-1">
-            <p className="text-[11px] text-muted-foreground">
+          <div className="text-center">
+            <p className="text-sm text-slate-500">
               Already a student?{" "}
               <Link href="/" className="text-primary font-bold hover:underline transition-colors">Log In</Link>
             </p>
           </div>
         </div>
-
-        {/* Feature Showcase */}
-        <div className="hidden lg:flex flex-col justify-center p-12 space-y-8 relative overflow-hidden group">
-          <div className="absolute inset-0 z-0 opacity-20">
-            <img 
-              src="https://picsum.photos/seed/pathshala_signup_root/800/800" 
-              alt="Hero" 
-              className="w-full h-full object-cover grayscale transition-transform duration-1000 group-hover:scale-110"
-              data-ai-hint="student learning futuristic"
-            />
-            <div className="absolute inset-0 bg-gradient-to-l from-transparent via-[#0a0c10]/80 to-[#0a0c10]" />
-          </div>
-
-          <div className="relative z-10 space-y-8 animate-in fade-in slide-in-from-right-8 duration-1000">
-            <div className="space-y-3">
-              <h1 className="text-4xl font-headline font-bold text-white leading-[1.1] tracking-tighter">
-                Unlock Your <br />
-                <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary via-blue-400 to-accent">Learning Potential</span>
-              </h1>
-              <p className="text-muted-foreground text-sm max-w-xs">
-                Empowering the future generation with world-class AI tools and personalized educational roadmaps.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <FeatureItem delay="delay-0" icon={<GraduationCap className="h-5 w-5" />} text="AI Personalized Tutors" />
-              <FeatureItem delay="delay-150" icon={<Laptop className="h-5 w-5" />} text="Interactive AI Courses" />
-              <FeatureItem delay="delay-300" icon={<BarChart3 className="h-5 w-5" />} text="Live Progress Tracking" />
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* Back Button */}
+      {/* Floating Back Button */}
       <Link 
         href="/" 
-        className="fixed bottom-6 right-6 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-white transition-colors group"
+        className="fixed bottom-6 right-6 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-primary transition-colors group z-50 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-slate-100"
       >
         <ChevronLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
         Back to Home
@@ -211,13 +212,13 @@ export default function SignupPage() {
   );
 }
 
-function FeatureItem({ icon, text, delay }: { icon: React.ReactNode, text: string, delay: string }) {
+function FeatureItem({ icon, text }: { icon: React.ReactNode, text: string }) {
   return (
-    <div className={`flex items-center gap-3 group cursor-default animate-in fade-in slide-in-from-right-4 duration-700 ${delay}`}>
-      <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-lg shadow-primary/5">
+    <div className="flex items-center gap-4 group cursor-default">
+      <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center text-primary group-hover:scale-110 group-hover:rotate-3 transition-all shadow-md shadow-primary/5">
         {icon}
       </div>
-      <span className="text-white font-medium text-base tracking-tight group-hover:text-primary transition-colors">{text}</span>
+      <span className="text-slate-700 font-medium text-lg tracking-tight group-hover:text-primary transition-colors">{text}</span>
     </div>
   );
 }
