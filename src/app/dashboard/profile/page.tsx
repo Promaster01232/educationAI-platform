@@ -1,16 +1,23 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, BookOpen, GraduationCap, Trophy, Settings, Mail, MapPin, Loader2 } from "lucide-react";
+import { User, BookOpen, GraduationCap, Trophy, Settings, Mail, Calendar, MapPin, Loader2 } from "lucide-react";
 import { useUser } from "@/firebase";
+import { useEffect, useState } from "react";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
+  const [mounted, setMounted] = useState(false);
 
-  if (isUserLoading) {
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (isUserLoading || !mounted) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -18,16 +25,21 @@ export default function ProfilePage() {
     );
   }
 
-  // Get current user display name or fallback
+  // Get student details captured during signup
   const displayName = user?.displayName || user?.email?.split('@')[0] || "Student";
+  const userEmail = user?.email || "No email linked";
+  const userAvatar = user?.photoURL || `https://picsum.photos/seed/${user?.uid}/128/128`;
+  const joinDate = user?.metadata.creationTime 
+    ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) 
+    : "Joining now";
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
-      {/* Profile Hero Card */}
+      {/* Profile Hero Card - Dynamically showing details from signup */}
       <Card className="glass-card border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden shadow-2xl">
         <CardContent className="p-8 pt-12 md:p-12 text-center md:text-left md:flex md:items-center md:gap-12">
           <Avatar className="h-32 w-32 mx-auto md:mx-0 border-4 border-white shadow-2xl hover:scale-105 transition-transform duration-500 cursor-pointer">
-            <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/128/128`} />
+            <AvatarImage src={userAvatar} />
             <AvatarFallback>{displayName[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="space-y-4 mt-6 md:mt-0 flex-1">
@@ -41,11 +53,11 @@ export default function ProfilePage() {
               <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2 md:gap-4 text-sm text-slate-500 font-medium">
                 <span className="flex items-center gap-1.5">
                   <Mail size={14} className="text-primary" /> 
-                  {user?.email}
+                  {userEmail}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <MapPin size={14} className="text-accent" /> 
-                  Pathshala Hub
+                  <Calendar size={14} className="text-accent" /> 
+                  Joined {joinDate}
                 </span>
               </div>
             </div>

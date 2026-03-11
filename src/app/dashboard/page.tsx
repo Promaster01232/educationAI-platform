@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +29,8 @@ import { useUser } from "@/firebase";
 
 export default function DashboardPage() {
   const { user } = useUser();
+  
+  // Dynamically retrieve the name entered at signup
   const userName = user?.displayName || user?.email?.split('@')[0] || "Student";
 
   return (
