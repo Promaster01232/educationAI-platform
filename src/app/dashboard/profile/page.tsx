@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -19,6 +18,9 @@ export default function ProfilePage() {
     );
   }
 
+  // Get current user display name or fallback
+  const displayName = user?.displayName || user?.email?.split('@')[0] || "Student";
+
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
       {/* Profile Hero Card */}
@@ -26,13 +28,13 @@ export default function ProfilePage() {
         <CardContent className="p-8 pt-12 md:p-12 text-center md:text-left md:flex md:items-center md:gap-12">
           <Avatar className="h-32 w-32 mx-auto md:mx-0 border-4 border-white shadow-2xl hover:scale-105 transition-transform duration-500 cursor-pointer">
             <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/128/128`} />
-            <AvatarFallback>{user?.displayName?.[0] || user?.email?.[0] || "U"}</AvatarFallback>
+            <AvatarFallback>{displayName[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="space-y-4 mt-6 md:mt-0 flex-1">
             <div className="space-y-1">
               <div className="flex items-center justify-center md:justify-start gap-3">
                 <h1 className="text-3xl font-headline font-bold text-slate-900">
-                  {user?.displayName || "Student"}
+                  {displayName}
                 </h1>
                 <Badge className="bg-primary text-white border-none shadow-lg px-3 py-1">Pro Member</Badge>
               </div>

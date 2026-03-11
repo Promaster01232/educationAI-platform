@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -44,7 +43,7 @@ export default function SignupPage() {
     setIsLoading(true);
     
     try {
-      await initiateEmailSignUp(auth, email, password);
+      await initiateEmailSignUp(auth, email, password, name);
     } catch (error: any) {
       setIsLoading(false);
       toast({

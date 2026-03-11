@@ -24,8 +24,12 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
+import { useUser } from "@/firebase";
 
 export default function DashboardPage() {
+  const { user } = useUser();
+  const userName = user?.displayName || user?.email?.split('@')[0] || "Student";
+
   return (
     <div className="space-y-6 lg:space-y-8 animate-page-in">
       {/* Premium Welcome Section */}
@@ -35,7 +39,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 text-primary font-bold text-[10px] md:text-xs tracking-widest uppercase">
             <Crown className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500 animate-bounce" /> Pathshala Pro Student
           </div>
-          <h1 className="text-2xl md:text-4xl font-headline font-bold text-slate-900 tracking-tight leading-tight">Namaste, Student!</h1>
+          <h1 className="text-2xl md:text-4xl font-headline font-bold text-slate-900 tracking-tight leading-tight">Namaste, {userName}!</h1>
           <p className="text-muted-foreground max-w-lg text-sm md:text-lg leading-relaxed">
             Your personalized AI Roadmap is ready. You're mastering <strong>Calculus</strong> faster than 85% of your peers.
           </p>
