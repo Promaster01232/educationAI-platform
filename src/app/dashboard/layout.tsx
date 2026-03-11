@@ -201,9 +201,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, isUserLoading, mounted, router]);
 
   const handleLogout = () => {
-    initiateSignOut(auth).then(() => {
-      router.push("/");
-    });
+    initiateSignOut(auth);
   };
 
   const toggleTheme = (newTheme: 'light' | 'dark') => {
