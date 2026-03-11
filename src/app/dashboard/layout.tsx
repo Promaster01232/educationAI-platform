@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -57,12 +58,14 @@ import {
   Sun,
   Check,
   Zap,
-  GraduationCap
+  GraduationCap,
+  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth, useUser, initiateSignOut } from "@/firebase";
+import { useAuth, useUser, initiateSignOut, useFirestore } from "@/firebase";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 const navGroups = [
   {
@@ -95,79 +98,12 @@ const navGroups = [
           { title: "AI Geography Solver", url: "/dashboard/doubt-solver?cat=geography" },
           { title: "AI Economics Solver", url: "/dashboard/doubt-solver?cat=economics" },
         ]
-      },
-      {
-        title: "AI Writing Tools",
-        icon: PenTool,
-        children: [
-          { title: "AI Essay Writer", url: "/dashboard/writing?tool=essay" },
-          { title: "AI Summary Maker", url: "/dashboard/writing?tool=summary" },
-          { title: "Grammar Checker", url: "/dashboard/writing?tool=grammar" },
-        ]
-      },
-      {
-        title: "AI Voice Tools",
-        icon: Mic,
-        children: [
-          { title: "AI Voice Tutor", url: "/dashboard/voice?mode=tutor" },
-          { title: "Text-to-Speech", url: "/dashboard/voice?mode=tts" },
-        ]
-      }
-    ]
-  },
-  {
-    label: "📊 Analysis & Planning",
-    items: [
-      {
-        title: "AI Analysis",
-        icon: LineChart,
-        children: [
-          { title: "Weak Topic Finder", url: "/dashboard/analysis?tab=weak" },
-          { title: "Progress Tracker", url: "/dashboard/analysis?tab=progress" },
-        ]
-      },
-      {
-        title: "Practice & Tests",
-        icon: ClipboardList,
-        children: [
-          { title: "Daily Practice", url: "/dashboard/quiz-generator?mode=dpq" },
-          { title: "AI Mock Tests", url: "/dashboard/quiz-generator?mode=mock" },
-        ]
-      },
-      {
-        title: "Study Planning",
-        icon: Calendar,
-        children: [
-          { title: "Daily Study Plan", url: "/dashboard/planner?mode=daily" },
-          { title: "Exam Strategy", url: "/dashboard/planner?mode=strategy" },
-        ]
-      }
-    ]
-  },
-  {
-    label: "💼 Job & Career",
-    items: [
-      {
-        title: "AI Career Tools",
-        icon: Target,
-        children: [
-          { title: "AI Career Advisor", url: "/dashboard/career?mode=advisor" },
-          { title: "AI Resume Builder", url: "/dashboard/career?mode=resume" },
-        ]
       }
     ]
   },
   {
     label: "Account & Premium",
     items: [
-      {
-        title: "Premium Hub",
-        icon: Crown,
-        children: [
-          { title: "Pricing Plans", url: "/dashboard/premium" },
-          { title: "Certificates", url: "/dashboard/premium?tab=certs" },
-        ]
-      },
       { title: "My Account", icon: User, url: "/dashboard/profile" },
       { title: "Settings", icon: Settings, url: "/dashboard/settings" },
     ]
@@ -178,9 +114,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const router = useRouter();
   const auth = useAuth();
+  const db = useFirestore();
   const { user, isUserLoading } = useUser();
   const [mounted, setMounted] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  const isAdmin = user?.email === 'enterspaceindia@gmail.com';
 
   useEffect(() => {
     setMounted(true);
@@ -188,9 +127,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (savedTheme) {
       setTheme(savedTheme);
       document.documentElement.classList.toggle('dark', savedTheme === 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
     }
   }, []);
 
@@ -198,7 +134,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (mounted && !isUserLoading && !user) {
       router.push("/");
     }
-  }, [user, isUserLoading, mounted, router]);
+    // Sync user profile to Firestore on login
+    if (user && db) {
+      const userRef = doc(db, "users", user.uid);
+      setDoc(userRef, {
+        id: user.uid,
+        email: user.email,
+        name: user.displayName || user.email?.split('@')[0] || "Student",
+        profileImageUrl: user.photoURL || "",
+        role: isAdmin ? "admin" : "student",
+        updatedAt: serverTimestamp(),
+        // Only set status and createdAt if it doesn't exist
+        status: "active",
+        createdAt: user.metadata.creationTime ? new Date(user.metadata.creationTime).toISOString() : serverTimestamp(),
+      }, { merge: true });
+    }
+  }, [user, isUserLoading, mounted, router, db, isAdmin]);
 
   const handleLogout = () => {
     initiateSignOut(auth);
@@ -234,6 +185,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarHeader>
           
           <SidebarContent className="px-2 scrollbar-thin py-2">
+            {isAdmin && (
+              <SidebarGroup className="mb-2">
+                <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden text-[9px] uppercase tracking-widest text-red-500 font-bold mb-2 px-2">
+                  Admin Control
+                </SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton 
+                        asChild 
+                        tooltip="User Management" 
+                        isActive={pathname === "/dashboard/admin"}
+                        className="h-9 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 data-[active=true]:bg-red-100 data-[active=true]:text-red-600 transition-all duration-200"
+                      >
+                        <Link href="/dashboard/admin" className="flex items-center gap-2.5 w-full">
+                          <ShieldCheck className="h-4 w-4" />
+                          <span className="text-xs font-bold">Admin Panel</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+
             {navGroups.map((group, idx) => (
               <SidebarGroup key={idx} className="mb-2">
                 <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden text-[9px] uppercase tracking-widest text-slate-400 dark:text-muted-foreground/50 font-bold mb-2 px-2">
@@ -320,18 +296,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-accent transition-colors">
-                    <Globe className="h-4 w-4 text-blue-400" />
-                    <span className="text-xs font-medium">Language</span>
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="glass-card border-border min-w-[140px]">
-                    <DropdownMenuItem className="text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-accent">English</DropdownMenuItem>
-                    <DropdownMenuItem className="text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-accent">Hindi (हिंदी)</DropdownMenuItem>
-                    <DropdownMenuItem className="text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-accent">Bengali (বাংলা)</DropdownMenuItem>
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-accent transition-colors">
                     <Sun className="h-4 w-4 text-amber-400 dark:hidden" />
                     <Moon className="h-4 w-4 text-indigo-400 hidden dark:block" />
                     <span className="text-xs font-medium">Appearance</span>
@@ -384,69 +348,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               />
             </div>
             <div className="ml-auto flex items-center gap-2.5">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="h-9 w-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-foreground hover:bg-slate-100 dark:hover:bg-muted transition-all duration-200 tap-scale relative group">
-                    <Bell size={18} className="group-hover:rotate-12 transition-transform" />
-                    <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 bg-primary rounded-full border border-white dark:border-background animate-pulse"></span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 glass-card border-border p-2">
-                  <div className="p-2 flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-widest opacity-50">Notifications</h3>
-                    <Badge variant="outline" className="text-[9px] bg-primary/10 text-primary border-primary/20">3 New</Badge>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <div className="space-y-1 py-1 max-h-[350px] overflow-y-auto">
-                    <DropdownMenuItem className="p-3 rounded-xl focus:bg-slate-50 dark:focus:bg-white/5 cursor-pointer">
-                      <div className="flex gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-400 shrink-0">
-                          <LineChart size={16} />
-                        </div>
-                        <div className="flex-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[11px] font-bold">AI Analysis Ready</p>
-                            <span className="text-[9px] text-slate-400">2m ago</span>
-                          </div>
-                          <p className="text-[10px] text-slate-500 dark:text-muted-foreground leading-relaxed">Your weekly performance breakdown is now ready for review.</p>
-                        </div>
-                      </div>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="p-3 rounded-xl focus:bg-slate-50 dark:focus:bg-white/5 cursor-pointer">
-                      <div className="flex gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                          <GraduationCap size={16} />
-                        </div>
-                        <div className="flex-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[11px] font-bold">Mock Test Available</p>
-                            <span className="text-[9px] text-slate-400">1h ago</span>
-                          </div>
-                          <p className="text-[10px] text-slate-500 dark:text-muted-foreground leading-relaxed">New 'SSC GD Constable' mock test added to your dashboard.</p>
-                        </div>
-                      </div>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="p-3 rounded-xl focus:bg-slate-50 dark:focus:bg-white/5 cursor-pointer">
-                      <div className="flex gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-amber-400/10 flex items-center justify-center text-amber-400 shrink-0">
-                          <Zap size={16} />
-                        </div>
-                        <div className="flex-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[11px] font-bold">Study Streak!</p>
-                            <span className="text-[9px] text-slate-400">3h ago</span>
-                          </div>
-                          <p className="text-[10px] text-slate-500 dark:text-muted-foreground leading-relaxed">You've hit 12 days! Complete today's task to keep it up.</p>
-                        </div>
-                      </div>
-                    </DropdownMenuItem>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="justify-center text-[10px] font-bold text-primary hover:bg-primary/10 h-9 rounded-lg cursor-pointer">
-                    See All Notifications
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
               <Link href="/dashboard/profile" className="tap-scale">
                 <div className="h-8 w-8 rounded-lg border border-primary/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all duration-300">
                   <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/32/32`} alt="Avatar" className="w-full h-full object-cover" />
