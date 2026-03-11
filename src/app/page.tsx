@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useAuth, useUser, initiateEmailSignIn, initiateAnonymousSignIn, initiateGoogleSignIn } from "@/firebase";
+import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Mail, Lock, GraduationCap, Lightbulb, BarChart3, ArrowRight, Brain, Laptop, Sparkles } from "lucide-react";
@@ -14,7 +14,6 @@ function RootPageContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isGuestLoading, setIsGuestLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const auth = useAuth();
@@ -46,20 +45,6 @@ function RootPageContent() {
         variant: "destructive",
         title: "Login Failed",
         description: error.message || "Invalid credentials. Please try again.",
-      });
-    }
-  };
-
-  const handleGuestLogin = async () => {
-    setIsGuestLoading(true);
-    try {
-      await initiateAnonymousSignIn(auth);
-    } catch (error: any) {
-      setIsGuestLoading(false);
-      toast({
-        variant: "destructive",
-        title: "Guest Access Failed",
-        description: error.message || "Could not sign in as guest.",
       });
     }
   };
@@ -230,24 +215,14 @@ function RootPageContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <Button 
-                type="button" 
-                variant="link" 
-                className="p-0 h-auto text-[10px] font-bold uppercase tracking-widest text-primary hover:underline"
-                onClick={handleGuestLogin}
-                disabled={isGuestLoading || isLoading}
-              >
-                {isGuestLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <ArrowRight className="h-3 w-3 mr-1" />}
-                Skip & Continue as Guest
-              </Button>
+            <div className="flex items-center justify-end">
               <Link href="#" className="text-[10px] font-bold text-slate-400 hover:text-primary hover:underline uppercase tracking-widest transition-colors">Forgot Password?</Link>
             </div>
 
             <Button 
               type="submit" 
               className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover-lift active:scale-95 transition-all"
-              disabled={isLoading || isGuestLoading}
+              disabled={isLoading}
             >
               {isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
