@@ -1,7 +1,8 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth, useUser, initiateEmailSignIn, initiateAnonymousSignIn } from "@/firebase";
 import { Button } from "@/components/ui/button";
@@ -9,13 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Loader2, Mail, Lock, GraduationCap, Lightbulb, BarChart3, ArrowRight, Brain, Laptop, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-export default function RootPage() {
+function RootPageContent() {
   const [showIntro, setShowIntro] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGuestLoading, setIsGuestLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
@@ -25,6 +27,12 @@ export default function RootPage() {
       router.push("/dashboard");
     }
   }, [user, isUserLoading, router]);
+
+  useEffect(() => {
+    if (searchParams.get("intro") === "false") {
+      setShowIntro(false);
+    }
+  }, [searchParams]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -284,5 +292,18 @@ function FeatureItem({ icon, text }: { icon: React.ReactNode, text: string }) {
       </div>
       <span className="text-slate-700 font-medium text-lg tracking-tight group-hover:text-primary transition-colors">{text}</span>
     </div>
+  );
+}
+
+export default function RootPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+        <div className="h-12 w-12 bg-primary rounded-xl animate-pulse flex items-center justify-center text-white font-headline text-xl shadow-lg shadow-primary/20">P</div>
+        <p className="text-primary font-bold text-xs uppercase tracking-widest animate-pulse">Initializing...</p>
+      </div>
+    }>
+      <RootPageContent />
+    </Suspense>
   );
 }

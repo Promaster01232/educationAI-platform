@@ -194,7 +194,7 @@ export default function SignupPage() {
           <div className="text-center">
             <p className="text-sm text-slate-500">
               Already a student?{" "}
-              <Link href="/" className="text-primary font-bold hover:underline transition-colors">Log In</Link>
+              <Link href="/?intro=false" className="text-primary font-bold hover:underline transition-colors tap-scale">Log In</Link>
             </p>
           </div>
         </div>
