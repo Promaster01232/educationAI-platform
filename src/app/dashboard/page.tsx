@@ -21,9 +21,10 @@ import {
   Target,
   GraduationCap,
   Crown,
-  MessageSquare
+  MessageSquare,
+  Calendar
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/avatar";
 import Link from "next/link";
 import { useUser } from "@/firebase";
 
@@ -75,8 +76,8 @@ export default function DashboardPage() {
           <ToolCategoryCard icon={<Briefcase />} title="AI Career" color="text-emerald-400" url="/dashboard/career" />
           <ToolCategoryCard icon={<Languages />} title="AI Language" color="text-blue-400" url="/dashboard/language?mode=hi-en" />
           <ToolCategoryCard icon={<LineChart />} title="AI Analysis" color="text-teal-400" url="/dashboard/analysis" />
-          <ToolCategoryCard icon={<GraduationCap />} title="AI Exams" color="text-indigo-400" url="/dashboard/quiz-generator" />
-          <ToolCategoryCard icon={<Target />} title="AI Strategy" color="text-amber-400" url="/dashboard/planner" />
+          <ToolCategoryCard icon={<GraduationCap />} title="AI Exams" color="text-exam-prep" url="/dashboard/exam-prep" />
+          <ToolCategoryCard icon={<Calendar />} title="AI Planner" color="text-amber-400" url="/dashboard/planner" />
         </div>
       </section>
 
@@ -144,9 +145,9 @@ export default function DashboardPage() {
                 "Explain the Heisenberg Uncertainty Principle like I'm 10..."
               </div>
               <div className="flex items-center gap-3">
-                <Avatar className="h-7 w-7 md:h-8 md:w-8 ring-1 md:ring-2 ring-primary/20">
-                  <AvatarImage src="https://picsum.photos/seed/ai-bot/32/32" />
-                </Avatar>
+                <div className="h-7 w-7 md:h-8 md:w-8 ring-1 md:ring-2 ring-primary/20 rounded-full overflow-hidden">
+                  <img src="https://picsum.photos/seed/ai-bot/32/32" alt="AI Bot" />
+                </div>
                 <div className="flex-1">
                   <p className="text-[9px] font-bold text-primary uppercase tracking-tighter">AI Tutor Response</p>
                   <p className="text-[11px] md:text-xs font-medium text-slate-700">Imagine trying to take a picture of a bee that never stops...</p>

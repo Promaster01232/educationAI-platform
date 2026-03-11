@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -58,7 +59,8 @@ import {
   Check,
   Zap,
   GraduationCap,
-  ShieldCheck
+  ShieldCheck,
+  Briefcase
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -97,12 +99,44 @@ const navGroups = [
           { title: "AI Geography Solver", url: "/dashboard/doubt-solver?cat=geography" },
           { title: "AI Economics Solver", url: "/dashboard/doubt-solver?cat=economics" },
         ]
+      },
+      {
+        title: "AI Writing Tools",
+        icon: PenTool,
+        children: [
+          { title: "AI Essay Writer", url: "/dashboard/writing?tool=essay" },
+          { title: "AI Summary Maker", url: "/dashboard/writing?tool=summary" },
+          { title: "Grammar Checker", url: "/dashboard/writing?tool=grammar" },
+        ]
+      },
+      {
+        title: "AI Voice Tools",
+        icon: Mic,
+        children: [
+          { title: "AI Voice Tutor", url: "/dashboard/voice?mode=tutor" },
+          { title: "Text-to-Speech", url: "/dashboard/voice?mode=tts" },
+        ]
       }
+    ]
+  },
+  {
+    label: "📊 Analysis & Planning",
+    items: [
+      { title: "AI Analysis", icon: LineChart, url: "/dashboard/analysis" },
+      { title: "Practice & Tests", icon: GraduationCap, url: "/dashboard/exam-prep" },
+      { title: "Study Planning", icon: Calendar, url: "/dashboard/planner" },
+    ]
+  },
+  {
+    label: "💼 Job & Career",
+    items: [
+      { title: "AI Career Tools", icon: Briefcase, url: "/dashboard/career" },
     ]
   },
   {
     label: "Account & Premium",
     items: [
+      { title: "Premium Hub", icon: Crown, url: "/dashboard/premium" },
       { title: "My Account", icon: User, url: "/dashboard/profile" },
       { title: "Settings", icon: Settings, url: "/dashboard/settings" },
     ]
@@ -150,7 +184,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, isUserLoading, mounted, router, db, isAdmin]);
 
   const handleLogout = () => {
-    initiateSignOut(auth);
+    initiateSignOut(auth).then(() => {
+      router.replace("/");
+    });
   };
 
   const toggleTheme = (newTheme: 'light' | 'dark') => {

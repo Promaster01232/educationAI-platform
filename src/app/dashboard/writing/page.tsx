@@ -1,20 +1,36 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PenTool, Sparkles, Copy, FileText, Languages, History } from "lucide-react";
+import { PenTool, Sparkles, Copy, FileText, Languages, History, Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
-export default function AIWritingPage() {
+function WritingContent() {
   const searchParams = useSearchParams();
   const initialTool = searchParams.get("tool") || "essay";
   const [tool, setTool] = useState(initialTool);
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Sync state with URL params when they change
+  useEffect(() => {
+    const currentTool = searchParams.get("tool");
+    if (currentTool) {
+      setTool(currentTool);
+    }
+  }, [searchParams]);
+
+  const handleGenerate = () => {
+    setLoading(true);
+    // Simulate AI generation
+    setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
@@ -75,13 +91,14 @@ export default function AIWritingPage() {
                 </div>
               </div>
               <Textarea
-                placeholder="Describe what you want the AI to write..."
+                placeholder={tool === "grammar" ? "Paste your text here to check grammar..." : "Describe what you want the AI to write..."}
                 className="min-h-[300px] bg-white/5 border-white/10 focus-visible:ring-primary/50 text-lg leading-relaxed"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
-              <Button className="w-full h-12 font-bold shadow-lg shadow-primary/20" disabled={loading || !content.trim()}>
-                {loading ? "Generating..." : "Generate with AI"} <Sparkles className="ml-2 h-4 w-4" />
+              <Button onClick={handleGenerate} className="w-full h-12 font-bold shadow-lg shadow-primary/20" disabled={loading || !content.trim()}>
+                {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                {loading ? "Generating..." : `Generate ${tool === "grammar" ? "Check" : "with AI"}`}
               </Button>
             </CardContent>
           </Card>
@@ -98,14 +115,22 @@ export default function AIWritingPage() {
               </div>
               <div className="grid gap-2">
                 <p className="text-xs font-bold">Recommended Topics:</p>
-                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5">Science in Everyday Life</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5">The Future of AI</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5">Climate Change Impact</Button>
+                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5" onClick={() => setContent("Science in Everyday Life")}>Science in Everyday Life</Button>
+                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5" onClick={() => setContent("The Future of AI")}>The Future of AI</Button>
+                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5" onClick={() => setContent("Climate Change Impact")}>Climate Change Impact</Button>
               </div>
             </CardContent>
           </Card>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AIWritingPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+      <WritingContent />
+    </Suspense>
   );
 }
