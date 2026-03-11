@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -64,8 +63,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth, useUser, initiateSignOut, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useAuth, useUser, initiateSignOut, useFirestore, setDocumentNonBlocking } from "@/firebase";
+import { doc, serverTimestamp } from "firebase/firestore";
 
 const navGroups = [
   {
@@ -134,17 +133,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (mounted && !isUserLoading && !user) {
       router.push("/");
     }
-    // Sync user profile to Firestore on login
-    if (user && db) {
+    // Sync user profile to Firestore on login using non-blocking updates
+    if (user && db && mounted) {
       const userRef = doc(db, "users", user.uid);
-      setDoc(userRef, {
+      setDocumentNonBlocking(userRef, {
         id: user.uid,
         email: user.email,
         name: user.displayName || user.email?.split('@')[0] || "Student",
         profileImageUrl: user.photoURL || "",
         role: isAdmin ? "admin" : "student",
         updatedAt: serverTimestamp(),
-        // Only set status and createdAt if it doesn't exist
         status: "active",
         createdAt: user.metadata.creationTime ? new Date(user.metadata.creationTime).toISOString() : serverTimestamp(),
       }, { merge: true });

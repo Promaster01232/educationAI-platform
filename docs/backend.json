@@ -1,11 +1,9 @@
-
 {
   "entities": {
     "UserProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
-      "type": "object",
       "description": "Represents a user registered on the platform, encompassing students, teachers, and administrators. This entity stores core user information and links to other user-specific data.",
+      "type": "object",
       "properties": {
         "id": {
           "type": "string",
@@ -33,10 +31,6 @@
           "type": "string",
           "description": "The current account status (e.g., 'active', 'blocked').",
           "enum": ["active", "blocked"]
-        },
-        "gradeLevelId": {
-          "type": "string",
-          "description": "Reference to GradeLevel."
         },
         "createdAt": {
           "type": "string",
@@ -66,17 +60,11 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores core user profile information. Admin can list and manage all users."
-        }
-      }
-    ]
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/UserProfile"
+      },
+      "description": "Stores core user profile information. Admin can list and manage all users."
+    }
   }
 }
