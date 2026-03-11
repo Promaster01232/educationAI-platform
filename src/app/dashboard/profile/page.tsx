@@ -25,9 +25,9 @@ export default function ProfilePage() {
     );
   }
 
-  // Get student details captured during signup
+  // Get student details captured during signup or Google sign-in
   const displayName = user?.displayName || user?.email?.split('@')[0] || "Student";
-  const userEmail = user?.email || "No email linked";
+  const userEmail = user?.email || (user?.isAnonymous ? "Guest Student" : "No email linked");
   const userAvatar = user?.photoURL || `https://picsum.photos/seed/${user?.uid}/128/128`;
   const joinDate = user?.metadata.creationTime 
     ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) 
@@ -35,7 +35,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
-      {/* Profile Hero Card - Dynamically showing details from signup */}
+      {/* Profile Hero Card - Dynamically showing details from auth */}
       <Card className="glass-card border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden shadow-2xl">
         <CardContent className="p-8 pt-12 md:p-12 text-center md:text-left md:flex md:items-center md:gap-12">
           <Avatar className="h-32 w-32 mx-auto md:mx-0 border-4 border-white shadow-2xl hover:scale-105 transition-transform duration-500 cursor-pointer">
@@ -48,7 +48,9 @@ export default function ProfilePage() {
                 <h1 className="text-3xl font-headline font-bold text-slate-900">
                   {displayName}
                 </h1>
-                <Badge className="bg-primary text-white border-none shadow-lg px-3 py-1">Pro Member</Badge>
+                <Badge className="bg-primary text-white border-none shadow-lg px-3 py-1">
+                  {user?.isAnonymous ? "Guest Member" : "Pro Member"}
+                </Badge>
               </div>
               <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2 md:gap-4 text-sm text-slate-500 font-medium">
                 <span className="flex items-center gap-1.5">
