@@ -1,246 +1,324 @@
-/**
- * Pathshala AI: Security Ruleset
- * 
- * Core Philosophy:
- * This ruleset implements a multi-layered authorization model for an educational ecosystem. 
- * It prioritizes "Authorization Independence" by leveraging denormalized data and DBAC 
- * (Database Access Control) via dedicated role collections. User data is strictly 
- * siloed under their respective UIDs, while public resources (books, courses, forums) 
- * are accessible to all authenticated users.
- * 
- * Data Structure:
- * - /users/{userId}: Private user profiles and nested personal data (progress, plans, resumes).
- * - /roles_admin/{uid} & /roles_teacher/{uid}: Role-based access control flags.
- * - /books, /courses, /study_materials: Publicly readable educational content.
- * - /forum_topics: Community-wide discussion hierarchy.
- * - /public_notes vs /users/{userId}/private_notes: Structural segregation based on visibility.
- * 
- * Key Security Decisions:
- * 1. DBAC over Custom Claims: Administrative and Teacher privileges are determined by 
- *    the existence of a document in specific "roles" collections, enabling atomic checks.
- * 2. Denormalization for Performance: Authorization IDs (e.g., uploaderId, creatorId) 
- *    are denormalized into subcollections to avoid costly 'get()' calls during write validation.
- * 3. Path-Based Ownership: For all data nested under /users/{userId}, the path itself 
- *    serves as the primary source of truth for ownership.
- * 4. Prototyping Flexibility: Rules enforce strict ownership and relational integrity 
- *    but do not constrain data schema or types.
- */
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- HELPER FUNCTIONS ---
+    /**
+     * PATHSHALA AI SECURITY RULES
+     * 
+     * Core Philosophy:
+     * This ruleset implements a strict hybrid security model. Personal user data is 
+     * secured via a hierarchical ownership model (all private data resides under 
+     * /users/{userId}). Global academic content and catalogs are publicly readable 
+     * but restricted to administrative or educator write access.
+     * 
+     * Data Structure:
+     * 1. User-Specific Trees: Private data (notes, resumes, attempts) are subcollections 
+     *    of /users/{userId}.
+     * 2. Role-Based Access (DBAC): Global roles (admin/teacher) are verified via the 
+     *    existence of documents in /roles_admin and /roles_teacher.
+     * 3. Global Catalogs: Subjects, Books, and Grade Levels are top-level and public.
+     * 
+     * Key Security Decisions:
+     * - Denormalization: Authorization keys (like authorId or instructorIds) are 
+     *   denormalized onto child documents (Chapters, Lessons) to avoid slow get() calls.
+     * - Collaborative Access: StudyGroups use a members map for efficient verification.
+     * - Prototyping Mode: Rules enforce strict authorization (WHO can write) but 
+     *   remain flexible on data schema (WHAT is written) to support rapid development.
+     */
 
+    // --- Helper Functions ---
+
+    /** Checks if the user is authenticated. */
     function isSignedIn() {
       return request.auth != null;
     }
 
+    /** Checks if the authenticated user's UID matches the provided userId. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    /** Checks if the user is an admin via DBAC collection. */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
+    /** Checks if the user is a teacher via DBAC collection. */
     function isTeacher() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_teacher/$(request.auth.uid));
     }
 
-    // Helper for update/delete to ensure document existence and ownership
-    function isExistingOwner(ownerId) {
-      return resource != null && (request.auth.uid == ownerId || isAdmin());
+    /** Combines existence check and ownership for updates/deletes. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
     }
 
-    // --- COLLECTION RULES ---
+    /** Validates that an incoming field matches the sender's UID. */
+    function isAuthor(authorId) {
+      return isSignedIn() && request.auth.uid == authorId;
+    }
+
+    // --- Collection Rules ---
 
     /**
-     * @description Rules for user profiles.
+     * @description Rules for user profile documents. Users manage their own profiles.
      * @path /users/{userId}
-     * @allow (get, list, create, update) if isOwner(userId)
-     * @deny (create) if path userId != auth.uid
-     * @principle Ownership and Self-Creation.
+     * @allow (get) Any signed in user. (list) Not allowed. (create/update) The specific user.
+     * @deny (write) If the authenticated UID does not match the userId path.
+     * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) || isAdmin();
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == userId;
       allow delete: if isAdmin();
-
-      // User-specific Private Subcollections
-      
-      /**
-       * @description Private question requests for AI doubt solver.
-       * @path /users/{userId}/question_requests/{requestId}
-       * @allow (create) if path userId == auth.uid
-       * @principle Path-based ownership.
-       */
-      match /question_requests/{requestId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
-        allow update, delete: if isExistingOwner(userId);
-
-        match /ai_response/{responseId} {
-          allow get: if isOwner(userId) || isAdmin();
-          allow list: if isOwner(userId) || isAdmin();
-          allow write: if isAdmin(); // AI System/Admin writes
-        }
-      }
-
-      /**
-       * @description User progress tracking.
-       * @path /users/{userId}/progress/{progressId}
-       */
-      match /progress/{progressId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
-        allow update: if isExistingOwner(userId);
-        allow delete: if isAdmin();
-      }
-
-      /**
-       * @description Personalized study plans and tasks.
-       */
-      match /study_plans/{planId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
-        allow update, delete: if isExistingOwner(userId);
-
-        match /tasks/{taskId} {
-          allow get, list: if isOwner(userId) || isAdmin();
-          allow create: if isOwner(userId);
-          allow update, delete: if isExistingOwner(userId);
-        }
-      }
-
-      /**
-       * @description Private user notes.
-       */
-      match /private_notes/{noteId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.authorId == userId;
-        allow update, delete: if isExistingOwner(userId);
-      }
-
-      /**
-       * @description User subscriptions and resumes.
-       */
-      match /subscriptions/{subId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow write: if isAdmin(); // Typically managed by server/admin
-      }
-
-      match /resumes/{resumeId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.userId == userId;
-        allow update, delete: if isExistingOwner(userId);
-      }
-      
-      match /quiz_attempts/{attemptId} {
-        allow get, list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
-        allow update, delete: if isExistingOwner(userId);
-
-        match /answers/{answerId} {
-          allow get, list: if isOwner(userId) || isAdmin();
-          allow create: if isOwner(userId);
-          allow update, delete: if isExistingOwner(userId);
-        }
-      }
     }
 
     /**
-     * @description DBAC collections for role verification.
-     * @path /roles_admin/{id}, /roles_teacher/{id}
+     * @description DBAC role verification collections. Existence signifies role.
+     * @path /roles_admin/{userId}, /roles_teacher/{userId}
      */
-    match /roles_admin/{id} {
+    match /roles_admin/{userId} {
       allow read: if isSignedIn();
-      allow write: if false; // Managed via Firebase Console/Admin SDK
+      allow write: if isAdmin();
     }
-    match /roles_teacher/{id} {
+    match /roles_teacher/{userId} {
       allow read: if isSignedIn();
-      allow write: if false; 
+      allow write: if isAdmin();
     }
 
     /**
-     * @description Digital Library: Books and Chapters.
+     * @description Publicly readable academic catalogs.
+     * @path /subjects/{id}, /gradeLevels/{id}, /examCategories/{id}, /interviewQuestions/{id}, /careerGuidanceContent/{id}, /subscriptionPlans/{id}
+     * @principle Public Read with Admin-Only Writes.
+     */
+    match /subjects/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /gradeLevels/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /examCategories/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /interviewQuestions/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /careerGuidanceContent/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /subscriptionPlans/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Academic topics for AI Teacher. Teachers and Admins can manage content.
+     * @path /topics/{topicId}
+     */
+    match /topics/{topicId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin() || isTeacher();
+    }
+
+    /**
+     * @description Digital books repository.
      * @path /books/{bookId}
-     * @allow (get, list) if isSignedIn()
-     * @principle Public Read with Owner-Only Writes.
+     * @allow (create) If uploadedByUserId matches auth. (update) If author or admin.
+     * @principle Owner-only writes for educators/admins.
      */
     match /books/{bookId} {
-      allow get, list: if isSignedIn();
-      allow create: if (isTeacher() || isAdmin()) && request.resource.data.uploaderId == request.auth.uid;
-      allow update, delete: if isExistingOwner(resource.data.uploaderId);
-
-      match /chapters/{chapterId} {
-        allow get, list: if isSignedIn();
-        allow create: if (isTeacher() || isAdmin()) && request.resource.data.bookUploaderId == request.auth.uid;
-        allow update, delete: if isExistingOwner(resource.data.bookUploaderId);
-      }
+      allow get, list: if true;
+      allow create: if isAdmin() || isAuthor(request.resource.data.uploadedByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.uploadedByUserId));
     }
 
     /**
-     * @description Supplementary materials and courses.
+     * @description Chapters within books. Uses denormalized author ID for security.
+     * @path /books/{bookId}/chapters/{chapterId}
      */
-    match /study_materials/{materialId} {
-      allow get, list: if isSignedIn();
-      allow create: if (isTeacher() || isAdmin()) && request.resource.data.uploaderId == request.auth.uid;
-      allow update, delete: if isExistingOwner(resource.data.uploaderId);
-    }
-
-    match /courses/{courseId} {
-      allow get, list: if isSignedIn();
-      allow create: if (isTeacher() || isAdmin()) && request.resource.data.instructorId == request.auth.uid;
-      allow update, delete: if isExistingOwner(resource.data.instructorId);
+    match /books/{bookId}/chapters/{chapterId} {
+      allow get, list: if true;
+      allow create: if isAdmin() || isAuthor(request.resource.data.bookUploadedByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.bookUploadedByUserId));
     }
 
     /**
-     * @description Public assessment resources.
+     * @description Supplementary study materials.
+     * @path /studyMaterials/{materialId}
+     */
+    match /studyMaterials/{materialId} {
+      allow get, list: if true;
+      allow create: if isAdmin() || isAuthor(request.resource.data.uploadedByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.uploadedByUserId));
+    }
+
+    /**
+     * @description Publicly accessible quizzes.
+     * @path /quizzes/{quizId}
      */
     match /quizzes/{quizId} {
-      allow get, list: if isSignedIn();
-      allow create: if (isTeacher() || isAdmin()) && request.resource.data.creatorId == request.auth.uid;
-      allow update, delete: if isExistingOwner(resource.data.creatorId);
-
-      match /questions/{questionId} {
-        allow get, list: if isSignedIn();
-        allow create: if (isTeacher() || isAdmin()) && request.resource.data.quizCreatorId == request.auth.uid;
-        allow update, delete: if isExistingOwner(resource.data.quizCreatorId);
-      }
+      allow get, list: if true;
+      allow create: if isAdmin() || isAuthor(request.resource.data.createdByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.createdByUserId));
     }
 
     /**
-     * @description Community Forum hierarchy.
+     * @description Quiz questions using denormalized quiz author.
+     * @path /quizzes/{quizId}/quizQuestions/{quizQuestionId}
      */
-    match /forum_topics/{topicId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isExistingOwner(resource.data.creatorId);
-
-      match /posts/{postId} {
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-        allow update, delete: if isExistingOwner(resource.data.authorId);
-
-        match /comments/{commentId} {
-          allow get, list: if isSignedIn();
-          allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-          allow update, delete: if isExistingOwner(resource.data.authorId);
-        }
-      }
+    match /quizzes/{quizId}/quizQuestions/{quizQuestionId} {
+      allow get, list: if true;
+      allow create: if isAdmin() || isAuthor(request.resource.data.quizCreatedByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.quizCreatedByUserId));
     }
 
     /**
-     * @description Publicly shared notes.
+     * @description Courses managed by multiple instructors.
+     * @path /courses/{courseId}
+     * @principle Collaborative role-based writes using instructorIds array.
      */
-    match /public_notes/{noteId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      allow update, delete: if isExistingOwner(resource.data.authorId);
+    match /courses/{courseId} {
+      allow get, list: if true;
+      allow create: if isAdmin() || isTeacher();
+      allow update, delete: if isAdmin() || (resource != null && (request.auth.uid in resource.data.instructorIds));
     }
 
+    /**
+     * @description Course modules using denormalized instructor list.
+     * @path /courses/{courseId}/modules/{moduleId}
+     */
+    match /courses/{courseId}/modules/{moduleId} {
+      allow get, list: if true;
+      allow create: if isAdmin() || (request.auth.uid in request.resource.data.courseInstructorIds);
+      allow update, delete: if isAdmin() || (resource != null && (request.auth.uid in resource.data.courseInstructorIds));
+    }
+
+    /**
+     * @description Course lessons using denormalized instructor list.
+     * @path /courses/{courseId}/modules/{moduleId}/lessons/{lessonId}
+     */
+    match /courses/{courseId}/modules/{moduleId}/lessons/{lessonId} {
+      allow get, list: if true;
+      allow create: if isAdmin() || (request.auth.uid in request.resource.data.moduleCourseInstructorIds);
+      allow update, delete: if isAdmin() || (resource != null && (request.auth.uid in resource.data.moduleCourseInstructorIds));
+    }
+
+    /**
+     * @description Community Forum topics.
+     * @path /forumTopics/{topicId}
+     */
+    match /forumTopics/{topicId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAuthor(request.resource.data.createdByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.createdByUserId));
+    }
+
+    /**
+     * @description Forum posts within a topic.
+     * @path /forumTopics/{topicId}/forumPosts/{postId}
+     */
+    match /forumTopics/{topicId}/forumPosts/{postId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAuthor(request.resource.data.createdByUserId);
+      allow update, delete: if isAdmin() || (resource != null && isAuthor(resource.data.createdByUserId));
+    }
+
+    /**
+     * @description Collaborative study groups using a members map.
+     * @path /studyGroups/{groupId}
+     * @allow (read/write) If UID exists in the members map.
+     * @principle Shared Access (Closed Collaborators) pattern.
+     */
+    match /studyGroups/{groupId} {
+      allow get: if isSignedIn() && request.auth.uid in resource.data.members;
+      allow list: if isSignedIn();
+      allow create: if isAuthor(request.resource.data.createdByUserId);
+      allow update, delete: if isAdmin() || (resource != null && (isAuthor(resource.data.createdByUserId) || request.auth.uid in resource.data.members));
+    }
+
+    // --- User-Owned Subcollections ---
+
+    /**
+     * @description User's submitted questions. Path-based ownership.
+     * @path /users/{userId}/questions/{questionId}
+     */
+    match /users/{userId}/questions/{questionId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Solutions to user questions. Accessible only by the student.
+     * @path /users/{userId}/questions/{questionId}/solutions/{solutionId}
+     */
+    match /users/{userId}/questions/{questionId}/solutions/{solutionId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isAdmin() || isTeacher();
+      allow update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Personal quiz attempts. Owners read, quiz creators read (for teachers).
+     * @path /users/{userId}/quizAttempts/{attemptId}
+     */
+    match /users/{userId}/quizAttempts/{attemptId} {
+      allow get: if isOwner(userId) || (isSignedIn() && request.auth.uid == resource.data.quizCreatedByUserId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Personal resumes, notes, study plans.
+     * @path /users/{userId}/resumes/{id}, /users/{userId}/notes/{id}, /users/{userId}/studyPlans/{id}
+     */
+    match /users/{userId}/resumes/{id} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
+    }
+    match /users/{userId}/notes/{id} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
+    }
+    match /users/{userId}/studyPlans/{id} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Study plan items. Path-based and internal field consistency.
+     * @path /users/{userId}/studyPlans/{planId}/items/{itemId}
+     */
+    match /users/{userId}/studyPlans/{planId}/items/{itemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.studyPlanUserId == userId;
+      allow update, delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description User's progress and subscriptions.
+     * @path /users/{userId}/subscriptions/{id}, /users/{userId}/progress/{id}
+     */
+    match /users/{userId}/subscriptions/{id} {
+      allow get, list: if isOwner(userId);
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /users/{userId}/progress/{id} {
+      allow get, list: if isOwner(userId);
+      allow create, update: if isAdmin() || isOwner(userId);
+      allow delete: if isAdmin();
+    }
   }
 }

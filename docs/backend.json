@@ -1,63 +1,133 @@
 {
   "entities": {
-    "User": {
+    "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "User",
+      "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user of the platform, including students, teachers, and administrators.",
+      "description": "Represents a user registered on the platform, encompassing students, teachers, and administrators. This entity stores core user information and links to other user-specific data.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the User entity."
+          "description": "Unique identifier for the UserProfile entity."
         },
         "email": {
           "type": "string",
-          "description": "The user's email address, used for communication.",
+          "description": "The user's email address, used for communication and login. (Note: Passwords and authentication data are handled externally).",
           "format": "email"
         },
-        "firstName": {
+        "name": {
           "type": "string",
-          "description": "The first name of the user."
+          "description": "The full name of the user."
         },
-        "lastName": {
+        "profileImageUrl": {
           "type": "string",
-          "description": "The last name of the user."
+          "description": "URL to the user's profile picture.",
+          "format": "uri"
         },
         "role": {
           "type": "string",
-          "description": "The role of the user within the platform (e.g., Student, Teacher, Admin)."
+          "description": "The role of the user within the platform (e.g., 'student', 'teacher', 'admin')."
         },
-        "profilePictureUrl": {
+        "gradeLevelId": {
           "type": "string",
-          "description": "URL to the user's profile picture. (Optional)",
-          "format": "uri"
+          "description": "Reference to GradeLevel, indicating the user's current academic grade or class level if they are a student. (Relationship: GradeLevel 1:N UserProfile)"
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the user account was created.",
+          "description": "Timestamp when the user profile was created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the user account was last updated.",
+          "description": "Timestamp when the user profile was last updated.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
         "email",
-        "firstName",
-        "lastName",
+        "name",
         "role",
-        "createdAt",
-        "updatedAt"
+        "createdAt"
+      ]
+    },
+    "Subject": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subject",
+      "type": "object",
+      "description": "Represents an academic subject (e.g., Mathematics, Physics, History) that content, quizzes, or discussions might relate to.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subject entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the academic subject (e.g., 'Mathematics', 'Biology')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the subject."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "GradeLevel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GradeLevel",
+      "type": "object",
+      "description": "Defines different academic grade levels or classes (e.g., Class 1, Grade 12) to categorize educational content and user profiles.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GradeLevel entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the grade level (e.g., 'Class 1', 'Grade 10')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the grade level."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "ExamCategory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ExamCategory",
+      "type": "object",
+      "description": "Represents categories for competitive examinations (e.g., SSC, UPSC, Banking) to organize specific study materials and courses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ExamCategory entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the exam category (e.g., 'UPSC Civil Services', 'SSC CGL')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the exam category, including which exams it covers."
+        }
+      },
+      "required": [
+        "id",
+        "name"
       ]
     },
     "Book": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Book",
       "type": "object",
-      "description": "Represents a digital book, including school textbooks and competitive exam books.",
+      "description": "Stores details about school books, competitive exam books, and other digital study materials available in the library.",
       "properties": {
         "id": {
           "type": "string",
@@ -69,41 +139,63 @@
         },
         "author": {
           "type": "string",
-          "description": "The author or publisher of the book."
+          "description": "The author(s) of the book."
+        },
+        "publisher": {
+          "type": "string",
+          "description": "The publisher of the book."
+        },
+        "publicationYear": {
+          "type": "number",
+          "description": "The year the book was published."
         },
         "description": {
           "type": "string",
-          "description": "A brief description or summary of the book."
+          "description": "A brief summary or description of the book's content."
         },
         "coverImageUrl": {
           "type": "string",
-          "description": "URL to the book's cover image. (Optional)",
+          "description": "URL to the book's cover image.",
           "format": "uri"
         },
-        "language": {
+        "pdfUrl": {
           "type": "string",
-          "description": "The primary language of the book (e.g., 'English', 'Hindi')."
+          "description": "URL to the downloadable PDF file of the book.",
+          "format": "uri"
         },
-        "gradeLevel": {
-          "type": "string",
-          "description": "The school grade level this book is intended for (e.g., 'Class 10'). (Optional, for school books)"
+        "subjectIds": {
+          "type": "array",
+          "description": "References to Subjects this book covers. (Relationship: Book N:N Subject)",
+          "items": {
+            "type": "string"
+          }
         },
-        "examCategory": {
-          "type": "string",
-          "description": "The competitive exam category this book is for (e.g., 'SSC', 'UPSC'). (Optional, for competitive exam books)"
+        "gradeLevelIds": {
+          "type": "array",
+          "description": "References to GradeLevels this book is suitable for. (Relationship: Book N:N GradeLevel)",
+          "items": {
+            "type": "string"
+          }
         },
-        "uploaderId": {
+        "examCategoryIds": {
+          "type": "array",
+          "description": "References to ExamCategories this book is relevant for (if it's a competitive exam book). (Relationship: Book N:N ExamCategory)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uploadedByUserId": {
           "type": "string",
-          "description": "Reference to the User who uploaded this book. (Relationship: User 1:N Book)"
+          "description": "Reference to UserProfile who uploaded this book (e.g., an admin or teacher). (Relationship: UserProfile 1:N Book)"
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the book was added to the library.",
+          "description": "Timestamp when the book record was created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the book's information was last updated.",
+          "description": "Timestamp when the book record was last updated.",
           "format": "date-time"
         }
       },
@@ -111,18 +203,17 @@
         "id",
         "title",
         "author",
-        "description",
-        "language",
-        "uploaderId",
-        "createdAt",
-        "updatedAt"
+        "publisher",
+        "pdfUrl",
+        "uploadedByUserId",
+        "createdAt"
       ]
     },
     "Chapter": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Chapter",
       "type": "object",
-      "description": "Represents a chapter or section within a specific book.",
+      "description": "Represents a single chapter within a Book, allowing for chapter-wise study and organization of content.",
       "properties": {
         "id": {
           "type": "string",
@@ -136,40 +227,27 @@
           "type": "string",
           "description": "The title of the chapter."
         },
-        "order": {
+        "chapterNumber": {
           "type": "number",
-          "description": "The sequential order of the chapter within its book."
+          "description": "The sequential number of the chapter within the book."
         },
-        "contentUrl": {
+        "contentOverview": {
           "type": "string",
-          "description": "URL to the digital content (e.g., PDF, HTML) of the chapter. (Optional)",
-          "format": "uri"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the chapter was added.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the chapter's information was last updated.",
-          "format": "date-time"
+          "description": "A brief overview or summary of the chapter's content."
         }
       },
       "required": [
         "id",
         "bookId",
         "title",
-        "order",
-        "createdAt",
-        "updatedAt"
+        "chapterNumber"
       ]
     },
     "StudyMaterial": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "StudyMaterial",
       "type": "object",
-      "description": "Represents supplementary study resources like notes, solutions, or previous year questions.",
+      "description": "Generic entity for various supplementary study materials like notes, solutions, or previous year questions, linked to books, chapters, or subjects.",
       "properties": {
         "id": {
           "type": "string",
@@ -183,135 +261,376 @@
           "type": "string",
           "description": "A brief description of the study material."
         },
-        "type": {
+        "materialType": {
           "type": "string",
-          "description": "The type of study material (e.g., 'Note', 'Solution', 'PreviousYearQuestion')."
-        },
-        "bookId": {
-          "type": "string",
-          "description": "Reference to the Book this material is related to. (Optional) (Relationship: Book 1:N StudyMaterial)"
-        },
-        "chapterId": {
-          "type": "string",
-          "description": "Reference to the Chapter this material is related to. (Optional) (Relationship: Chapter 1:N StudyMaterial)"
-        },
-        "uploaderId": {
-          "type": "string",
-          "description": "Reference to the User who uploaded this study material. (Relationship: User 1:N StudyMaterial)"
+          "description": "The type of material (e.g., 'notes', 'solutions', 'previous_year_questions')."
         },
         "fileUrl": {
           "type": "string",
-          "description": "URL to the actual study material file (e.g., PDF document). (Optional)",
+          "description": "URL to the digital file (e.g., PDF) of the study material.",
           "format": "uri"
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Reference to the Book this material is related to, if any. (Relationship: Book 1:N StudyMaterial)"
+        },
+        "chapterId": {
+          "type": "string",
+          "description": "Reference to the Chapter this material is related to, if any. (Relationship: Chapter 1:N StudyMaterial)"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this material is primarily for. (Relationship: Subject 1:N StudyMaterial)"
+        },
+        "examCategoryId": {
+          "type": "string",
+          "description": "Reference to the ExamCategory this material is relevant for. (Relationship: ExamCategory 1:N StudyMaterial)"
+        },
+        "uploadedByUserId": {
+          "type": "string",
+          "description": "Reference to UserProfile who uploaded this material (e.g., an admin or teacher). (Relationship: UserProfile 1:N StudyMaterial)"
         },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when the study material was uploaded.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the study material's information was last updated.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
         "title",
-        "description",
-        "type",
-        "uploaderId",
-        "createdAt",
-        "updatedAt"
+        "materialType",
+        "fileUrl",
+        "uploadedByUserId",
+        "createdAt"
       ]
     },
-    "QuestionRequest": {
+    "Question": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "QuestionRequest",
+      "title": "Question",
       "type": "object",
-      "description": "Represents a question submitted by a student to the AI doubt solver.",
+      "description": "Represents a question submitted by a student to the AI Doubt Solver or Homework Helper.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the QuestionRequest entity."
+          "description": "Unique identifier for the Question entity."
         },
-        "studentId": {
+        "userId": {
           "type": "string",
-          "description": "Reference to the User (student) who submitted the question. (Relationship: User 1:N QuestionRequest)"
+          "description": "Reference to UserProfile who submitted the question. (Relationship: UserProfile 1:N Question)"
         },
-        "text": {
+        "questionText": {
           "type": "string",
-          "description": "The textual content of the question asked by the student."
+          "description": "The textual content of the question."
         },
         "imageUrl": {
           "type": "string",
-          "description": "URL to an image uploaded by the student with the question. (Optional)",
+          "description": "URL to an image of the question, if uploaded by the student. (Used by AI Image Solver).",
           "format": "uri"
         },
-        "subject": {
+        "subjectId": {
           "type": "string",
-          "description": "The subject category of the question (e.g., 'Math', 'Science', 'Coding')."
+          "description": "Reference to the Subject the question belongs to. (Relationship: Subject 1:N Question)"
         },
-        "createdAt": {
+        "chapterId": {
+          "type": "string",
+          "description": "Reference to the Chapter the question is related to. (Relationship: Chapter 1:N Question)"
+        },
+        "submittedAt": {
           "type": "string",
           "description": "Timestamp when the question was submitted.",
           "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the question (e.g., 'pending', 'solved', 'escalated')."
         }
       },
       "required": [
         "id",
-        "studentId",
-        "text",
-        "subject",
-        "createdAt"
+        "userId",
+        "submittedAt",
+        "status"
       ]
     },
-    "AIResponse": {
+    "Solution": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AIResponse",
+      "title": "Solution",
       "type": "object",
-      "description": "Represents the AI-generated solution and explanation for a submitted question.",
+      "description": "Contains the AI-generated or teacher-provided solution and explanation for a submitted question.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the AIResponse entity."
+          "description": "Unique identifier for the Solution entity."
         },
-        "questionRequestId": {
+        "questionId": {
           "type": "string",
-          "description": "Reference to the QuestionRequest this response is for. (Relationship: QuestionRequest 1:1 AIResponse)"
+          "description": "Reference to the Question this solution answers. (Relationship: Question 1:1 Solution)"
         },
         "solutionText": {
           "type": "string",
-          "description": "The AI-generated step-by-step solution to the question."
+          "description": "The main text of the solution."
         },
         "explanationText": {
           "type": "string",
-          "description": "Additional explanation or concepts related to the solution."
+          "description": "A step-by-step explanation or detailed reasoning for the solution."
         },
-        "diagramUrl": {
+        "diagramImageUrl": {
           "type": "string",
-          "description": "URL to any AI-generated diagrams or visual aids. (Optional)",
+          "description": "URL to a generated diagram or image that aids in the explanation.",
           "format": "uri"
         },
-        "createdAt": {
+        "formulaExplanation": {
           "type": "string",
-          "description": "Timestamp when the AI response was generated.",
+          "description": "Explanation of any formulas used in the solution."
+        },
+        "generatedByAI": {
+          "type": "boolean",
+          "description": "Indicates if the solution was primarily generated by AI."
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "Timestamp when the solution was generated/provided.",
           "format": "date-time"
+        },
+        "solvedByUserId": {
+          "type": "string",
+          "description": "Reference to UserProfile (teacher/admin) if the solution was provided by a human. (Relationship: UserProfile 1:N Solution)"
         }
       },
       "required": [
         "id",
-        "questionRequestId",
+        "questionId",
         "solutionText",
         "explanationText",
-        "createdAt"
+        "generatedByAI",
+        "generatedAt"
+      ]
+    },
+    "Quiz": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quiz",
+      "type": "object",
+      "description": "Defines a quiz or test, which can be chapter-wise, a mock test, or a daily practice set, generated by AI or created by a teacher.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Quiz entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the quiz."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the quiz, including its scope or purpose."
+        },
+        "quizType": {
+          "type": "string",
+          "description": "The type of quiz (e.g., 'chapter_quiz', 'mock_test', 'daily_practice', 'competitive_exam_prep')."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject the quiz belongs to. (Relationship: Subject 1:N Quiz)"
+        },
+        "chapterId": {
+          "type": "string",
+          "description": "Reference to the Chapter the quiz is based on. (Relationship: Chapter 1:N Quiz)"
+        },
+        "examCategoryId": {
+          "type": "string",
+          "description": "Reference to the ExamCategory this quiz is relevant for. (Relationship: ExamCategory 1:N Quiz)"
+        },
+        "generatedByAI": {
+          "type": "boolean",
+          "description": "Indicates if the quiz questions were primarily generated by AI."
+        },
+        "createdByUserId": {
+          "type": "string",
+          "description": "Reference to UserProfile (teacher/admin) who created this quiz. (Relationship: UserProfile 1:N Quiz)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the quiz was created.",
+          "format": "date-time"
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "The recommended duration for the quiz in minutes."
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "The total number of questions in the quiz."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "quizType",
+        "generatedByAI",
+        "createdByUserId",
+        "createdAt",
+        "totalQuestions"
+      ]
+    },
+    "QuizQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuizQuestion",
+      "type": "object",
+      "description": "Represents an individual question within a Quiz, typically multiple-choice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QuizQuestion entity."
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to the Quiz this question belongs to. (Relationship: Quiz 1:N QuizQuestion)"
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the quiz question."
+        },
+        "options": {
+          "type": "array",
+          "description": "An array of possible answer options for the question.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The correct answer to the question (should match one of the options)."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "An explanation for the correct answer, shown after the quiz attempt."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image associated with the question, if any.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "quizId",
+        "questionText",
+        "options",
+        "correctAnswer",
+        "explanation"
+      ]
+    },
+    "QuizAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuizAttempt",
+      "type": "object",
+      "description": "Records a user's attempt at a specific quiz, including their score and selected answers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QuizAttempt entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile who made the attempt. (Relationship: UserProfile 1:N QuizAttempt)"
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to the Quiz that was attempted. (Relationship: Quiz 1:N QuizAttempt)"
+        },
+        "score": {
+          "type": "number",
+          "description": "The score obtained by the user in this attempt."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp when the quiz attempt started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp when the quiz attempt ended or was submitted.",
+          "format": "date-time"
+        },
+        "userAnswers": {
+          "type": "array",
+          "description": "An array of objects, each detailing a user's answer for a specific question. (e.g., [{'questionId': '...', 'selectedAnswer': '...'}])",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the quiz attempt (e.g., 'completed', 'in_progress', 'abandoned')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "quizId",
+        "score",
+        "startTime",
+        "endTime",
+        "status"
+      ]
+    },
+    "Topic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Topic",
+      "type": "object",
+      "description": "Represents a specific academic concept or topic that the AI Teacher can explain, possibly linked to subjects or chapters.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Topic entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the topic (e.g., 'Photosynthesis', 'Quadratic Equations')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of what the topic covers."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this topic belongs to. (Relationship: Subject 1:N Topic)"
+        },
+        "chapterId": {
+          "type": "string",
+          "description": "Reference to the Chapter this topic is part of. (Relationship: Chapter 1:N Topic)"
+        },
+        "level": {
+          "type": "string",
+          "description": "The difficulty or complexity level of the topic (e.g., 'basic', 'intermediate', 'advanced')."
+        },
+        "aiExplanation": {
+          "type": "string",
+          "description": "The AI-generated explanation of the topic in simple language."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL to a video explanation for the topic.",
+          "format": "uri"
+        },
+        "exampleContent": {
+          "type": "string",
+          "description": "Content providing examples to illustrate the concept."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "subjectId",
+        "aiExplanation"
       ]
     },
     "Course": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Course",
       "type": "object",
-      "description": "Represents a structured learning path, such as for competitive exams or skill development.",
+      "description": "Defines a structured learning path, such as skill courses or job preparation programs, composed of modules and lessons.",
       "properties": {
         "id": {
           "type": "string",
@@ -325,30 +644,33 @@
           "type": "string",
           "description": "A detailed description of the course content and objectives."
         },
-        "category": {
+        "courseCategory": {
           "type": "string",
-          "description": "The category of the course (e.g., 'SSC', 'UPSC', 'Programming', 'Mathematics')."
+          "description": "The category of the course (e.g., 'job_preparation', 'skill_development', 'academic_enrichment')."
         },
-        "instructorId": {
+        "examCategoryId": {
           "type": "string",
-          "description": "Reference to the User (teacher/expert) who created or instructs this course. (Relationship: User 1:N Course)"
+          "description": "Reference to ExamCategory if the course is specifically for a competitive exam. (Relationship: ExamCategory 1:N Course)"
         },
         "price": {
           "type": "number",
-          "description": "The price of the course, if it's a paid course. (Optional)"
+          "description": "The price of the course, if it's a paid course."
         },
-        "durationInHours": {
-          "type": "number",
-          "description": "The estimated total duration of the course in hours. (Optional)"
+        "instructorIds": {
+          "type": "array",
+          "description": "References to UserProfiles of instructors teaching this course. (Relationship: UserProfile N:N Course)",
+          "items": {
+            "type": "string"
+          }
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the course was created.",
+          "description": "Timestamp when the course was created or added to the platform.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the course information was last updated.",
+          "description": "Timestamp when the course details were last updated.",
           "format": "date-time"
         }
       },
@@ -356,457 +678,242 @@
         "id",
         "title",
         "description",
-        "category",
-        "instructorId",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Quiz": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Quiz",
-      "type": "object",
-      "description": "Represents a quiz or test generated for practice or assessment.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Quiz entity."
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the quiz."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description of the quiz or its objectives."
-        },
-        "type": {
-          "type": "string",
-          "description": "The type of quiz (e.g., 'ChapterQuiz', 'MockTest', 'PracticeSet')."
-        },
-        "chapterId": {
-          "type": "string",
-          "description": "Reference to the Chapter this quiz is based on. (Optional) (Relationship: Chapter 1:N Quiz)"
-        },
-        "courseId": {
-          "type": "string",
-          "description": "Reference to the Course this quiz is part of. (Optional) (Relationship: Course 1:N Quiz)"
-        },
-        "creatorId": {
-          "type": "string",
-          "description": "Reference to the User (teacher/admin) who created this quiz. (Relationship: User 1:N Quiz)"
-        },
-        "durationMinutes": {
-          "type": "number",
-          "description": "The allowed duration for the quiz in minutes. (Optional)"
-        },
-        "totalMarks": {
-          "type": "number",
-          "description": "The maximum total marks achievable in this quiz. (Optional)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the quiz was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the quiz information was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "description",
-        "type",
-        "creatorId",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "QuizQuestion": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "QuizQuestion",
-      "type": "object",
-      "description": "Represents an individual question within a quiz.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the QuizQuestion entity."
-        },
-        "quizId": {
-          "type": "string",
-          "description": "Reference to the Quiz this question belongs to. (Relationship: Quiz 1:N QuizQuestion)"
-        },
-        "questionText": {
-          "type": "string",
-          "description": "The text of the question."
-        },
-        "questionImageUrl": {
-          "type": "string",
-          "description": "URL to an image associated with the question. (Optional)",
-          "format": "uri"
-        },
-        "type": {
-          "type": "string",
-          "description": "The type of question (e.g., 'MCQ', 'TrueFalse', 'FillInTheBlanks')."
-        },
-        "correctAnswer": {
-          "type": "string",
-          "description": "The correct answer to the question (e.g., option letter for MCQ, or actual text)."
-        },
-        "explanation": {
-          "type": "string",
-          "description": "A detailed explanation for the correct answer. (Optional)"
-        },
-        "marks": {
-          "type": "number",
-          "description": "The marks awarded for correctly answering this question."
-        },
-        "optionA": {
-          "type": "string",
-          "description": "Option A for Multiple Choice Questions. (Optional)"
-        },
-        "optionB": {
-          "type": "string",
-          "description": "Option B for Multiple Choice Questions. (Optional)"
-        },
-        "optionC": {
-          "type": "string",
-          "description": "Option C for Multiple Choice Questions. (Optional)"
-        },
-        "optionD": {
-          "type": "string",
-          "description": "Option D for Multiple Choice Questions. (Optional)"
-        }
-      },
-      "required": [
-        "id",
-        "quizId",
-        "questionText",
-        "type",
-        "correctAnswer",
-        "marks"
-      ]
-    },
-    "QuizAttempt": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "QuizAttempt",
-      "type": "object",
-      "description": "Records a student's attempt at completing a quiz.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the QuizAttempt entity."
-        },
-        "quizId": {
-          "type": "string",
-          "description": "Reference to the Quiz that was attempted. (Relationship: Quiz 1:N QuizAttempt)"
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to the User (student) who made the attempt. (Relationship: User 1:N QuizAttempt)"
-        },
-        "score": {
-          "type": "number",
-          "description": "The score obtained by the student in this attempt."
-        },
-        "totalMarks": {
-          "type": "number",
-          "description": "The maximum total marks possible for the attempted quiz."
-        },
-        "startTime": {
-          "type": "string",
-          "description": "Timestamp when the quiz attempt started.",
-          "format": "date-time"
-        },
-        "endTime": {
-          "type": "string",
-          "description": "Timestamp when the quiz attempt ended or was submitted.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "quizId",
-        "studentId",
-        "score",
-        "totalMarks",
-        "startTime",
-        "endTime"
-      ]
-    },
-    "QuizAttemptAnswer": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "QuizAttemptAnswer",
-      "type": "object",
-      "description": "Records a student's answer to a specific question within a quiz attempt.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the QuizAttemptAnswer entity."
-        },
-        "quizAttemptId": {
-          "type": "string",
-          "description": "Reference to the QuizAttempt this answer belongs to. (Relationship: QuizAttempt 1:N QuizAttemptAnswer)"
-        },
-        "quizQuestionId": {
-          "type": "string",
-          "description": "Reference to the QuizQuestion that was answered. (Relationship: QuizQuestion 1:N QuizAttemptAnswer)"
-        },
-        "studentAnswer": {
-          "type": "string",
-          "description": "The answer provided by the student for this question."
-        },
-        "isCorrect": {
-          "type": "boolean",
-          "description": "Indicates whether the student's answer was correct."
-        },
-        "marksObtained": {
-          "type": "number",
-          "description": "The marks obtained by the student for this specific question."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the answer was recorded.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "quizAttemptId",
-        "quizQuestionId",
-        "studentAnswer",
-        "isCorrect",
-        "marksObtained",
+        "courseCategory",
         "createdAt"
       ]
     },
-    "UserProgress": {
+    "Module": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserProgress",
+      "title": "Module",
       "type": "object",
-      "description": "Tracks a student's overall progress, completion status, and performance across the platform.",
+      "description": "Represents a distinct section or unit within a Course, comprising several lessons.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the UserProgress entity."
+          "description": "Unique identifier for the Module entity."
         },
-        "studentId": {
+        "courseId": {
           "type": "string",
-          "description": "Reference to the User (student) whose progress is being tracked. (Relationship: User 1:1 UserProgress)"
-        },
-        "bookIdsCompleted": {
-          "type": "array",
-          "description": "References to Books that the student has completed. (Relationship: Book N:N UserProgress)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "chapterIdsCompleted": {
-          "type": "array",
-          "description": "References to Chapters that the student has completed. (Relationship: Chapter N:N UserProgress)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "courseIdsEnrolled": {
-          "type": "array",
-          "description": "References to Courses the student is currently enrolled in. (Relationship: Course N:N UserProgress)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "quizAttemptIds": {
-          "type": "array",
-          "description": "References to QuizAttempts made by the student. (Relationship: QuizAttempt N:N UserProgress)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "weakTopics": {
-          "type": "array",
-          "description": "A list of topics identified as weak areas for the student based on performance. (Optional)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "lastActivityAt": {
-          "type": "string",
-          "description": "Timestamp of the student's last recorded activity on the platform.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the user's progress was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "bookIdsCompleted",
-        "chapterIdsCompleted",
-        "courseIdsEnrolled",
-        "quizAttemptIds",
-        "lastActivityAt",
-        "updatedAt"
-      ]
-    },
-    "StudyPlan": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "StudyPlan",
-      "type": "object",
-      "description": "Represents a personalized study schedule created by or for a student.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the StudyPlan entity."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to the User (student) to whom this study plan belongs. (Relationship: User 1:N StudyPlan)"
+          "description": "Reference to the Course this module belongs to. (Relationship: Course 1:N Module)"
         },
         "title": {
           "type": "string",
-          "description": "The title of the study plan (e.g., 'UPSC Prep 2024')."
+          "description": "The title of the module."
         },
-        "startDate": {
-          "type": "string",
-          "description": "The start date of the study plan.",
-          "format": "date"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The target end date of the study plan.",
-          "format": "date"
-        },
-        "goalDescription": {
-          "type": "string",
-          "description": "A description of the goals for this study plan. (Optional)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the study plan was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the study plan was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "title",
-        "startDate",
-        "endDate",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "StudyTask": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "StudyTask",
-      "type": "object",
-      "description": "Represents an individual task or activity within a study plan.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the StudyTask entity."
-        },
-        "studyPlanId": {
-          "type": "string",
-          "description": "Reference to the StudyPlan this task belongs to. (Relationship: StudyPlan 1:N StudyTask)"
+        "moduleNumber": {
+          "type": "number",
+          "description": "The sequential number of the module within its course."
         },
         "description": {
           "type": "string",
-          "description": "A description of the study task (e.g., 'Read Chapter 3 of Physics book')."
-        },
-        "dueDate": {
+          "description": "A brief description of the module's content."
+        }
+      },
+      "required": [
+        "id",
+        "courseId",
+        "title",
+        "moduleNumber"
+      ]
+    },
+    "Lesson": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lesson",
+      "type": "object",
+      "description": "Represents an individual learning unit or topic within a Module, which can contain various types of content.",
+      "properties": {
+        "id": {
           "type": "string",
-          "description": "The deadline or target completion date for this task.",
-          "format": "date"
+          "description": "Unique identifier for the Lesson entity."
         },
-        "isCompleted": {
-          "type": "boolean",
-          "description": "Indicates whether the task has been marked as completed."
-        },
-        "reminders": {
-          "type": "array",
-          "description": "A list of timestamps for reminders set for this task. (Optional)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "relatedBookId": {
+        "moduleId": {
           "type": "string",
-          "description": "Reference to a Book relevant to this task. (Optional) (Relationship: Book 1:N StudyTask)"
+          "description": "Reference to the Module this lesson belongs to. (Relationship: Module 1:N Lesson)"
         },
-        "relatedChapterId": {
+        "title": {
           "type": "string",
-          "description": "Reference to a Chapter relevant to this task. (Optional) (Relationship: Chapter 1:N StudyTask)"
+          "description": "The title of the lesson."
         },
-        "relatedCourseId": {
-          "type": "string",
-          "description": "Reference to a Course relevant to this task. (Optional) (Relationship: Course 1:N StudyTask)"
+        "lessonNumber": {
+          "type": "number",
+          "description": "The sequential number of the lesson within its module."
         },
-        "createdAt": {
+        "contentType": {
           "type": "string",
-          "description": "Timestamp when the study task was created.",
+          "description": "The type of content in the lesson (e.g., 'text', 'video', 'quiz', 'interactive')."
+        },
+        "content": {
+          "type": "string",
+          "description": "The actual lesson content (e.g., Markdown text, URL to video, or reference to an interactive exercise)."
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to a Quiz if this lesson includes a quiz. (Relationship: Quiz 1:N Lesson)"
+        }
+      },
+      "required": [
+        "id",
+        "moduleId",
+        "title",
+        "lessonNumber",
+        "contentType",
+        "content"
+      ]
+    },
+    "Resume": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Resume",
+      "type": "object",
+      "description": "Stores user-generated or AI-assisted resume data built using the AI Resume Builder.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Resume entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile who owns this resume. (Relationship: UserProfile 1:N Resume)"
+        },
+        "resumeContent": {
+          "type": "string",
+          "description": "The content of the resume, potentially in JSON, Markdown, or plain text format."
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "Timestamp when the resume was initially generated.",
           "format": "date-time"
         },
-        "updatedAt": {
+        "lastModifiedAt": {
           "type": "string",
-          "description": "Timestamp when the study task was last updated.",
+          "description": "Timestamp when the resume was last modified.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
-        "studyPlanId",
-        "description",
-        "dueDate",
-        "isCompleted",
-        "createdAt",
-        "updatedAt"
+        "userId",
+        "resumeContent",
+        "generatedAt",
+        "lastModifiedAt"
+      ]
+    },
+    "InterviewQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InterviewQuestion",
+      "type": "object",
+      "description": "Stores interview questions for practice, categorized by topic and difficulty.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InterviewQuestion entity."
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the interview question."
+        },
+        "suggestedAnswer": {
+          "type": "string",
+          "description": "A suggested answer or key points for answering the question."
+        },
+        "topic": {
+          "type": "string",
+          "description": "The topic or area the question covers (e.g., 'HR', 'Technical - Python', 'Behavioral')."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The perceived difficulty of the question ('easy', 'medium', 'hard')."
+        },
+        "examCategoryId": {
+          "type": "string",
+          "description": "Reference to ExamCategory if the question is specific to a competitive exam interview. (Relationship: ExamCategory 1:N InterviewQuestion)"
+        }
+      },
+      "required": [
+        "id",
+        "questionText",
+        "suggestedAnswer",
+        "topic",
+        "difficulty"
+      ]
+    },
+    "CareerGuidanceContent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CareerGuidanceContent",
+      "type": "object",
+      "description": "Provides AI-generated career guidance information and advice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CareerGuidanceContent entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the career guidance piece."
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content of the career guidance."
+        },
+        "topic": {
+          "type": "string",
+          "description": "The specific career topic addressed (e.g., 'career paths', 'skill development', 'interview tips')."
+        },
+        "generatedByAI": {
+          "type": "boolean",
+          "description": "Indicates if the content was generated by AI."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the content was generated or added.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "topic",
+        "generatedByAI",
+        "createdAt"
       ]
     },
     "Note": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Note",
       "type": "object",
-      "description": "Represents user-generated or teacher-uploaded notes and key points.",
+      "description": "Stores user-created or AI-generated study notes, short notes, or revision points.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Note entity."
         },
-        "authorId": {
+        "userId": {
           "type": "string",
-          "description": "Reference to the User who created or uploaded this note. (Relationship: User 1:N Note)"
+          "description": "Reference to UserProfile who owns or generated this note. (Relationship: UserProfile 1:N Note)"
         },
         "title": {
           "type": "string",
-          "description": "The title of the note."
+          "description": "An optional title for the note."
         },
         "content": {
           "type": "string",
-          "description": "The textual content of the note."
+          "description": "The actual textual content of the note."
         },
-        "bookId": {
+        "noteType": {
           "type": "string",
-          "description": "Reference to the Book this note is related to. (Optional) (Relationship: Book 1:N Note)"
+          "description": "The type of note (e.g., 'short_notes', 'important_points', 'revision_notes', 'custom_note')."
         },
-        "chapterId": {
+        "sourceBookId": {
           "type": "string",
-          "description": "Reference to the Chapter this note is related to. (Optional) (Relationship: Chapter 1:N Note)"
+          "description": "Reference to the Book from which these notes were derived. (Relationship: Book 1:N Note)"
         },
-        "isPublic": {
+        "sourceChapterId": {
+          "type": "string",
+          "description": "Reference to the Chapter from which these notes were derived. (Relationship: Chapter 1:N Note)"
+        },
+        "generatedByAI": {
           "type": "boolean",
-          "description": "Indicates if the note is publicly accessible (e.g., for community sharing). (Optional)"
+          "description": "Indicates if the note content was generated by AI."
         },
         "createdAt": {
           "type": "string",
@@ -821,18 +928,135 @@
       },
       "required": [
         "id",
-        "authorId",
-        "title",
+        "userId",
         "content",
+        "noteType",
+        "createdAt"
+      ]
+    },
+    "StudyPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudyPlan",
+      "type": "object",
+      "description": "Represents a personalized study plan created by or for a user, outlining their learning goals and schedule.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudyPlan entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile who owns this study plan. (Relationship: UserProfile 1:N StudyPlan)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the study plan (e.g., 'UPSC Prelims Prep', 'Class 12 Boards')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description or objectives of the study plan."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date when the study plan officially begins.",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date when the study plan is scheduled to end.",
+          "format": "date"
+        },
+        "examDate": {
+          "type": "string",
+          "description": "The date of a significant exam or deadline related to this plan.",
+          "format": "date"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the study plan was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the study plan was last updated.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the study plan (e.g., 'active', 'completed', 'archived')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "startDate",
+        "endDate",
         "createdAt",
-        "updatedAt"
+        "status"
+      ]
+    },
+    "StudyPlanItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudyPlanItem",
+      "type": "object",
+      "description": "Represents a single task or goal within a StudyPlan, such as reading a chapter or taking a quiz.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudyPlanItem entity."
+        },
+        "studyPlanId": {
+          "type": "string",
+          "description": "Reference to the StudyPlan this item belongs to. (Relationship: StudyPlan 1:N StudyPlanItem)"
+        },
+        "itemType": {
+          "type": "string",
+          "description": "The type of task or item (e.g., 'read_chapter', 'do_quiz', 'review_notes', 'custom_task')."
+        },
+        "referenceId": {
+          "type": "string",
+          "description": "Reference to the associated entity (e.g., Chapter ID, Quiz ID, Note ID) depending on 'itemType'. This is a generic FK."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description for the task, especially for custom tasks."
+        },
+        "scheduledDate": {
+          "type": "string",
+          "description": "The date when this task is scheduled.",
+          "format": "date"
+        },
+        "scheduledTime": {
+          "type": "string",
+          "description": "The specific time of day for the task, if applicable (e.g., '10:00')."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the item (e.g., 'pending', 'completed', 'skipped')."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Indicates if a reminder is enabled for this study plan item."
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "The time at which a reminder should be triggered (e.g., '09:30')."
+        }
+      },
+      "required": [
+        "id",
+        "studyPlanId",
+        "itemType",
+        "scheduledDate",
+        "status"
       ]
     },
     "ForumTopic": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ForumTopic",
       "type": "object",
-      "description": "Represents a general subject or category for discussions in the student community forum.",
+      "description": "Represents a main discussion topic or thread in the student community forum.",
       "properties": {
         "id": {
           "type": "string",
@@ -844,217 +1068,281 @@
         },
         "description": {
           "type": "string",
-          "description": "A brief description of what this topic covers."
+          "description": "A detailed description or initial post for the topic."
         },
-        "creatorId": {
+        "createdByUserId": {
           "type": "string",
-          "description": "Reference to the User who created this topic. (Optional) (Relationship: User 1:N ForumTopic)"
+          "description": "Reference to UserProfile who created this topic. (Relationship: UserProfile 1:N ForumTopic)"
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the forum topic was created.",
+          "description": "Timestamp when the topic was created.",
           "format": "date-time"
         },
-        "updatedAt": {
+        "lastActivityAt": {
           "type": "string",
-          "description": "Timestamp when the forum topic was last updated.",
+          "description": "Timestamp of the most recent post or activity in this topic.",
           "format": "date-time"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this topic relates to. (Relationship: Subject 1:N ForumTopic)"
+        },
+        "gradeLevelId": {
+          "type": "string",
+          "description": "Reference to the GradeLevel this topic is relevant for. (Relationship: GradeLevel 1:N ForumTopic)"
         }
       },
       "required": [
         "id",
         "title",
-        "description",
+        "createdByUserId",
         "createdAt",
-        "updatedAt"
+        "lastActivityAt"
       ]
     },
     "ForumPost": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ForumPost",
       "type": "object",
-      "description": "Represents a main post within a discussion forum topic.",
+      "description": "Represents an individual post or reply within a forum topic in the student community.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the ForumPost entity."
         },
-        "topicId": {
+        "forumTopicId": {
           "type": "string",
           "description": "Reference to the ForumTopic this post belongs to. (Relationship: ForumTopic 1:N ForumPost)"
         },
-        "authorId": {
+        "parentPostId": {
           "type": "string",
-          "description": "Reference to the User who authored this post. (Relationship: User 1:N ForumPost)"
+          "description": "Reference to another ForumPost if this post is a reply. (Relationship: ForumPost 1:N ForumPost)"
         },
-        "title": {
+        "createdByUserId": {
           "type": "string",
-          "description": "The title of the forum post."
+          "description": "Reference to UserProfile who created this post. (Relationship: UserProfile 1:N ForumPost)"
         },
         "content": {
           "type": "string",
-          "description": "The main content or body of the forum post."
+          "description": "The textual content of the forum post."
         },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when the post was created.",
           "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the post was last updated.",
-          "format": "date-time"
         }
       },
       "required": [
         "id",
-        "topicId",
-        "authorId",
-        "title",
+        "forumTopicId",
+        "createdByUserId",
         "content",
-        "createdAt",
-        "updatedAt"
+        "createdAt"
       ]
     },
-    "Comment": {
+    "StudyGroup": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Comment",
+      "title": "StudyGroup",
       "type": "object",
-      "description": "Represents a reply or comment to a forum post.",
+      "description": "Represents a group created by users for collaborative study and discussion.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Comment entity."
+          "description": "Unique identifier for the StudyGroup entity."
         },
-        "postId": {
+        "name": {
           "type": "string",
-          "description": "Reference to the ForumPost this comment is replying to. (Relationship: ForumPost 1:N Comment)"
+          "description": "The name of the study group."
         },
-        "authorId": {
+        "description": {
           "type": "string",
-          "description": "Reference to the User who authored this comment. (Relationship: User 1:N Comment)"
+          "description": "A description of the group's focus or rules."
         },
-        "content": {
+        "createdByUserId": {
           "type": "string",
-          "description": "The textual content of the comment."
+          "description": "Reference to UserProfile who created this study group. (Relationship: UserProfile 1:N StudyGroup)"
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "References to UserProfiles who are members of this group. (Relationship: UserProfile N:N StudyGroup)",
+          "items": {
+            "type": "string"
+          }
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the comment was created.",
+          "description": "Timestamp when the study group was created.",
           "format": "date-time"
         },
-        "updatedAt": {
+        "subjectId": {
           "type": "string",
-          "description": "Timestamp when the comment was last updated.",
-          "format": "date-time"
+          "description": "Reference to the Subject the group is focused on. (Relationship: Subject 1:N StudyGroup)"
+        },
+        "gradeLevelId": {
+          "type": "string",
+          "description": "Reference to the GradeLevel the group is primarily for. (Relationship: GradeLevel 1:N StudyGroup)"
         }
       },
       "required": [
         "id",
-        "postId",
-        "authorId",
-        "content",
-        "createdAt",
-        "updatedAt"
+        "name",
+        "createdByUserId",
+        "memberIds",
+        "createdAt"
       ]
     },
-    "Subscription": {
+    "SubscriptionPlan": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Subscription",
+      "title": "SubscriptionPlan",
       "type": "object",
-      "description": "Manages user subscription plans (e.g., Free, Premium) and their status.",
+      "description": "Defines the different premium and free subscription plans available on the platform, including features and pricing.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Subscription entity."
+          "description": "Unique identifier for the SubscriptionPlan entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the subscription plan (e.g., 'Free', 'Premium Monthly', 'Premium Yearly')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of what the plan offers."
+        },
+        "price": {
+          "type": "number",
+          "description": "The monetary price of the plan."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency in which the price is denoted (e.g., 'INR', 'USD')."
+        },
+        "durationMonths": {
+          "type": "number",
+          "description": "The duration of the plan in months, if applicable (e.g., 1 for monthly, 12 for yearly). Null for free plans."
+        },
+        "features": {
+          "type": "array",
+          "description": "A list of features included in this subscription plan.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "currency",
+        "features"
+      ]
+    },
+    "UserSubscription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserSubscription",
+      "type": "object",
+      "description": "Records a user's active or past subscription to a SubscriptionPlan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserSubscription entity."
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who holds this subscription. (Relationship: User 1:N Subscription)"
+          "description": "Reference to UserProfile who holds this subscription. (Relationship: UserProfile 1:N UserSubscription)"
         },
-        "planType": {
+        "subscriptionPlanId": {
           "type": "string",
-          "description": "The type of subscription plan (e.g., 'Free', 'Premium')."
+          "description": "Reference to the SubscriptionPlan subscribed to. (Relationship: SubscriptionPlan 1:N UserSubscription)"
         },
         "startDate": {
           "type": "string",
-          "description": "The start date of the subscription.",
-          "format": "date"
+          "description": "Timestamp when the subscription started.",
+          "format": "date-time"
         },
         "endDate": {
           "type": "string",
-          "description": "The end date of the subscription, if applicable (e.g., for premium plans). (Optional)",
-          "format": "date"
+          "description": "Timestamp when the subscription is scheduled to end.",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
-          "description": "The current status of the subscription (e.g., 'Active', 'Expired', 'Cancelled')."
+          "description": "The current status of the subscription (e.g., 'active', 'cancelled', 'expired', 'trial')."
         },
-        "createdAt": {
+        "paymentTransactionId": {
           "type": "string",
-          "description": "Timestamp when the subscription record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the subscription record was last updated.",
-          "format": "date-time"
+          "description": "Identifier for the payment transaction associated with this subscription."
         }
       },
       "required": [
         "id",
         "userId",
-        "planType",
+        "subscriptionPlanId",
         "startDate",
-        "status",
-        "createdAt",
-        "updatedAt"
+        "endDate",
+        "status"
       ]
     },
-    "Resume": {
+    "UserProgress": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Resume",
+      "title": "UserProgress",
       "type": "object",
-      "description": "Stores user resume data for the AI Resume Builder feature.",
+      "description": "Tracks a user's progress and performance across various subjects, quizzes, and learning materials, supporting features like 'Weak Topic Analysis'.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Resume entity."
+          "description": "Unique identifier for the UserProgress entity."
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User whose resume this is. (Relationship: User 1:N Resume)"
+          "description": "Reference to UserProfile whose progress is being tracked. (Relationship: UserProfile 1:N UserProgress)"
         },
-        "templateId": {
+        "subjectId": {
           "type": "string",
-          "description": "Reference to the resume template used. (Optional)"
+          "description": "Reference to the Subject this progress data relates to. (Relationship: Subject 1:N UserProgress)"
         },
-        "resumeData": {
+        "chapterId": {
           "type": "string",
-          "description": "The full content of the resume, potentially as a JSON string or formatted text."
+          "description": "Reference to the Chapter this progress data relates to. (Relationship: Chapter 1:N UserProgress)"
         },
-        "lastGeneratedAt": {
+        "topicId": {
           "type": "string",
-          "description": "Timestamp when the resume was last generated or updated by AI. (Optional)",
+          "description": "Reference to the Topic this progress data relates to. (Relationship: Topic 1:N UserProgress)"
+        },
+        "scoreAverage": {
+          "type": "number",
+          "description": "The average score achieved by the user in quizzes related to this subject/chapter/topic."
+        },
+        "completionPercentage": {
+          "type": "number",
+          "description": "The percentage of completion for courses or books related to this progress entry."
+        },
+        "lastActivityAt": {
+          "type": "string",
+          "description": "Timestamp of the user's last recorded activity relevant to this progress entry.",
           "format": "date-time"
         },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the resume record was first created.",
-          "format": "date-time"
+        "weaknesses": {
+          "type": "array",
+          "description": "An array of topic IDs or skill tags identified as weaknesses for the user within this subject/chapter.",
+          "items": {
+            "type": "string"
+          }
         },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the resume record was last updated.",
-          "format": "date-time"
+        "strengths": {
+          "type": "array",
+          "description": "An array of topic IDs or skill tags identified as strengths for the user within this subject/chapter.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "id",
         "userId",
-        "resumeData",
-        "createdAt",
-        "updatedAt"
+        "lastActivityAt"
       ]
     }
   },
@@ -1069,31 +1357,91 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "UserProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profiles. Access is restricted to the user themselves (matching userId in path) and administrators. The 'role' field provides general information, but specific permissions are managed via dedicated role collections."
+          "description": "Stores core user profile information. Access is restricted to the user whose ID matches the userId in the path. This path enforces user-specific data ownership. Includes user's role (student, teacher, admin) for basic UI logic, but system-level roles are managed via /roles_admin and /roles_teacher for DBAC."
         }
       },
       {
-        "path": "/roles_admin/{adminId}",
+        "path": "/roles_admin/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "UserProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Dedicated collection for administrative roles. The existence of a document with 'adminId' matching a user's UID grants administrative privileges. Used for robust Database Access Control (DBAC) via 'existence over content'."
+          "description": "Denormalized collection for administrative role verification (DBAC). An empty document at this path signifies an admin user. Read by all for role checks (if needed for UI), write access restricted to other admins. This follows the existence-over-content principle for global roles.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who holds the admin role."
+            }
+          ]
         }
       },
       {
-        "path": "/roles_teacher/{teacherId}",
+        "path": "/roles_teacher/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "UserProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Dedicated collection for teacher/instructor roles. The existence of a document with 'teacherId' matching a user's UID grants teacher privileges. Used for robust Database Access Control (DBAC) via 'existence over content'."
+          "description": "Denormalized collection for teacher role verification (DBAC). An empty document at this path signifies a teacher. Read by all for role checks (if needed for UI), write access restricted to admins. This follows the existence-over-content principle for global roles.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who holds the teacher role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subjects/{subjectId}",
+        "definition": {
+          "entityName": "Subject",
+          "schema": {
+            "$ref": "#/backend/entities/Subject"
+          },
+          "description": "Catalog of academic subjects. Publicly readable for all users. Writable only by administrators. This provides a consistent, globally accessible list of subjects.",
+          "params": [
+            {
+              "name": "subjectId",
+              "description": "Unique identifier for a subject."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gradeLevels/{gradeLevelId}",
+        "definition": {
+          "entityName": "GradeLevel",
+          "schema": {
+            "$ref": "#/backend/entities/GradeLevel"
+          },
+          "description": "Catalog of academic grade levels. Publicly readable for all users. Writable only by administrators. This provides a consistent, globally accessible list of grade levels.",
+          "params": [
+            {
+              "name": "gradeLevelId",
+              "description": "Unique identifier for a grade level."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/examCategories/{examCategoryId}",
+        "definition": {
+          "entityName": "ExamCategory",
+          "schema": {
+            "$ref": "#/backend/entities/ExamCategory"
+          },
+          "description": "Catalog of competitive exam categories. Publicly readable for all users. Writable only by administrators. This provides a consistent, globally accessible list of exam categories.",
+          "params": [
+            {
+              "name": "examCategoryId",
+              "description": "Unique identifier for an exam category."
+            }
+          ]
         }
       },
       {
@@ -1103,7 +1451,13 @@
           "schema": {
             "$ref": "#/backend/entities/Book"
           },
-          "description": "Centralized library of digital books (school, competitive exam). Readable by all authenticated/subscribed users. Writable only by the 'uploaderId' or administrators. Includes 'uploaderId' for authorization."
+          "description": "Repository of digital school and competitive exam books. Publicly readable. Writable by the 'uploadedByUserId' (teacher/admin) specified in the document, or by an admin. The 'uploadedByUserId' facilitates authorization independence for modifications.",
+          "params": [
+            {
+              "name": "bookId",
+              "description": "Unique identifier for a book."
+            }
+          ]
         }
       },
       {
@@ -1113,37 +1467,49 @@
           "schema": {
             "$ref": "#/backend/entities/Chapter"
           },
-          "description": "Chapters belonging to a specific book. Readable by all authenticated/subscribed users. Writable only by the 'bookUploaderId' (denormalized from parent book) or administrators. Includes denormalized 'bookUploaderId' for authorization independence."
+          "description": "Contains chapters for a specific book. Publicly readable. Writable by the 'bookUploadedByUserId' (denormalized from the parent book) or by an admin. This denormalization ensures authorization independence, preventing 'get()' calls on the parent book for chapter write permissions.",
+          "params": [
+            {
+              "name": "bookId",
+              "description": "Unique identifier of the parent book."
+            },
+            {
+              "name": "chapterId",
+              "description": "Unique identifier for a chapter within the book."
+            }
+          ]
         }
       },
       {
-        "path": "/study_materials/{studyMaterialId}",
+        "path": "/studyMaterials/{materialId}",
         "definition": {
           "entityName": "StudyMaterial",
           "schema": {
             "$ref": "#/backend/entities/StudyMaterial"
           },
-          "description": "Supplementary study resources (notes, solutions, PYQs). Readable by all authenticated/subscribed users. Writable only by the 'uploaderId' or administrators. Includes 'uploaderId' for authorization."
+          "description": "Collection of supplementary study materials (notes, solutions, PYQs). Publicly readable. Writable by the 'uploadedByUserId' (teacher/admin) or by an admin. The 'uploadedByUserId' facilitates authorization independence for modifications.",
+          "params": [
+            {
+              "name": "materialId",
+              "description": "Unique identifier for a study material document."
+            }
+          ]
         }
       },
       {
-        "path": "/public_notes/{noteId}",
+        "path": "/topics/{topicId}",
         "definition": {
-          "entityName": "Note",
+          "entityName": "Topic",
           "schema": {
-            "$ref": "#/backend/entities/Note"
+            "$ref": "#/backend/entities/Topic"
           },
-          "description": "Publicly shared notes (where original 'isPublic' field is true). Readable by all authenticated users. Writable only by the 'authorId' or administrators. This collection has a homogeneous 'public read' security posture. Includes 'authorId' for authorization."
-        }
-      },
-      {
-        "path": "/courses/{courseId}",
-        "definition": {
-          "entityName": "Course",
-          "schema": {
-            "$ref": "#/backend/entities/Course"
-          },
-          "description": "Structured learning paths (e.g., competitive exams, skill development). Readable by all authenticated/subscribed users. Writable only by the 'instructorId' or administrators. Includes 'instructorId' for authorization."
+          "description": "Repository of academic topics for AI Teacher explanations. Publicly readable for all users. Writable only by administrators or teachers. This ensures consistent, globally accessible explanations.",
+          "params": [
+            {
+              "name": "topicId",
+              "description": "Unique identifier for a topic."
+            }
+          ]
         }
       },
       {
@@ -1153,137 +1519,257 @@
           "schema": {
             "$ref": "#/backend/entities/Quiz"
           },
-          "description": "Quizzes and tests for practice or assessment. Readable by all authenticated/subscribed students. Writable only by the 'creatorId' or administrators. Includes 'creatorId' for authorization."
+          "description": "Defines quizzes and mock tests. Publicly readable. Writable by the 'createdByUserId' (teacher/admin) or by an admin. The 'createdByUserId' facilitates authorization independence for quiz management.",
+          "params": [
+            {
+              "name": "quizId",
+              "description": "Unique identifier for a quiz."
+            }
+          ]
         }
       },
       {
-        "path": "/quizzes/{quizId}/questions/{quizQuestionId}",
+        "path": "/quizzes/{quizId}/quizQuestions/{quizQuestionId}",
         "definition": {
           "entityName": "QuizQuestion",
           "schema": {
             "$ref": "#/backend/entities/QuizQuestion"
           },
-          "description": "Individual questions within a quiz. Readable by all authenticated/subscribed students. Writable only by the 'quizCreatorId' (denormalized from parent quiz) or administrators. Includes denormalized 'quizCreatorId' for authorization independence."
+          "description": "Individual questions within a quiz. Publicly readable. Writable by the 'quizCreatedByUserId' (denormalized from the parent quiz) or by an admin. This denormalization ensures authorization independence for question management.",
+          "params": [
+            {
+              "name": "quizId",
+              "description": "Unique identifier of the parent quiz."
+            },
+            {
+              "name": "quizQuestionId",
+              "description": "Unique identifier for a quiz question."
+            }
+          ]
         }
       },
       {
-        "path": "/forum_topics/{forumTopicId}",
+        "path": "/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Defines structured learning paths (skill courses, job prep). Publicly readable for course details. Writable by any 'instructorIds' listed in the document or by an admin. The 'instructorIds' array facilitates authorization independence for course management.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "Unique identifier for a course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/modules/{moduleId}",
+        "definition": {
+          "entityName": "Module",
+          "schema": {
+            "$ref": "#/backend/entities/Module"
+          },
+          "description": "Represents modules within a course. Publicly readable for module details. Writable by any 'courseInstructorIds' (denormalized from the parent course) or by an admin. This denormalization ensures authorization independence for module management.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "Unique identifier of the parent course."
+            },
+            {
+              "name": "moduleId",
+              "description": "Unique identifier for a module within the course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/modules/{moduleId}/lessons/{lessonId}",
+        "definition": {
+          "entityName": "Lesson",
+          "schema": {
+            "$ref": "#/backend/entities/Lesson"
+          },
+          "description": "Represents individual lessons within a module. Publicly readable for lesson details (content access may be restricted by subscription). Writable by any 'moduleCourseInstructorIds' (denormalized from the parent module) or by an admin. This denormalization ensures authorization independence for lesson management.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "Unique identifier of the grandparent course."
+            },
+            {
+              "name": "moduleId",
+              "description": "Unique identifier of the parent module."
+            },
+            {
+              "name": "lessonId",
+              "description": "Unique identifier for a lesson within the module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/interviewQuestions/{questionId}",
+        "definition": {
+          "entityName": "InterviewQuestion",
+          "schema": {
+            "$ref": "#/backend/entities/InterviewQuestion"
+          },
+          "description": "Collection of interview practice questions. Publicly readable for all users. Writable only by administrators. This ensures a consistent, globally accessible set of questions.",
+          "params": [
+            {
+              "name": "questionId",
+              "description": "Unique identifier for an interview question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/careerGuidanceContent/{contentId}",
+        "definition": {
+          "entityName": "CareerGuidanceContent",
+          "schema": {
+            "$ref": "#/backend/entities/CareerGuidanceContent"
+          },
+          "description": "AI-generated career guidance information. Publicly readable for all users. Writable only by administrators. This ensures consistent, globally accessible career advice.",
+          "params": [
+            {
+              "name": "contentId",
+              "description": "Unique identifier for a piece of career guidance content."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subscriptionPlans/{planId}",
+        "definition": {
+          "entityName": "SubscriptionPlan",
+          "schema": {
+            "$ref": "#/backend/entities/SubscriptionPlan"
+          },
+          "description": "Defines available subscription plans (free, premium). Publicly readable for all users. Writable only by administrators. This provides a consistent, globally accessible list of plans.",
+          "params": [
+            {
+              "name": "planId",
+              "description": "Unique identifier for a subscription plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/forumTopics/{topicId}",
         "definition": {
           "entityName": "ForumTopic",
           "schema": {
             "$ref": "#/backend/entities/ForumTopic"
           },
-          "description": "General subjects for community discussions. Readable by all authenticated users. Writable by the 'creatorId' or administrators/moderators. Includes 'creatorId' for authorization."
+          "description": "Main discussion topics in the student community forum. Publicly readable by all authenticated users. Writable/updatable by the 'createdByUserId' or by an admin. The 'createdByUserId' facilitates authorization independence for topic management.",
+          "params": [
+            {
+              "name": "topicId",
+              "description": "Unique identifier for a forum topic."
+            }
+          ]
         }
       },
       {
-        "path": "/forum_topics/{forumTopicId}/posts/{forumPostId}",
+        "path": "/forumTopics/{topicId}/forumPosts/{postId}",
         "definition": {
           "entityName": "ForumPost",
           "schema": {
             "$ref": "#/backend/entities/ForumPost"
           },
-          "description": "Main posts within a forum topic. Readable by all authenticated users. Writable by the 'authorId' or administrators/moderators. Includes 'authorId' and denormalized 'topicCreatorId' (from parent topic) for authorization independence."
+          "description": "Individual posts/replies within a forum topic. Publicly readable by all authenticated users. Writable/updatable by the 'createdByUserId' or by an admin. Includes denormalized 'forumTopicCreatedByUserId' for efficient moderation rules.",
+          "params": [
+            {
+              "name": "topicId",
+              "description": "Unique identifier of the parent forum topic."
+            },
+            {
+              "name": "postId",
+              "description": "Unique identifier for a forum post."
+            }
+          ]
         }
       },
       {
-        "path": "/forum_topics/{forumTopicId}/posts/{forumPostId}/comments/{commentId}",
+        "path": "/studyGroups/{groupId}",
         "definition": {
-          "entityName": "Comment",
+          "entityName": "StudyGroup",
           "schema": {
-            "$ref": "#/backend/entities/Comment"
+            "$ref": "#/backend/entities/StudyGroup"
           },
-          "description": "Replies or comments to a forum post. Readable by all authenticated users. Writable by the 'authorId' or administrators/moderators. Includes 'authorId', denormalized 'postAuthorId' (from parent post), and denormalized 'topicCreatorId' (from grandparent topic) for authorization independence."
+          "description": "Groups for collaborative study. Readable and writable only by authenticated users who are members of the group. The 'memberIds' array from the schema will be represented as a 'members' map (e.g., `members: { 'userId1': 'member', 'userId2': 'member' }`) for efficient rule evaluation (Authorization Independence for collaborative data). Listing groups is QAP-compliant via `where('members.' + request.auth.uid, '==', 'member').`",
+          "params": [
+            {
+              "name": "groupId",
+              "description": "Unique identifier for a study group."
+            }
+          ]
         }
       },
       {
-        "path": "/users/{userId}/question_requests/{questionRequestId}",
+        "path": "/users/{userId}/questions/{questionId}",
         "definition": {
-          "entityName": "QuestionRequest",
+          "entityName": "Question",
           "schema": {
-            "$ref": "#/backend/entities/QuestionRequest"
+            "$ref": "#/backend/entities/Question"
           },
-          "description": "AI doubt solver questions submitted by a student. Private to the 'studentId' (matching userId in path). Only the student or administrators can read/write their requests. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
+          "description": "Questions submitted by a specific user to the AI Doubt Solver. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. This ensures privacy and ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who submitted the question."
+            },
+            {
+              "name": "questionId",
+              "description": "Unique identifier for the question."
+            }
+          ]
         }
       },
       {
-        "path": "/users/{userId}/question_requests/{questionRequestId}/ai_response",
+        "path": "/users/{userId}/questions/{questionId}/solutions/{solutionId}",
         "definition": {
-          "entityName": "AIResponse",
+          "entityName": "Solution",
           "schema": {
-            "$ref": "#/backend/entities/AIResponse"
+            "$ref": "#/backend/entities/Solution"
           },
-          "description": "AI-generated solutions for a student's question. Private to the 'studentId' (matching userId in path). Readable by the student. AI system writes. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
+          "description": "Solutions provided for a specific user's question. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. Includes denormalized 'questionUserId' (which matches the path 'userId') for explicit authorization and atomicity.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the parent question and this solution."
+            },
+            {
+              "name": "questionId",
+              "description": "Unique identifier of the parent question."
+            },
+            {
+              "name": "solutionId",
+              "description": "Unique identifier for the solution."
+            }
+          ]
         }
       },
       {
-        "path": "/users/{userId}/quiz_attempts/{quizAttemptId}",
+        "path": "/users/{userId}/quizAttempts/{attemptId}",
         "definition": {
           "entityName": "QuizAttempt",
           "schema": {
             "$ref": "#/backend/entities/QuizAttempt"
           },
-          "description": "Records a student's attempt at a quiz. Private to the 'studentId' (matching userId in path). Only the student or administrators can read/write their attempts. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
-        }
-      },
-      {
-        "path": "/users/{userId}/quiz_attempts/{quizAttemptId}/answers/{quizAttemptAnswerId}",
-        "definition": {
-          "entityName": "QuizAttemptAnswer",
-          "schema": {
-            "$ref": "#/backend/entities/QuizAttemptAnswer"
-          },
-          "description": "Records a student's answer to a specific question within a quiz attempt. Private to the 'studentId' (matching userId in path). Only the student or administrators can read/write their answers. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
-        }
-      },
-      {
-        "path": "/users/{userId}/progress",
-        "definition": {
-          "entityName": "UserProgress",
-          "schema": {
-            "$ref": "#/backend/entities/UserProgress"
-          },
-          "description": "Tracks a student's overall progress. Private to the 'studentId' (matching userId in path). Only the student or administrators can read/write their progress. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
-        }
-      },
-      {
-        "path": "/users/{userId}/study_plans/{studyPlanId}",
-        "definition": {
-          "entityName": "StudyPlan",
-          "schema": {
-            "$ref": "#/backend/entities/StudyPlan"
-          },
-          "description": "Personalized study schedules created by a student. Private to the 'studentId' (matching userId in path). Only the student or administrators can read/write their study plans. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
-        }
-      },
-      {
-        "path": "/users/{userId}/study_plans/{studyPlanId}/tasks/{studyTaskId}",
-        "definition": {
-          "entityName": "StudyTask",
-          "schema": {
-            "$ref": "#/backend/entities/StudyTask"
-          },
-          "description": "Individual tasks within a study plan. Private to the 'studentId' (matching userId in path). Only the student or administrators can read/write their tasks. The 'studentId' field in the document is for data integrity, with path-based authorization providing independence."
-        }
-      },
-      {
-        "path": "/users/{userId}/private_notes/{noteId}",
-        "definition": {
-          "entityName": "Note",
-          "schema": {
-            "$ref": "#/backend/entities/Note"
-          },
-          "description": "Private notes created by a user (where original 'isPublic' field is false or absent). Private to the 'authorId' (matching userId in path). Only the author or administrators can read/write their notes. This collection has a homogeneous 'private' security posture. The 'authorId' field in the document is for data integrity, with path-based authorization providing independence."
-        }
-      },
-      {
-        "path": "/users/{userId}/subscriptions/{subscriptionId}",
-        "definition": {
-          "entityName": "Subscription",
-          "schema": {
-            "$ref": "#/backend/entities/Subscription"
-          },
-          "description": "Manages user subscription plans. Private to the 'userId' (matching userId in path). Only the user or administrators can read/write their subscriptions. The 'userId' field in the document is for data integrity, with path-based authorization providing independence."
+          "description": "Records a user's attempt at a quiz. Accessible only by the 'userId' in the path, matching `request.auth.uid`. Also readable by the 'quizCreatedByUserId' (denormalized from the quiz document) to allow teachers to view results for their quizzes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who made the quiz attempt."
+            },
+            {
+              "name": "attemptId",
+              "description": "Unique identifier for the quiz attempt."
+            }
+          ]
         }
       },
       {
@@ -1293,10 +1779,124 @@
           "schema": {
             "$ref": "#/backend/entities/Resume"
           },
-          "description": "User resume data for the AI Resume Builder. Private to the 'userId' (matching userId in path). Only the user or administrators can read/write their resumes. The 'userId' field in the document is for data integrity, with path-based authorization providing independence."
+          "description": "User-generated or AI-assisted resume data. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. This ensures privacy and ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the resume."
+            },
+            {
+              "name": "resumeId",
+              "description": "Unique identifier for the resume."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notes/{noteId}",
+        "definition": {
+          "entityName": "Note",
+          "schema": {
+            "$ref": "#/backend/entities/Note"
+          },
+          "description": "User-created or AI-generated study notes. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. This ensures privacy and ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the note."
+            },
+            {
+              "name": "noteId",
+              "description": "Unique identifier for the note."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/studyPlans/{planId}",
+        "definition": {
+          "entityName": "StudyPlan",
+          "schema": {
+            "$ref": "#/backend/entities/StudyPlan"
+          },
+          "description": "Personalized study plans for a user. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. This ensures privacy and ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the study plan."
+            },
+            {
+              "name": "planId",
+              "description": "Unique identifier for the study plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/studyPlans/{planId}/items/{itemId}",
+        "definition": {
+          "entityName": "StudyPlanItem",
+          "schema": {
+            "$ref": "#/backend/entities/StudyPlanItem"
+          },
+          "description": "Individual tasks or goals within a user's study plan. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. Includes denormalized 'studyPlanUserId' (matching the path 'userId') for explicit authorization and atomicity.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the parent study plan and this item."
+            },
+            {
+              "name": "planId",
+              "description": "Unique identifier of the parent study plan."
+            },
+            {
+              "name": "itemId",
+              "description": "Unique identifier for a study plan item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/subscriptions/{subscriptionId}",
+        "definition": {
+          "entityName": "UserSubscription",
+          "schema": {
+            "$ref": "#/backend/entities/UserSubscription"
+          },
+          "description": "Records a user's active or past subscriptions. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. This ensures privacy and ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the subscription."
+            },
+            {
+              "name": "subscriptionId",
+              "description": "Unique identifier for the user's subscription record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/progress/{progressId}",
+        "definition": {
+          "entityName": "UserProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserProgress"
+          },
+          "description": "Tracks a user's progress and performance. Accessible only by the 'userId' in the path, which must match `request.auth.uid`. This ensures privacy and ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user whose progress is being tracked."
+            },
+            {
+              "name": "progressId",
+              "description": "Unique identifier for a user progress record (could be a composite ID like userId_subjectId)."
+            }
+          ]
         }
       }
     ],
-    "reasoning": "The Firestore data structure for 'Pathshala AI' is designed with a strong emphasis on security, scalability, and debuggability, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC, QAPs, and Invariants. \n\n**Authorization Independence via Denormalization:**\nThis critical principle is achieved by denormalizing relevant authorization context directly into subcollection documents. For instance:\n*   Documents in `/books/{bookId}/chapters/{chapterId}` will include `bookUploaderId` to allow chapter write rules to check against the book's owner without a `get()` call to the parent `/books/{bookId}` document.\n*   Documents in `/quizzes/{quizId}/questions/{quizQuestionId}` will include `quizCreatorId` to enable direct authorization checks for question management.\n*   For community features, `ForumPost` documents in `/forum_topics/{forumTopicId}/posts/{forumPostId}` will contain `topicCreatorId`, and `Comment` documents in `/forum_topics/{forumTopicId}/posts/{forumPostId}/comments/{commentId}` will include `postAuthorId` and `topicCreatorId`. This ensures that moderation rights can be checked without querying parent documents, facilitating atomic operations.\n*   For user-specific subcollections like `/users/{userId}/question_requests/{questionRequestId}/ai_response`, `/users/{userId}/quiz_attempts/{quizAttemptId}/answers/{quizAttemptAnswerId}`, or `/users/{userId}/study_plans/{studyPlanId}/tasks/{studyTaskId}`, the `userId` is inherently part of the path. This path-based ownership makes authorization rules like `request.auth.uid == userId` immediately atomic and independent, as the 'owner' is directly available in the request context without `get()` calls.\n\n**Support for QAPs (Rules are not Filters):**\nSecure `list` operations are supported through a combination of structural segregation and consistent access modeling:\n*   **Structural Segregation:** Data with different security postures is stored in separate collections. For example, notes are split into `/public_notes` (globally readable) and `/users/{userId}/private_notes` (owner-only access). This ensures all documents within a given collection share a homogeneous security requirement, preventing complex, filter-like rules that compromise list security.\n*   **Public/Shared Collections:** Collections like `/books`, `/study_materials`, `/courses`, `/quizzes`, `/forum_topics`, and `/public_notes` are designed to be globally readable by all authenticated (and potentially subscribed) users. This allows for simple `allow read: if request.auth.uid != null;` rules, making `list` queries efficient and secure. Write access to these collections is restricted to the `creatorId`/`uploaderId` (denormalized where necessary) or administrators.\n*   **Private User Collections:** All user-specific data (e.g., `QuestionRequest`, `QuizAttempt`, `StudyPlan`, `Resume`, `Subscription`, `Private Notes`) is nested under `/users/{userId}/...`. This path-based ownership naturally scopes `list` operations, ensuring that a user can only list their own data, which is highly efficient and secure.\n\n**DBAC (Database Access Control):**\nInstead of relying on custom claims or the 'role' field within the main `User` document for critical access control, dedicated 'role' collections like `/roles_admin/{uid}` and `/roles_teacher/{uid}` are used. The existence of a document in these collections grants the respective role, allowing rules to use `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))` for robust and atomic role checks.\n\nOverall, this design prioritizes explicit authorization logic within the data structure itself, simplifying security rules and making the system easier to understand, debug, and scale."
+    "reasoning": "The recommended Firestore data structure adheres to the core design principles by prioritizing Authorization Independence through denormalization, enforcing Structural Segregation, and using consistent Access Modeling patterns. This design aims to create simple, robust, and easily debuggable security rules while ensuring scalability and maintainability for the 'Pathshala AI' platform. \n\n**Authorization Independence via Denormalization (Mandate A):**\nTo avoid expensive and insecure `get()` calls in Firestore Security Rules, authorization-relevant parent data is denormalized into child documents. For instance:\n*   **Books and Chapters:** `Chapter` documents will include `bookUploadedByUserId` from their parent `Book` to allow the book's creator (admin/teacher) to manage chapters without a `get()` on the parent `Book`.\n*   **Courses, Modules, and Lessons:** `Module` documents will carry `courseInstructorIds` from their parent `Course`, and `Lesson` documents will carry `moduleCourseInstructorIds` from their parent `Module`. This ensures that course instructors can manage their course content efficiently and securely.\n*   **Questions and Solutions:** `Solution` documents will denormalize `questionUserId` from the `Question` to easily secure solutions only for the submitting user.\n*   **Quizzes and Quiz Questions/Attempts:** `QuizQuestion` documents will include `quizCreatedByUserId` from the parent `Quiz`, and `QuizAttempt` documents will also include `quizCreatedByUserId` to allow the quiz creator (teacher/admin) to view attempts on their quizzes.\n*   **Study Plans and Items:** `StudyPlanItem` documents will include `studyPlanUserId` to link them directly to the owning user.\n*   **Forum Posts:** `ForumPost` documents will include `forumTopicCreatedByUserId` to allow topic creators to moderate their threads.\n*   **Study Groups:** The `memberIds` array in the schema will be converted to a `members` map (`{ [uid: string]: 'member' }`) within each `StudyGroup` document. This allows for direct `request.auth.uid in resource.data.members` checks in rules, enabling efficient and secure access control for collaborative groups.\n\n**Structural Segregation (Mandate B) and QAPs (Mandate C):**\n\n*   **User-Owned Private Data:** All highly personal and private user data (e.g., `Questions`, `Solutions`, `Resumes`, `Notes`, `StudyPlans`, `StudyPlanItems`, `QuizAttempts`, `UserSubscriptions`, `UserProgress`) is strictly segregated under `/users/{userId}/...` paths. This structure inherently ensures that `request.auth.uid` must match the `{userId}` wildcard in the path, making authorization rules for `read`, `write`, `create`, `update`, `delete` trivial and highly performant (QAP-compliant).\n*   **Public/Global Data:** Collections like `/subjects`, `/gradeLevels`, `/examCategories`, `/books`, `/studyMaterials`, `/topics`, `/quizzes`, `/courses`, `/interviewQuestions`, `/careerGuidanceContent`, `/subscriptionPlans`, and `/forumTopics` are designed to be publicly readable. Write access for these is restricted to administrators or the respective `createdByUserId`/`uploadedByUserId`/`instructorIds` (teacher roles), which are always present in the document. This allows for `list` operations without security rule filters, as all documents are visible, and permissions are handled at the `write` level.\n*   **Collaborative Data:** `StudyGroups` use a `members` map for flexible and QAP-compliant access. Users can query for groups they are a part of using `query.where('members.' + request.auth.uid, '==', 'member')` which is secure and efficient.\n*   **Role-Based Access (DBAC):** Admin and teacher roles are managed through dedicated top-level collections like `/roles_admin/{userId}` and `/roles_teacher/{userId}`. The mere existence of a document at these paths grants the corresponding role, allowing rules to perform simple `exists()` checks rather than relying on custom claims or complex queries on the `UserProfile` document itself. This is QAP-compliant for role verification.\n\nThis architecture prioritizes explicit ownership, direct authorization context within documents, and clear separation of data based on access patterns, making the system highly debuggable and performant."
   }
 }
