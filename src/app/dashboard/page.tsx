@@ -30,7 +30,7 @@ import { useUser } from "@/firebase";
 export default function DashboardPage() {
   const { user } = useUser();
   
-  // Dynamically retrieve the name entered at signup
+  // Dynamically retrieve the name entered at signup or from Google
   const userName = user?.displayName || user?.email?.split('@')[0] || "Student";
 
   return (
@@ -47,13 +47,13 @@ export default function DashboardPage() {
             Your personalized AI Roadmap is ready. You're mastering <strong>Calculus</strong> faster than 85% of your peers.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg shadow-accent/20 transition-all hover:scale-105 active:scale-95" asChild>
+            <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg shadow-accent/20 transition-all hover-lift active:scale-95" asChild>
               <Link href="/dashboard/doubt-solver" className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4" /> Chat to AI
               </Link>
             </Button>
-            <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95">Resume Last Session</Button>
-            <Button variant="outline" className="rounded-full px-5 h-10 text-xs md:text-sm border-slate-200 hover:bg-slate-50 transition-all hover:scale-105 active:scale-95">View Weak Topics</Button>
+            <Button className="rounded-full px-5 h-10 text-xs md:text-sm font-bold shadow-lg shadow-primary/20 transition-all hover-lift active:scale-95">Resume Last Session</Button>
+            <Button variant="outline" className="rounded-full px-5 h-10 text-xs md:text-sm border-slate-200 hover:bg-slate-50 transition-all hover-lift active:scale-95">View Weak Topics</Button>
           </div>
         </div>
       </section>
