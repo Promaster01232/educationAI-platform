@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { aiDoubtSolver, DoubtSolverOutput } from "@/ai/flows/ai-doubt-solver-flow";
 import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Loader2, 
   Send, 
@@ -17,13 +17,22 @@ import {
   MoreHorizontal,
   Bot,
   User as UserIcon,
-  ChevronLeft
+  ChevronLeft,
+  Camera,
+  Image as ImageIcon,
+  CheckCircle2,
+  LineChart,
+  BrainCircuit,
+  PlusCircle,
+  Delete,
+  Equal
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
 import { collection } from "firebase/firestore";
+import { Badge } from "@/components/ui/badge";
 
 type Message = {
   id: string;
@@ -34,9 +43,40 @@ type Message = {
   timestamp: Date;
 };
 
+function Calculator({ onInput }: { onInput: (val: string) => void }) {
+  const keys = [
+    ['C', '(', ')', '/'],
+    ['7', '8', '9', '*'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '.', '^', '=']
+  ];
+
+  return (
+    <div className="bg-slate-100/50 p-4 rounded-3xl border border-slate-200/50 space-y-3">
+      <div className="bg-slate-900 text-emerald-400 p-4 rounded-xl text-right font-mono text-2xl shadow-inner border-b-4 border-slate-800">
+        0
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {keys.flat().map((key) => (
+          <Button
+            key={key}
+            variant={['/', '*', '-', '+', '=', 'C'].includes(key) ? "secondary" : "outline"}
+            className={`h-12 font-bold rounded-xl text-lg ${key === '=' ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white'}`}
+            onClick={() => key !== '=' && onInput(key)}
+          >
+            {key}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DoubtSolverContent() {
   const searchParams = useSearchParams();
   const cat = searchParams.get("cat") || "general";
+  const isMath = cat === 'math';
   const { toast } = useToast();
   const { user } = useUser();
   const db = useFirestore();
@@ -55,6 +95,7 @@ function DoubtSolverContent() {
   const [loading, setLoading] = useState(false);
   const [voicing, setVoicing] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [lastSolution, setLastSolution] = useState<DoubtSolverOutput | null>(null);
 
   useEffect(() => {
     setMessages([
@@ -84,7 +125,6 @@ function DoubtSolverContent() {
     };
 
     setMessages(prev => [...prev, userMessage]);
-    setInput("");
     setLoading(true);
 
     try {
@@ -103,6 +143,8 @@ function DoubtSolverContent() {
       };
 
       setMessages(prev => [...prev, aiMessage]);
+      setLastSolution(response);
+      setInput("");
 
       // Log AI Activity
       if (db && user?.uid) {
@@ -147,6 +189,142 @@ function DoubtSolverContent() {
     }
   };
 
+  // Specialized Math Solver UI
+  if (isMath) {
+    return (
+      <div className="max-w-7xl mx-auto space-y-6 animate-page-in pb-10">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary/20">
+              <Bot size={28} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-headline font-bold">AI Math Solver</h1>
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Powered by Pathshala AI</p>
+            </div>
+          </div>
+          {lastSolution && (
+            <Badge className="bg-emerald-500 text-white border-none h-8 px-4 font-bold animate-in zoom-in">
+              <CheckCircle2 size={14} className="mr-2" /> Solved
+            </Badge>
+          )}
+        </header>
+
+        <div className="grid lg:grid-cols-[450px_1fr] gap-8">
+          {/* Input Panel */}
+          <div className="space-y-6">
+            <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white/80 backdrop-blur-md">
+              <CardHeader className="border-b bg-slate-50/50">
+                <CardTitle className="text-lg">Input Panel</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-6">
+                <div className="relative">
+                  <textarea 
+                    placeholder="Enter your problem or equation..."
+                    className="w-full min-h-[100px] p-4 rounded-2xl bg-slate-50 border border-slate-100 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="outline" className="h-12 rounded-xl font-bold gap-2 border-primary/20 text-primary hover:bg-primary/5">
+                    <Camera size={18} /> Upload Photo
+                  </Button>
+                  <Button variant="outline" className="h-12 rounded-xl font-bold gap-2 border-emerald-200 text-emerald-600 hover:bg-emerald-50">
+                    <Mic size={18} /> Voice Input
+                  </Button>
+                </div>
+
+                <Calculator onInput={(val) => setInput(prev => prev + val)} />
+
+                <Button 
+                  className="w-full h-14 rounded-2xl font-bold text-lg shadow-xl shadow-primary/20 gap-2"
+                  onClick={handleSend}
+                  disabled={loading || !input.trim()}
+                >
+                  {loading ? <Loader2 className="animate-spin" /> : <Send size={20} />}
+                  {loading ? "Calculating..." : "Solve Problem"}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Solution Panel */}
+          <div className="space-y-6">
+            <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white min-h-[600px] flex flex-col">
+              <CardHeader className="border-b bg-primary/5 flex flex-row items-center justify-between">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <BrainCircuit className="text-primary" /> Step-Step Solution
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-muted-foreground" />
+                  <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
+                    <SelectTrigger className="h-8 w-[100px] border-none bg-slate-100 rounded-full font-bold text-[11px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="English">English</SelectItem>
+                      <SelectItem value="Hindi">Hindi</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardHeader>
+              <CardContent className="p-8 flex-1">
+                {!lastSolution && !loading ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-30">
+                    <Bot size={80} strokeWidth={1} />
+                    <p className="text-xl font-medium">Input a problem to see the magic.</p>
+                  </div>
+                ) : loading ? (
+                  <div className="h-full flex flex-col items-center justify-center space-y-6">
+                    <div className="relative">
+                      <div className="h-24 w-24 border-4 border-primary/10 border-t-primary rounded-full animate-spin" />
+                      <Bot size={40} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary" />
+                    </div>
+                    <p className="font-bold text-slate-400 animate-pulse uppercase tracking-widest text-xs">AI Reasoning in progress...</p>
+                  </div>
+                ) : (
+                  <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="prose prose-slate max-w-none">
+                      <div className="whitespace-pre-wrap leading-relaxed text-slate-700 text-lg font-medium bg-slate-50/50 p-8 rounded-3xl border border-slate-100 shadow-inner">
+                        {lastSolution?.solution}
+                      </div>
+                    </div>
+
+                    {lastSolution?.explanation && (
+                      <div className="space-y-4">
+                        <h4 className="text-sm font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                          <Bot size={16} /> Teacher's Insight
+                        </h4>
+                        <p className="italic text-slate-500 bg-slate-50 p-6 rounded-2xl border-l-4 border-primary leading-relaxed">
+                          "{lastSolution.explanation}"
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-3 pt-6">
+                      <Button variant="secondary" className="rounded-xl font-bold gap-2">
+                        <LineChart size={16} /> View Graph
+                      </Button>
+                      <Button variant="outline" className="rounded-xl font-bold">
+                        Explain Step 4
+                      </Button>
+                      <Button variant="outline" className="rounded-xl font-bold">
+                        Practice Similar Problems
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Standard Doubt Solver UI
   return (
     <div className="max-w-4xl mx-auto h-[calc(100vh-12rem)] flex flex-col animate-page-in">
       {/* Header */}
@@ -262,7 +440,7 @@ function DoubtSolverContent() {
         <CardContent className="p-4 pt-2">
           <div className="flex items-center gap-2 bg-slate-50 rounded-[2rem] p-2 pr-3 border border-slate-100 shadow-inner group focus-within:ring-2 focus-within:ring-primary/20 transition-all">
             <Button variant="ghost" size="icon" className="text-slate-400 hover:text-primary transition-colors">
-              <Paperclip size={20} />
+              <ImageIcon size={20} />
             </Button>
             <input 
               placeholder="Type your question here..."
