@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,13 +21,15 @@ import {
   Clock,
   Star,
   Medal,
-  Atom,
-  ScrollText,
-  Microscope,
-  CheckCircle2
+  Target,
+  GraduationCap,
+  Sparkles,
+  CheckCircle2,
+  Zap,
+  BarChart3
 } from "lucide-react";
 import { useUser, useFirestore, updateDocumentNonBlocking, useCollection, useMemoFirebase } from "@/firebase";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { 
   Dialog, 
   DialogContent, 
@@ -44,6 +45,7 @@ import { updateProfile } from "firebase/auth";
 import { doc, collection, query, orderBy, limit } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import Link from "next/link";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -65,6 +67,7 @@ export default function ProfilePage() {
     }
   }, [user]);
 
+  // Fetch AI Activity
   const activityQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return query(
@@ -75,6 +78,32 @@ export default function ProfilePage() {
   }, [db, user?.uid]);
 
   const { data: activities, isLoading: isActivityLoading } = useCollection(activityQuery);
+
+  // Fetch Quiz Attempts for the dynamic Achiever system
+  const quizAttemptsQuery = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return query(
+      collection(db, "users", user.uid, "quizAttempts"),
+      orderBy("timestamp", "desc")
+    );
+  }, [db, user?.uid]);
+
+  const { data: quizAttempts, isLoading: isQuizLoading } = useCollection(quizAttemptsQuery);
+
+  // Calculate Dynamic Stats
+  const dynamicStats = useMemo(() => {
+    if (!quizAttempts) return { totalPoints: 0, level: 1, levelProgress: 0, accuracy: 0 };
+    
+    const totalPoints = quizAttempts.reduce((sum, q) => sum + (q.score * 20), 0); // Each correct answer = 20 pts
+    const avgAccuracy = quizAttempts.length > 0 
+      ? quizAttempts.reduce((sum, q) => sum + q.accuracy, 0) / quizAttempts.length 
+      : 0;
+    
+    const level = Math.floor(totalPoints / 500) + 1;
+    const levelProgress = ((totalPoints % 500) / 500) * 100;
+
+    return { totalPoints, level, levelProgress, accuracy: avgAccuracy };
+  }, [quizAttempts]);
 
   if (isUserLoading || !mounted) {
     return (
@@ -194,68 +223,93 @@ export default function ProfilePage() {
             <div className="relative flex justify-center">
               <div className="bg-white px-6 py-2 flex flex-col items-center">
                 <div className="h-10 w-10 rounded-lg bg-[#3B82F6] shadow-[0_0_20px_rgba(59,130,246,0.3)] flex items-center justify-center text-white mb-1">
-                  <Star className="fill-white" size={20} />
+                  <Trophy className="fill-white" size={20} />
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-800">Achiever</span>
               </div>
             </div>
           </div>
 
-          {/* Achievements Stats Bar */}
+          {/* Achievements Stats Bar - Now Dynamic */}
           <div className="px-8 md:px-12 pt-4 pb-8">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div className="space-y-3">
                 <div className="flex justify-between items-end">
-                  <span className="text-xs font-bold text-slate-900">Achievement Points: <span className="text-slate-400">1,450 / 2,000</span></span>
+                  <span className="text-xs font-bold text-slate-900">Total Quiz Points: <span className="text-primary font-bold">{dynamicStats.totalPoints.toLocaleString()}</span></span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">Goal: 5,000</span>
                 </div>
-                <Progress value={72.5} className="h-1.5 bg-slate-100" />
+                <Progress value={(dynamicStats.totalPoints / 5000) * 100} className="h-2 bg-slate-100" />
               </div>
               <div className="space-y-3">
                 <div className="flex justify-between items-end">
-                  <span className="text-xs font-bold text-slate-900"><span className="text-slate-400">Level 4:</span> Rising Explorer</span>
+                  <span className="text-xs font-bold text-slate-900"><span className="text-slate-400">Level {dynamicStats.level}:</span> {dynamicStats.level >= 5 ? 'Master of Gyan' : dynamicStats.level >= 3 ? 'Scholar' : 'Rising Explorer'}</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">Next Level: {Math.round(dynamicStats.levelProgress)}%</span>
                 </div>
-                <Progress value={60} className="h-1.5 bg-slate-100" />
+                <Progress value={dynamicStats.levelProgress} className="h-2 bg-slate-100" />
               </div>
             </div>
           </div>
 
-          {/* Achievement Cards Grid */}
-          <div className="px-8 md:px-12 pb-8 grid md:grid-cols-2 gap-4">
-            <AchievementCard 
-              icon={<Medal className="text-amber-500 fill-amber-500/10" size={32} />}
-              title="First Explorer"
-              desc="Created your first project."
-              status="Completed"
-              reward="50 pts"
-            />
-            <AchievementCard 
-              icon={<Atom className="text-purple-500" size={32} />}
-              title="Quantum Contributor"
-              desc="Joined your first group study."
-              progress={{ current: 3, total: 5 }}
-              reward="100 pts"
-            />
-            <AchievementCard 
-              icon={<ScrollText className="text-amber-700" size={32} />}
-              title="History Buff"
-              desc="Completed a History course."
-              status="Completed"
-              reward="Special Profile Frame"
-              isSpecial
-            />
-            <AchievementCard 
-              icon={<Microscope className="text-blue-400" size={32} />}
-              title="Biology Pioneer"
-              desc="Solved 10 complex biology problems."
-              progress={{ current: 8, total: 10 }}
-              reward="75 pts"
-            />
+          {/* Dynamic Achievement Cards */}
+          <div className="px-8 md:px-12 pb-8">
+             <div className="flex items-center justify-between mb-6">
+               <h3 className="text-lg font-bold flex items-center gap-2">
+                 <Zap className="text-amber-400 fill-amber-400/20" /> Your Academic Mastery
+               </h3>
+               <Badge variant="secondary" className="bg-emerald-50 text-emerald-600 border-emerald-100">Avg Accuracy: {Math.round(dynamicStats.accuracy)}%</Badge>
+             </div>
+             
+             {quizAttempts && quizAttempts.length > 0 ? (
+               <div className="grid md:grid-cols-2 gap-4">
+                 <AchievementCard 
+                    icon={<Brain className="text-primary" size={32} />}
+                    title="Quiz Completionist"
+                    desc={`You have successfully completed ${quizAttempts.length} AI tests.`}
+                    status="Active"
+                    reward={`${quizAttempts.length * 20} Bonus Pts`}
+                 />
+                 <AchievementCard 
+                    icon={<Target className="text-rose-500" size={32} />}
+                    title="Sharp Shooter"
+                    desc="Maintain 80%+ accuracy on topics."
+                    progress={{ current: Math.round(dynamicStats.accuracy), total: 100 }}
+                    reward="Accuracy Badge"
+                 />
+                 <AchievementCard 
+                    icon={<Sparkles className="text-amber-500" size={32} />}
+                    title="Topic Diversity"
+                    desc={`You've explored ${new Set(quizAttempts.map(q => q.topic)).size} unique subjects.`}
+                    status="Mastering"
+                    reward="Knowledge Shield"
+                 />
+                 <AchievementCard 
+                    icon={<BarChart3 className="text-blue-400" size={32} />}
+                    title="Level Progress"
+                    desc={`Keep solving tests to reach Level ${dynamicStats.level + 1}.`}
+                    progress={{ current: Math.round(dynamicStats.levelProgress), total: 100 }}
+                    reward="New Profile Frame"
+                 />
+               </div>
+             ) : (
+               <div className="bg-slate-50 rounded-[2.5rem] p-12 text-center space-y-4 border-2 border-dashed border-slate-200">
+                 <div className="h-16 w-16 rounded-full bg-white shadow-sm flex items-center justify-center mx-auto text-slate-300">
+                   <GraduationCap size={32} />
+                 </div>
+                 <div className="space-y-1">
+                   <p className="font-bold text-slate-800">No AI Tests Taken Yet</p>
+                   <p className="text-xs text-slate-500 max-w-xs mx-auto">Take your first AI Quiz to start earning achievement points and levels!</p>
+                 </div>
+                 <Button asChild className="rounded-xl h-11 px-8 font-bold tap-scale shadow-lg shadow-primary/20">
+                    <Link href="/dashboard/quiz-generator">Take My First Quiz</Link>
+                 </Button>
+               </div>
+             )}
           </div>
 
           {/* Footer View All */}
           <div className="px-8 md:px-12 pb-12">
             <Button variant="ghost" className="w-full h-11 border border-slate-100 rounded-xl font-bold text-slate-400 hover:text-slate-900 transition-all tap-scale">
-              View All Achievements (35)
+              View Your Full Performance Graph
             </Button>
           </div>
         </CardContent>
@@ -294,7 +348,9 @@ export default function ProfilePage() {
                     {activities.map((act) => (
                       <div key={act.id} className="flex gap-4 p-4 rounded-2xl bg-slate-50/50 border border-slate-100/50 group hover:bg-white hover:shadow-md transition-all">
                         <div className="h-10 w-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
-                          {act.type === 'doubt-solver' ? <Brain className="text-orange-400 h-5 w-5" /> : <PenTool className="text-purple-400 h-5 w-5" />}
+                          {act.type === 'doubt-solver' ? <Brain className="text-orange-400 h-5 w-5" /> : 
+                           act.type === 'quiz' ? <Trophy className="text-emerald-500 h-5 w-5" /> :
+                           <PenTool className="text-purple-400 h-5 w-5" />}
                         </div>
                         <div className="space-y-1">
                           <p className="text-sm font-bold text-slate-800">{act.title}</p>
@@ -328,9 +384,9 @@ export default function ProfilePage() {
             </DialogContent>
           </Dialog>
 
-          <ProfileListItem icon={<Trophy className="text-slate-400" />} label="Achievements" />
-          <ProfileListItem icon={<Settings className="text-slate-400" />} label="Settings" />
-          <ProfileListItem icon={<CircleUser className="text-slate-400" />} label="Account" />
+          <ProfileListItem icon={<Trophy className="text-slate-400" />} label="Detailed Performance Graph" />
+          <ProfileListItem icon={<Settings className="text-slate-400" />} label="Privacy Settings" />
+          <ProfileListItem icon={<CircleUser className="text-slate-400" />} label="Security & Access" />
         </div>
       </Card>
     </div>
@@ -340,7 +396,7 @@ export default function ProfilePage() {
 function AchievementCard({ icon, title, desc, status, progress, reward, isSpecial }: any) {
   return (
     <div className="bg-white border border-slate-50 rounded-2xl p-4 flex gap-4 hover:shadow-lg hover:shadow-slate-100/50 transition-all group">
-      <div className="h-16 w-16 md:h-20 md:w-20 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shrink-0">
+      <div className="h-16 w-16 md:h-20 md:w-20 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shrink-0 shadow-inner">
         {icon}
       </div>
       <div className="flex-1 space-y-2">
@@ -356,10 +412,10 @@ function AchievementCard({ icon, title, desc, status, progress, reward, isSpecia
         
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            {status === 'Completed' ? (
+            {status ? (
               <div className="flex items-center gap-1 text-emerald-500">
                 <CheckCircle2 size={12} fill="currentColor" className="text-white" />
-                <span className="text-[10px] font-bold">Completed</span>
+                <span className="text-[10px] font-bold">{status}</span>
               </div>
             ) : progress ? (
               <Progress value={(progress.current / progress.total) * 100} className="w-24 h-1.5 bg-slate-50" />
@@ -367,9 +423,8 @@ function AchievementCard({ icon, title, desc, status, progress, reward, isSpecia
           </div>
           
           <div className="flex items-center gap-1">
-            {isSpecial && <PenTool size={10} className="text-slate-400" />}
-            <span className="text-[10px] font-bold text-slate-900 flex items-center gap-1">
-              {!isSpecial && <div className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]" />}
+            <span className="text-[10px] font-bold text-primary flex items-center gap-1.5 bg-primary/5 px-2 py-0.5 rounded-full border border-primary/10">
+              <Sparkles size={10} className="text-primary fill-primary/20" />
               {reward}
             </span>
           </div>
