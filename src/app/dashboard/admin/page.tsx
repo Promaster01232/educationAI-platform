@@ -45,7 +45,8 @@ import {
   Search, 
   ShieldCheck,
   ExternalLink,
-  Loader2
+  Loader2,
+  Lock
 } from "lucide-react";
 import { 
   Dialog, 
@@ -58,6 +59,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
+const ADMIN_EMAIL = 'enterspaceindia@gmail.com';
+
 export default function AdminPage() {
   const { user } = useUser();
   const db = useFirestore();
@@ -66,7 +69,7 @@ export default function AdminPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
   // Hardcoded Admin Email Check
-  const isAdmin = user?.email === 'enterspaceindia@gmail.com';
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
     if (user && !isAdmin) {
@@ -88,6 +91,17 @@ export default function AdminPage() {
 
   const handleUpdateStatus = async (userId: string, status: 'active' | 'blocked') => {
     if (!db) return;
+    
+    const targetUser = users?.find(u => u.id === userId);
+    if (targetUser?.email === ADMIN_EMAIL) {
+      toast({
+        variant: "destructive",
+        title: "Action Forbidden",
+        description: "The primary administrator account cannot be blocked.",
+      });
+      return;
+    }
+
     try {
       await updateDoc(doc(db, "users", userId), { status, updatedAt: new Date().toISOString() });
       toast({
@@ -104,7 +118,20 @@ export default function AdminPage() {
   };
 
   const handleDeleteUser = async (userId: string) => {
-    if (!db || !confirm("Are you sure you want to permanently delete this user data? This cannot be undone.")) return;
+    if (!db) return;
+
+    const targetUser = users?.find(u => u.id === userId);
+    if (targetUser?.email === ADMIN_EMAIL) {
+      toast({
+        variant: "destructive",
+        title: "Action Forbidden",
+        description: "The primary administrator account cannot be deleted.",
+      });
+      return;
+    }
+
+    if (!confirm("Are you sure you want to permanently delete this user data? This cannot be undone.")) return;
+
     try {
       await deleteDoc(doc(db, "users", userId));
       toast({
@@ -178,7 +205,12 @@ export default function AdminPage() {
                         <div className="h-8 w-8 rounded-lg border border-primary/10 overflow-hidden shadow-inner">
                           <img src={u.profileImageUrl || `https://picsum.photos/seed/${u.id}/32/32`} alt="Avatar" className="w-full h-full object-cover" />
                         </div>
-                        <span className="font-bold text-slate-700">{u.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-700">{u.name}</span>
+                          {u.email === ADMIN_EMAIL && (
+                            <Badge variant="secondary" className="text-[9px] px-1.5 h-4 bg-red-50 text-red-600 border-red-100 uppercase font-bold">Root Admin</Badge>
+                          )}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell className="text-slate-500">{u.email}</TableCell>
@@ -238,19 +270,28 @@ export default function AdminPage() {
                               </div>
                             </DialogContent>
                           </Dialog>
-                          <DropdownMenuItem 
-                            onClick={() => handleUpdateStatus(u.id, u.status === 'blocked' ? 'active' : 'blocked')}
-                            className={`cursor-pointer gap-2 ${u.status === 'blocked' ? 'text-emerald-600' : 'text-orange-600'}`}
-                          >
-                            {u.status === 'blocked' ? <CheckCircle className="h-4 w-4" /> : <Ban className="h-4 w-4" />}
-                            {u.status === 'blocked' ? 'Unblock Account' : 'Block Student'}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            onClick={() => handleDeleteUser(u.id)}
-                            className="cursor-pointer gap-2 text-destructive focus:bg-destructive/5"
-                          >
-                            <Trash2 className="h-4 w-4" /> Delete User
-                          </DropdownMenuItem>
+                          
+                          {u.email !== ADMIN_EMAIL ? (
+                            <>
+                              <DropdownMenuItem 
+                                onClick={() => handleUpdateStatus(u.id, u.status === 'blocked' ? 'active' : 'blocked')}
+                                className={`cursor-pointer gap-2 ${u.status === 'blocked' ? 'text-emerald-600' : 'text-orange-600'}`}
+                              >
+                                {u.status === 'blocked' ? <CheckCircle className="h-4 w-4" /> : <Ban className="h-4 w-4" />}
+                                {u.status === 'blocked' ? 'Unblock Account' : 'Block Student'}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => handleDeleteUser(u.id)}
+                                className="cursor-pointer gap-2 text-destructive focus:bg-destructive/5"
+                              >
+                                <Trash2 className="h-4 w-4" /> Delete User
+                              </DropdownMenuItem>
+                            </>
+                          ) : (
+                            <DropdownMenuItem disabled className="gap-2 text-slate-400 cursor-not-allowed">
+                              <Lock className="h-4 w-4" /> Protected Account
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

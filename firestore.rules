@@ -39,8 +39,15 @@ service cloud.firestore {
       allow get: if isSignedIn();
       allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if (isExistingOwner(userId) || isAdmin()) && request.resource.data.id == userId;
-      allow delete: if isAdmin();
+      
+      // Update rule: Allow admin to update, but prevent blocking the root admin account.
+      // Owner can also update their own data.
+      allow update: if (isExistingOwner(userId) || isAdmin()) 
+                    && request.resource.data.id == userId
+                    && (resource.data.email != 'enterspaceindia@gmail.com' || request.resource.data.status == 'active');
+      
+      // Delete rule: Allow admin to delete, but strictly prevent deleting the root admin account.
+      allow delete: if isAdmin() && resource.data.email != 'enterspaceindia@gmail.com';
     }
 
     /** DBAC role collections */
