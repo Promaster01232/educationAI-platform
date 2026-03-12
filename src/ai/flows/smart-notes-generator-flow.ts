@@ -1,10 +1,6 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating smart notes from text content.
- *
- * - smartNotesGenerator - A function that generates concise short notes from provided text.
- * - SmartNotesGeneratorInput - The input type for the smartNotesGenerator function.
- * - SmartNotesGeneratorOutput - The return type for the smartNotesGenerator function.
+ * @fileOverview A Genkit flow for generating smart notes with language support.
  */
 
 import { ai } from '@/ai/genkit';
@@ -14,8 +10,9 @@ const SmartNotesGeneratorInputSchema = z.object({
   text_content: z
     .string()
     .describe(
-      'The chapter content or text from which to generate short notes.'
+      'The content from which to generate short notes.'
     ),
+  language: z.enum(['English', 'Hindi']).optional().default('English').describe('The language for the notes.'),
 });
 export type SmartNotesGeneratorInput = z.infer<
   typeof SmartNotesGeneratorInputSchema
@@ -24,7 +21,7 @@ export type SmartNotesGeneratorInput = z.infer<
 const SmartNotesGeneratorOutputSchema = z.object({
   notes: z
     .string()
-    .describe('Concise short notes highlighting important points for revision.'),
+    .describe('Concise short notes highlighting important points.'),
 });
 export type SmartNotesGeneratorOutput = z.infer<
   typeof SmartNotesGeneratorOutputSchema
@@ -40,13 +37,11 @@ const prompt = ai.definePrompt({
   name: 'smartNotesGeneratorPrompt',
   input: { schema: SmartNotesGeneratorInputSchema },
   output: { schema: SmartNotesGeneratorOutputSchema },
-  prompt: `You are an AI assistant specialized in generating concise study notes from provided text content.
-Your task is to read the given text, identify the most important points, and summarize them into short, easy-to-understand notes suitable for quick revision.
-Ensure the notes are comprehensive yet brief, covering all key concepts and facts.
+  prompt: `You are an AI assistant specialized in generating concise study notes. Summarize the text into short notes suitable for revision.
 
-Text Content: {{{text_content}}}
+Language of Response: {{language}}
 
-Generate the concise short notes highlighting important points in a structured format (e.g., bullet points or numbered list).`,
+Text Content: {{{text_content}}}`,
 });
 
 const smartNotesGeneratorFlow = ai.defineFlow(

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
@@ -6,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PenTool, Sparkles, Copy, FileText, History, Loader2, Check, Volume2 } from "lucide-react";
+import { PenTool, Sparkles, Copy, FileText, History, Loader2, Check, Volume2, Globe } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { writingAssistant } from "@/ai/flows/ai-writing-assistant-flow";
 import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
@@ -19,6 +18,7 @@ function WritingContent() {
   
   const [tool, setTool] = useState(initialTool);
   const [tone, setTone] = useState("academic");
+  const [language, setLanguage] = useState<'English' | 'Hindi'>('English');
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [voicing, setVoicing] = useState(false);
@@ -41,13 +41,14 @@ function WritingContent() {
         tool: tool as any,
         content,
         tone,
+        language
       });
       setResult(response.result);
     } catch (err) {
       toast({
         variant: "destructive",
         title: "Generation Failed",
-        description: "AI was unable to process your request. Please try again.",
+        description: "AI was unable to process your request.",
       });
     } finally {
       setLoading(false);
@@ -81,29 +82,40 @@ function WritingContent() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
+    <div className="max-w-6xl mx-auto space-y-8 animate-page-in">
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-headline font-bold flex items-center gap-2">
             <PenTool className="text-primary" /> AI Writing Tools
           </h1>
-          <p className="text-muted-foreground">Professional AI assistance for essays, stories, and grammar.</p>
+          <p className="text-muted-foreground">Professional AI assistance in Hindi & English.</p>
         </div>
       </section>
 
       <div className="grid lg:grid-cols-[1fr_400px] gap-8">
         <div className="space-y-6">
-          <Card className="glass-card border-none">
-            <CardHeader>
+          <Card className="glass-card border-none shadow-xl bg-white">
+            <CardHeader className="flex flex-row items-center justify-between border-b pb-6">
               <CardTitle className="text-lg">Drafting Area</CardTitle>
-              <CardDescription>Enter your prompt or text below to generate content.</CardDescription>
+              <div className="flex items-center gap-2">
+                <Globe className="h-4 w-4 text-primary" />
+                <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
+                  <SelectTrigger className="w-[110px] h-9 text-[11px] font-bold border-none bg-slate-100 rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="English">English</SelectItem>
+                    <SelectItem value="Hindi">Hindi</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="pt-8 space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Select Tool</label>
                   <Select value={tool} onValueChange={setTool}>
-                    <SelectTrigger className="bg-white/5 border-slate-200">
+                    <SelectTrigger className="bg-slate-50 border-slate-200 h-11 rounded-xl">
                       <SelectValue placeholder="Choose tool" />
                     </SelectTrigger>
                     <SelectContent>
@@ -118,7 +130,7 @@ function WritingContent() {
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
                   <Select value={tone} onValueChange={setTone}>
-                    <SelectTrigger className="bg-white/5 border-slate-200">
+                    <SelectTrigger className="bg-slate-50 border-slate-200 h-11 rounded-xl">
                       <SelectValue placeholder="Choose tone" />
                     </SelectTrigger>
                     <SelectContent>
@@ -131,24 +143,24 @@ function WritingContent() {
                 </div>
               </div>
               <Textarea
-                placeholder={tool === "grammar" ? "Paste your text here to check grammar..." : "Describe what you want the AI to write..."}
-                className="min-h-[250px] bg-slate-50/50 border-slate-200 focus-visible:ring-primary/50 text-base leading-relaxed p-4"
+                placeholder={tool === "grammar" ? "Paste text to check grammar..." : "Describe what you want the AI to write..."}
+                className="min-h-[250px] bg-slate-50/50 border-slate-100 rounded-2xl p-5 text-lg leading-relaxed"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
-              <Button onClick={handleGenerate} className="w-full h-12 font-bold shadow-lg shadow-primary/20 transition-all hover-lift active:scale-95" disabled={loading || !content.trim()}>
-                {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                {loading ? "Generating..." : `Generate ${tool === "grammar" ? "Check" : "with AI"}`}
+              <Button onClick={handleGenerate} className="w-full h-14 font-bold text-lg shadow-xl shadow-primary/20 rounded-xl" disabled={loading || !content.trim()}>
+                {loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Sparkles className="mr-2 h-5 w-5" />}
+                {loading ? "Generating..." : `Generate (${language})`}
               </Button>
             </CardContent>
           </Card>
 
           {result && (
-            <Card className="animate-in fade-in slide-in-from-top-4 duration-500 border-primary/20 bg-white shadow-xl overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50">
-                <div className="flex items-center gap-4">
+            <Card className="animate-in fade-in slide-in-from-top-4 duration-500 border-none bg-white shadow-2xl overflow-hidden rounded-[2rem]">
+              <CardHeader className="flex flex-row items-center justify-between border-b bg-primary/[0.02] p-8">
+                <div className="flex items-center gap-6">
                   <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary flex items-center gap-2">
-                    <FileText className="h-4 w-4" /> AI Result
+                    <FileText className="h-4 w-4" /> AI Draft ({language})
                   </CardTitle>
                   <Button 
                     variant="ghost" 
@@ -161,13 +173,13 @@ function WritingContent() {
                     Listen
                   </Button>
                 </div>
-                <Button variant="ghost" size="sm" onClick={handleCopy} className="gap-2 font-bold text-xs h-8 px-3">
+                <Button variant="outline" size="sm" onClick={handleCopy} className="gap-2 font-bold text-xs h-9 rounded-xl">
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied" : "Copy Result"}
+                  Copy Result
                 </Button>
               </CardHeader>
-              <CardContent className="p-8">
-                <div className="whitespace-pre-wrap text-slate-700 leading-relaxed text-lg font-medium">
+              <CardContent className="p-10">
+                <div className="whitespace-pre-wrap text-slate-700 leading-relaxed text-xl font-medium">
                   {result}
                 </div>
               </CardContent>
@@ -176,30 +188,12 @@ function WritingContent() {
         </div>
 
         <div className="space-y-6">
-          <Card className="glass-card border-none bg-primary/5">
-            <CardHeader>
-              <CardTitle className="text-sm uppercase tracking-widest text-primary">Quick Templates</CardTitle>
-            </CardHeader>
+          <Card className="border-none shadow-xl bg-primary/5 rounded-[2rem]">
+            <CardHeader><CardTitle className="text-sm uppercase tracking-widest text-primary">Writing Tips</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 rounded-xl bg-white/80 border border-slate-100 text-xs text-muted-foreground leading-relaxed shadow-sm">
-                Select a topic to quickly start drafting your next assignment.
-              </div>
-              <div className="grid gap-2">
-                {[
-                  { label: "Science in Everyday Life", prompt: "Write a detailed essay about the importance of science in our daily lives." },
-                  { label: "The Future of AI", prompt: "Generate a futuristic story about how AI will change education by 2050." },
-                  { label: "Climate Change Impact", prompt: "Summarize the major impacts of climate change on global agriculture." }
-                ].map((item) => (
-                  <Button 
-                    key={item.label}
-                    variant="ghost" 
-                    className="justify-start text-xs h-auto py-3 px-4 hover:bg-white border border-transparent hover:border-primary/10 transition-all text-left" 
-                    onClick={() => setContent(item.prompt)}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed italic">
+                Switch to Hindi for creative storytelling or local language summaries!
+              </p>
             </CardContent>
           </Card>
         </div>

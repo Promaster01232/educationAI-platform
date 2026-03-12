@@ -1,18 +1,19 @@
-
 "use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Target, Briefcase, FileUser, MessageSquare, Compass, Sparkles, ArrowRight, Loader2, BookOpen, Volume2 } from "lucide-react";
+import { Target, Briefcase, FileUser, MessageSquare, Compass, Sparkles, ArrowRight, Loader2, BookOpen, Volume2, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getCareerRoadmap, CareerAdvisorOutput } from "@/ai/flows/ai-career-advisor-flow";
 import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AICareerPage() {
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
   const [voicing, setVoicing] = useState(false);
+  const [language, setLanguage] = useState<'English' | 'Hindi'>('English');
   const [roadmap, setRoadmap] = useState<CareerAdvisorOutput | null>(null);
 
   const handleGetRoadmap = async () => {
@@ -21,19 +22,16 @@ export default function AICareerPage() {
     try {
       const response = await getCareerRoadmap({
         careerGoal: "Software Developer",
-        currentSkills: "Student, Class 12, interest in coding"
+        currentSkills: "Student, Class 12, interest in coding",
+        language
       });
       setRoadmap(response);
       toast({
         title: "Career Roadmap Generated",
-        description: "Your personalized path has been successfully generated.",
+        description: `Your roadmap in ${language} is ready.`,
       });
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Generation Failed",
-        description: "Could not create roadmap. Please try again.",
-      });
+      toast({ variant: "destructive", title: "Error", description: "Could not create roadmap." });
     } finally {
       setIsGenerating(false);
     }
@@ -50,45 +48,41 @@ export default function AICareerPage() {
         audio.play();
       }
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Voice Error",
-        description: "Could not generate voice for this roadmap.",
-      });
+      toast({ variant: "destructive", title: "Voice Error", description: "Audio generation failed." });
     } finally {
       setVoicing(false);
     }
   };
 
-  const handleToolClick = (toolName: string) => {
-    toast({
-      title: `Launching ${toolName}`,
-      description: "Initializing AI models for your personalized session...",
-    });
-  };
-
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-page-in">
-      <section className="bg-gradient-to-br from-emerald-600/20 to-teal-600/20 p-10 md:p-16 rounded-[3rem] border border-white/5 relative overflow-hidden shadow-2xl shadow-emerald-500/5">
+      <section className="bg-gradient-to-br from-emerald-600/20 to-teal-600/20 p-10 md:p-16 rounded-[3rem] border border-white/5 relative overflow-hidden shadow-2xl">
         <div className="relative z-10 max-w-2xl space-y-6">
           <h1 className="text-4xl md:text-5xl font-headline font-bold leading-tight">AI Career Advisor</h1>
           <p className="text-muted-foreground text-lg md:text-xl leading-relaxed">
-            Build your professional future with AI-powered resume builders, interview practice, and expert career paths tailored to your scores.
+            Personalized expert career paths tailored to you in your preferred language.
           </p>
-          <Button 
-            className="bg-emerald-500 hover:bg-emerald-600 font-bold px-10 h-14 text-lg shadow-xl shadow-emerald-500/30 transition-all hover-lift active:scale-95" 
-            onClick={handleGetRoadmap}
-            disabled={isGenerating}
-          >
-            {isGenerating ? (
-              <>
-                <Loader2 className="mr-3 h-5 w-5 animate-spin" />
-                Analyzing Potential...
-              </>
-            ) : (
-              "Generate Your Roadmap"
-            )}
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <Button 
+              className="bg-emerald-500 hover:bg-emerald-600 font-bold px-10 h-14 text-lg shadow-xl shadow-emerald-500/30 transition-all hover-lift rounded-2xl" 
+              onClick={handleGetRoadmap}
+              disabled={isGenerating}
+            >
+              {isGenerating ? <Loader2 className="mr-3 h-5 w-5 animate-spin" /> : "Build Roadmap"}
+            </Button>
+            <div className="flex items-center gap-3 px-6 h-14 bg-white/40 rounded-2xl border border-emerald-100">
+              <Globe className="h-5 w-5 text-emerald-600" />
+              <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
+                <SelectTrigger className="w-[120px] h-9 border-none bg-transparent font-bold text-emerald-800">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="English">English</SelectItem>
+                  <SelectItem value="Hindi">Hindi</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
         <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none -mr-20 -mb-20">
           <Compass size={400} className="animate-floating" />
@@ -96,40 +90,40 @@ export default function AICareerPage() {
       </section>
 
       {roadmap && (
-        <Card className="animate-in zoom-in-95 duration-700 border-none shadow-2xl bg-white overflow-hidden">
-          <CardHeader className="bg-emerald-50/50 border-b p-8 flex flex-row items-center justify-between">
+        <Card className="animate-in zoom-in-95 duration-700 border-none shadow-2xl bg-white overflow-hidden rounded-[2.5rem]">
+          <CardHeader className="bg-emerald-50/50 border-b p-10 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-2xl flex items-center gap-3">
-                <Compass className="text-emerald-500" /> Your Software Developer Roadmap
+                <Compass className="text-emerald-500" /> Your Roadmap ({language})
               </CardTitle>
-              <CardDescription>AI-generated curriculum based on current industry trends.</CardDescription>
+              <CardDescription>AI-generated industry path.</CardDescription>
             </div>
             <Button 
               variant="outline" 
-              className="gap-2 font-bold border-emerald-200 text-emerald-700" 
+              className="gap-2 font-bold border-emerald-200 text-emerald-700 h-11 px-6 rounded-xl" 
               onClick={handleReadAloud}
               disabled={voicing}
             >
               {voicing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
-              Listen to Roadmap
+              Read Aloud
             </Button>
           </CardHeader>
-          <CardContent className="p-8 grid md:grid-cols-2 gap-12">
+          <CardContent className="p-10 grid md:grid-cols-2 gap-12">
             <div className="space-y-6">
               <h3 className="text-lg font-bold flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-emerald-500" /> Step-by-Step Path
+                <BookOpen className="h-5 w-5 text-emerald-500" /> Career Path
               </h3>
-              <div className="whitespace-pre-wrap text-slate-700 leading-relaxed text-sm">
+              <div className="whitespace-pre-wrap text-slate-700 leading-relaxed font-medium">
                 {roadmap.roadmap}
               </div>
             </div>
             <div className="space-y-6">
               <h3 className="text-lg font-bold flex items-center gap-2">
-                <Target className="h-5 w-5 text-emerald-500" /> Key Skills to Master
+                <Target className="h-5 w-5 text-emerald-500" /> Critical Skills
               </h3>
               <div className="grid grid-cols-1 gap-3">
                 {roadmap.skillsToLearn.map((skill, idx) => (
-                  <div key={idx} className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100 font-bold text-slate-700 hover:bg-emerald-50 transition-colors">
+                  <div key={idx} className="flex items-center gap-3 p-5 rounded-2xl bg-slate-50 border border-slate-100 font-bold text-slate-800">
                     <div className="h-2 w-2 rounded-full bg-emerald-500" />
                     {skill}
                   </div>
@@ -139,52 +133,6 @@ export default function AICareerPage() {
           </CardContent>
         </Card>
       )}
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <CareerToolCard 
-          icon={<FileUser />} 
-          title="AI Resume Builder" 
-          desc="Create industry-standard resumes instantly." 
-          onClick={() => handleToolClick("AI Resume Builder")}
-        />
-        <CareerToolCard 
-          icon={<MessageSquare />} 
-          title="Interview Prep" 
-          desc="Practice with an AI interviewer." 
-          onClick={() => handleToolClick("Interview Prep")}
-        />
-        <CareerToolCard 
-          icon={<Sparkles />} 
-          title="Skill Suggestion" 
-          desc="What should you learn next?" 
-          onClick={() => handleToolClick("Skill Suggestion")}
-        />
-        <CareerToolCard 
-          icon={<Briefcase />} 
-          title="Job Search" 
-          desc="Matching jobs based on your score." 
-          onClick={() => handleToolClick("Job Search")}
-        />
-      </div>
     </div>
-  );
-}
-
-function CareerToolCard({ icon, title, desc, onClick }: any) {
-  return (
-    <Card 
-      className="glass-card border-white/5 hover:border-emerald-500/50 transition-all group cursor-pointer bg-white/60 hover-lift shadow-xl"
-      onClick={onClick}
-    >
-      <CardContent className="p-8 space-y-4 text-center">
-        <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto text-emerald-500 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 shadow-inner">
-          {icon}
-        </div>
-        <div className="space-y-1">
-          <h3 className="font-bold text-base text-slate-800">{title}</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
-        </div>
-      </CardContent>
-    </Card>
   );
 }

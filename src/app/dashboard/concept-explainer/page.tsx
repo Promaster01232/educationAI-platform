@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,12 +6,14 @@ import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Lightbulb, Search, GraduationCap, Volume2 } from "lucide-react";
+import { Loader2, Lightbulb, Search, GraduationCap, Volume2, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function ConceptExplainerPage() {
   const { toast } = useToast();
   const [topic, setTopic] = useState("");
+  const [language, setLanguage] = useState<'English' | 'Hindi'>('English');
   const [loading, setLoading] = useState(false);
   const [voicing, setVoicing] = useState(false);
   const [result, setResult] = useState<ConceptExplainerOutput | null>(null);
@@ -22,10 +23,10 @@ export default function ConceptExplainerPage() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await explainConcept({ topic });
+      const response = await explainConcept({ topic, language });
       setResult(response);
     } catch (err) {
-      console.error(err);
+      toast({ variant: "destructive", title: "AI Error", description: "Could not explain topic." });
     } finally {
       setLoading(false);
     }
@@ -59,55 +60,70 @@ export default function ConceptExplainerPage() {
         </div>
         <h1 className="text-4xl font-headline font-bold">AI Concept Explainer</h1>
         <p className="text-primary-foreground/80 max-w-xl mx-auto text-lg">
-          Complex topics simplified. Just enter any topic and Pathshala AI will explain it like a world-class teacher.
+          Complex topics simplified in your preferred language.
         </p>
-        <div className="flex gap-2 max-w-lg mx-auto pt-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="e.g., Quantum Entanglement, French Revolution..."
-              className="bg-white text-foreground pl-10 h-12 rounded-xl focus:ring-accent"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleExplain()}
-            />
+        
+        <div className="max-w-lg mx-auto pt-6 space-y-4">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="e.g., Photosynthesis, Stocks..."
+                className="bg-white text-foreground pl-10 h-12 rounded-xl focus:ring-accent"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleExplain()}
+              />
+            </div>
+            <Button className="bg-accent text-accent-foreground hover:bg-accent/90 h-12 px-8 shadow-lg shadow-accent/20 font-bold rounded-xl" onClick={handleExplain} disabled={loading || !topic.trim()}>
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Explain"}
+            </Button>
           </div>
-          <Button className="bg-accent text-accent-foreground hover:bg-accent/90 h-12 px-6 shadow-lg shadow-accent/20 tap-scale" onClick={handleExplain} disabled={loading || !topic.trim()}>
-            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Explain"}
-          </Button>
+          
+          <div className="flex items-center justify-center gap-2">
+            <Globe className="h-4 w-4 text-accent" />
+            <span className="text-xs font-bold uppercase tracking-widest text-primary-foreground/70">Language:</span>
+            <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
+              <SelectTrigger className="w-[120px] h-8 bg-white/20 border-none text-white font-bold rounded-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="English">English</SelectItem>
+                <SelectItem value="Hindi">Hindi</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </section>
 
       {loading && (
         <div className="grid gap-4">
-          <Card className="animate-pulse bg-white/40">
-            <CardHeader>
-              <div className="h-6 w-1/3 bg-muted rounded"></div>
-            </CardHeader>
+          <Card className="animate-pulse bg-white/40 border-none">
+            <CardHeader><div className="h-6 w-1/3 bg-slate-200 rounded"></div></CardHeader>
             <CardContent className="space-y-3">
-              <div className="h-4 w-full bg-muted rounded"></div>
-              <div className="h-4 w-full bg-muted rounded"></div>
-              <div className="h-4 w-3/4 bg-muted rounded"></div>
+              <div className="h-4 w-full bg-slate-200 rounded"></div>
+              <div className="h-4 w-full bg-slate-200 rounded"></div>
+              <div className="h-4 w-3/4 bg-slate-200 rounded"></div>
             </CardContent>
           </Card>
         </div>
       )}
 
       {result && !loading && (
-        <Card className="animate-in fade-in zoom-in-95 duration-500 border-none shadow-2xl hover-lift bg-white overflow-hidden">
+        <Card className="animate-in fade-in zoom-in-95 duration-500 border-none shadow-2xl bg-white overflow-hidden">
           <CardHeader className="border-b flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-3 text-2xl font-headline">
               <Lightbulb className="h-6 w-6 text-accent fill-accent/20" />
-              Explaining: {topic}
+              {topic} ({language})
             </CardTitle>
             <Button 
               variant="outline" 
-              className="gap-2 font-bold" 
+              className="gap-2 font-bold border-accent/20 text-accent-foreground" 
               onClick={handleReadAloud}
               disabled={voicing}
             >
               {voicing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
-              Listen to Explanation
+              Listen
             </Button>
           </CardHeader>
           <CardContent className="p-8 prose prose-blue lg:prose-xl max-w-none">
@@ -116,29 +132,6 @@ export default function ConceptExplainerPage() {
             </div>
           </CardContent>
         </Card>
-      )}
-
-      {!result && !loading && (
-        <div className="grid gap-6 md:grid-cols-3 pt-8">
-          {[
-            "Black Holes",
-            "Photosynthesis",
-            "Supply & Demand",
-            "JavaScript Promises",
-            "The Great Depression",
-            "Machine Learning"
-          ].map((suggestion) => (
-            <Button
-              key={suggestion}
-              variant="outline"
-              className="h-auto p-4 flex flex-col items-start gap-1 text-left hover:border-accent hover:bg-accent/5 hover-lift tap-scale bg-white shadow-sm"
-              onClick={() => { setTopic(suggestion); }}
-            >
-              <span className="text-xs text-muted-foreground">Explain...</span>
-              <span className="font-bold">{suggestion}</span>
-            </Button>
-          ))}
-        </div>
       )}
     </div>
   );

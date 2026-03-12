@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -8,9 +7,10 @@ import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle, Volume2 } from "lucide-react";
+import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle, Volume2, Globe } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 function DoubtSolverContent() {
   const searchParams = useSearchParams();
@@ -26,6 +26,7 @@ function DoubtSolverContent() {
                       cat === 'economics' ? 'Economics' : 'Academic';
 
   const [question, setQuestion] = useState("");
+  const [language, setLanguage] = useState<'English' | 'Hindi'>('English');
   const [loading, setLoading] = useState(false);
   const [voicing, setVoicing] = useState<string | null>(null);
   const [result, setResult] = useState<DoubtSolverOutput | null>(null);
@@ -37,7 +38,10 @@ function DoubtSolverContent() {
     setError(null);
     setResult(null);
     try {
-      const response = await aiDoubtSolver({ questionText: `[Subject: ${subjectName}] ${question}` });
+      const response = await aiDoubtSolver({ 
+        questionText: `[Subject: ${subjectName}] ${question}`,
+        language 
+      });
       setResult(response);
     } catch (err) {
       setError("Failed to solve doubt. Please try again later.");
@@ -68,7 +72,7 @@ function DoubtSolverContent() {
   };
 
   const handleImageUpload = () => {
-    alert("Photo upload feature would open camera/gallery here.");
+    toast({ title: "Scan coming soon", description: "Camera/Photo integration is being updated." });
   };
 
   return (
@@ -76,15 +80,30 @@ function DoubtSolverContent() {
       <section className="text-center space-y-4">
         <h1 className="text-3xl font-headline font-bold">AI {subjectName} Solver</h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          Ask anything about {subjectName}. Get step-by-step solutions instantly powered by Pathshala AI.
+          Ask anything about {subjectName}. Get step-by-step solutions instantly in your preferred language.
         </p>
       </section>
 
       <Card className="border-primary/20 shadow-xl overflow-hidden hover-lift bg-white/60 backdrop-blur-md">
         <CardContent className="p-0">
           <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Ask Your Question</label>
+              <div className="flex items-center gap-2">
+                <Globe className="h-3 w-3 text-primary" />
+                <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
+                  <SelectTrigger className="w-[110px] h-8 text-[11px] font-bold border-none bg-slate-100 rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="English">English</SelectItem>
+                    <SelectItem value="Hindi">Hindi</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             <Textarea
-              placeholder={`Type your ${subjectName} question here or upload a photo...`}
+              placeholder={`Type your ${subjectName} question here...`}
               className="min-h-[150px] text-lg resize-none border-none focus-visible:ring-0 p-0 shadow-none bg-transparent"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
@@ -98,7 +117,7 @@ function DoubtSolverContent() {
                   <ImageIcon className="h-5 w-5" />
                 </Button>
               </div>
-              <Button onClick={handleSolve} disabled={loading || !question.trim()} className="shadow-lg shadow-primary/25">
+              <Button onClick={handleSolve} disabled={loading || !question.trim()} className="shadow-lg shadow-primary/25 rounded-xl font-bold">
                 {loading ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Solving...
@@ -124,9 +143,9 @@ function DoubtSolverContent() {
 
       {result && (
         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Card className="hover-lift border-none shadow-lg overflow-hidden">
+          <Card className="hover-lift border-none shadow-lg overflow-hidden bg-white">
             <CardHeader className="bg-primary/5 rounded-t-lg flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <BookOpen className="h-5 w-5 text-primary" /> Step-by-Step Solution
               </CardTitle>
               <Button 
@@ -141,13 +160,13 @@ function DoubtSolverContent() {
               </Button>
             </CardHeader>
             <CardContent className="p-6 prose max-w-none prose-blue">
-              <div className="whitespace-pre-wrap">{result.solution}</div>
+              <div className="whitespace-pre-wrap leading-relaxed text-slate-700">{result.solution}</div>
             </CardContent>
           </Card>
 
-          <Card className="hover-lift border-none shadow-lg overflow-hidden">
+          <Card className="hover-lift border-none shadow-lg overflow-hidden bg-white">
             <CardHeader className="bg-accent/5 rounded-t-lg flex flex-row items-center justify-between">
-              <CardTitle className="text-accent-foreground flex items-center gap-2">
+              <CardTitle className="text-accent-foreground flex items-center gap-2 text-lg">
                 <BrainCircuit className="h-5 w-5" /> Conceptual Explanation
               </CardTitle>
               <Button 
@@ -162,7 +181,7 @@ function DoubtSolverContent() {
               </Button>
             </CardHeader>
             <CardContent className="p-6 prose max-w-none prose-cyan">
-              <div className="whitespace-pre-wrap">{result.explanation}</div>
+              <div className="whitespace-pre-wrap leading-relaxed text-slate-700">{result.explanation}</div>
             </CardContent>
           </Card>
         </div>

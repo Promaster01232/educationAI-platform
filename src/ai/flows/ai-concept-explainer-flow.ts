@@ -1,10 +1,6 @@
 'use server';
 /**
- * @fileOverview An AI concept explainer agent.
- *
- * - explainConcept - A function that handles explaining a given topic or concept.
- * - ConceptExplainerInput - The input type for the explainConcept function.
- * - ConceptExplainerOutput - The return type for the explainConcept function.
+ * @fileOverview An AI concept explainer agent with language support.
  */
 
 import {ai} from '@/ai/genkit';
@@ -12,6 +8,7 @@ import {z} from 'genkit';
 
 const ConceptExplainerInputSchema = z.object({
   topic: z.string().describe('The topic or concept to explain.'),
+  language: z.enum(['English', 'Hindi']).optional().default('English').describe('The language for the explanation.'),
 });
 export type ConceptExplainerInput = z.infer<typeof ConceptExplainerInputSchema>;
 
@@ -19,7 +16,7 @@ const ConceptExplainerOutputSchema = z.object({
   explanation: z
     .string()
     .describe(
-      'A simplified, detailed explanation of the topic with examples, in easy-to-understand language.'
+      'A simplified, detailed explanation of the topic.'
     ),
 });
 export type ConceptExplainerOutput = z.infer<typeof ConceptExplainerOutputSchema>;
@@ -32,9 +29,9 @@ const conceptExplainerPrompt = ai.definePrompt({
   name: 'conceptExplainerPrompt',
   input: {schema: ConceptExplainerInputSchema},
   output: {schema: ConceptExplainerOutputSchema},
-  prompt: `You are an AI teacher who simplifies complex academic topics.
+  prompt: `You are an AI teacher who simplifies complex topics. Explain the given topic in detail.
 
-Your task is to explain the given topic in detail, using simple language and providing clear examples to ensure understanding.
+Language of Response: {{language}}
 
 Topic: {{{topic}}}`,
 });
