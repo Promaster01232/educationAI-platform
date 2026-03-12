@@ -253,7 +253,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <CollapsibleTrigger asChild>
                               <SidebarMenuButton 
                                 tooltip={item.title}
-                                className="h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-sidebar-accent data-[state=open]:bg-slate-100 dark:data-[state=open]:bg-sidebar-accent transition-all duration-200 text-slate-600 dark:text-sidebar-foreground"
+                                className="h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-sidebar-accent data-[state=open]:bg-slate-100 dark:data-[state=open]:bg-sidebar-accent transition-all duration-200 text-slate-600 dark:text-sidebar-foreground tap-scale"
                               >
                                 <item.icon className="h-4 w-4 transition-colors group-hover/collapsible:text-primary" />
                                 <span className="text-xs font-medium">{item.title}</span>
@@ -267,7 +267,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                     <SidebarMenuSubButton 
                                       asChild 
                                       isActive={pathname === subItem.url}
-                                      className="h-8 rounded-md hover:bg-slate-50 dark:hover:bg-sidebar-accent px-3 text-[11px] font-medium text-slate-500 dark:text-sidebar-foreground/70 data-[active=true]:text-primary data-[active=true]:bg-primary/10 transition-all duration-200"
+                                      className="h-8 rounded-md hover:bg-slate-50 dark:hover:bg-sidebar-accent px-3 text-[11px] font-medium text-slate-500 dark:text-sidebar-foreground/70 data-[active=true]:text-primary data-[active=true]:bg-primary/10 transition-all duration-200 tap-scale"
                                     >
                                       <Link href={subItem.url}>{subItem.title}</Link>
                                     </SidebarMenuSubButton>
@@ -283,7 +283,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             asChild 
                             tooltip={item.title} 
                             isActive={pathname === item.url}
-                            className="h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all duration-200 text-slate-600 dark:text-sidebar-foreground"
+                            className="h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all duration-200 text-slate-600 dark:text-sidebar-foreground tap-scale"
                           >
                             <Link href={item.url} className="flex items-center gap-2.5 w-full">
                               <item.icon className="h-4 w-4 transition-colors" />
@@ -302,7 +302,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarFooter className="p-3 border-t border-slate-100 dark:border-sidebar-border">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex w-full items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-sidebar-accent/50 hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all outline-none group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center shadow-inner text-left">
+                <button className="flex w-full items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-sidebar-accent/50 hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all outline-none group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center shadow-inner text-left tap-scale">
                   <Avatar className="h-9 w-9 rounded-lg border border-primary/20 shrink-0">
                     <AvatarImage src={user?.photoURL || ""} />
                     <AvatarFallback className="bg-slate-200 text-slate-400">

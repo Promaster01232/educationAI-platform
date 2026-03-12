@@ -17,7 +17,7 @@ import {
   CircleUser,
   ListTodo
 } from "lucide-react";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, updateDocumentNonBlocking } from "@/firebase";
 import { useEffect, useState } from "react";
 import { 
   Dialog, 
@@ -31,10 +31,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfile } from "firebase/auth";
+import { doc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
+  const db = useFirestore();
   const { toast } = useToast();
   const [mounted, setMounted] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -56,7 +58,7 @@ export default function ProfilePage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="space-y-4 text-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-          <p className="text-xs text-primary font-bold uppercase tracking-widest">Loading Profile...</p>
+          <p className="text-xs text-primary font-bold uppercase tracking-widest animate-pulse">Loading Profile...</p>
         </div>
       </div>
     );
@@ -70,10 +72,19 @@ export default function ProfilePage() {
     : "March 2026";
 
   const handleSaveProfile = async () => {
-    if (!user || !editName.trim()) return;
+    if (!user || !editName.trim() || !db) return;
     setIsSaving(true);
     try {
+      // 1. Update Firebase Auth Profile
       await updateProfile(user, { displayName: editName });
+      
+      // 2. Update Firestore User Document
+      const userRef = doc(db, "users", user.uid);
+      updateDocumentNonBlocking(userRef, { 
+        name: editName,
+        updatedAt: new Date().toISOString()
+      });
+
       setIsEditing(false);
       toast({
         title: "Profile Updated",
@@ -111,7 +122,7 @@ export default function ProfilePage() {
                 <h1 className="text-4xl font-headline font-bold text-slate-900 leading-tight">
                   {displayName}
                 </h1>
-                <Badge className="bg-[#0047AB] hover:bg-[#0047AB]/90 text-white border-none px-4 py-1 rounded-full text-[11px] font-bold tracking-tight">
+                <Badge className="bg-[#0047AB] hover:bg-[#0047AB]/90 text-white border-none px-4 py-1 rounded-full text-[11px] font-bold tracking-tight shadow-lg shadow-blue-500/20">
                   Pro Member
                 </Badge>
               </div>
@@ -130,7 +141,7 @@ export default function ProfilePage() {
             <div className="flex flex-wrap justify-center md:justify-start gap-3">
               <Dialog open={isEditing} onOpenChange={setIsEditing}>
                 <DialogTrigger asChild>
-                  <Button className="gap-2 bg-primary hover:bg-primary/90 text-white rounded-xl px-6 h-11 font-bold transition-all hover-lift">
+                  <Button className="gap-2 bg-primary hover:bg-primary/90 text-white rounded-xl px-6 h-11 font-bold transition-all hover-lift tap-scale shadow-lg shadow-primary/20">
                     <Settings size={16} /> Edit Profile
                   </Button>
                 </DialogTrigger>
@@ -156,14 +167,14 @@ export default function ProfilePage() {
                     <Button 
                       onClick={handleSaveProfile} 
                       disabled={isSaving || !editName.trim()}
-                      className="rounded-xl font-bold h-11 px-8"
+                      className="rounded-xl font-bold h-11 px-8 tap-scale"
                     >
                       {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-              <Button variant="outline" className="gap-2 border-slate-200 text-slate-600 rounded-xl h-11 px-6 font-bold hover:bg-slate-50 transition-all hover-lift">
+              <Button variant="outline" className="gap-2 border-slate-200 text-slate-600 rounded-xl h-11 px-6 font-bold hover:bg-slate-50 transition-all hover-lift tap-scale">
                 Public Profile
               </Button>
             </div>
@@ -186,14 +197,14 @@ export default function ProfilePage() {
 
 function ProfileListItem({ icon, label }: { icon: React.ReactNode, label: string }) {
   return (
-    <button className="w-full flex items-center justify-between p-6 md:px-8 hover:bg-slate-50/50 transition-all group">
+    <button className="w-full flex items-center justify-between p-6 md:px-8 hover:bg-slate-50/50 transition-all group tap-scale">
       <div className="flex items-center gap-4">
-        <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all">
+        <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
           {icon}
         </div>
-        <span className="font-bold text-slate-700">{label}</span>
+        <span className="font-bold text-slate-700 group-hover:text-primary transition-colors">{label}</span>
       </div>
-      <ChevronRight className="h-5 w-5 text-slate-300 group-hover:translate-x-1 transition-transform" />
+      <ChevronRight className="h-5 w-5 text-slate-300 group-hover:translate-x-1 group-hover:text-primary transition-all" />
     </button>
   );
 }
