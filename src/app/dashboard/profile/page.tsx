@@ -31,7 +31,8 @@ import {
   Crown,
   ShieldCheck,
   ArrowUpRight,
-  Mic
+  Mic,
+  Lock
 } from "lucide-react";
 import { useUser, useFirestore, updateDocumentNonBlocking, useCollection, useMemoFirebase } from "@/firebase";
 import { useEffect, useState, useMemo } from "react";
@@ -46,7 +47,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { updateProfile } from "firebase/auth";
+import { updateProfile, updatePassword } from "firebase/auth";
 import { doc, collection, query, orderBy, limit } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -59,8 +60,12 @@ export default function ProfilePage() {
   const [mounted, setMounted] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isActivityOpen, setIsActivityOpen] = useState(false);
+  const [isPasswordOpen, setIsPasswordOpen] = useState(false);
   const [editName, setEditName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -144,6 +149,35 @@ export default function ProfilePage() {
       toast({ variant: "destructive", title: "Update Failed", description: error.message || "Could not update profile." });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleUpdatePassword = async () => {
+    if (!user || !newPassword) return;
+    if (newPassword !== confirmPassword) {
+      toast({ variant: "destructive", title: "Passwords Mismatch", description: "The new passwords do not match." });
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast({ variant: "destructive", title: "Too Short", description: "Password must be at least 6 characters." });
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      await updatePassword(user, newPassword);
+      setIsPasswordOpen(false);
+      setNewPassword("");
+      setConfirmPassword("");
+      toast({ title: "Password Changed", description: "Your account is now more secure." });
+    } catch (error: any) {
+      if (error.code === 'auth/requires-recent-login') {
+        toast({ variant: "destructive", title: "Action Required", description: "For security, please log out and sign in again to change your password." });
+      } else {
+        toast({ variant: "destructive", title: "Failed", description: error.message });
+      }
+    } finally {
+      setIsUpdatingPassword(false);
     }
   };
 
@@ -411,7 +445,60 @@ export default function ProfilePage() {
                 </DialogContent>
               </Dialog>
 
-              <ProfileListItem icon={<ShieldCheck className="text-slate-400" />} label="Privacy & Security" />
+              <Dialog open={isPasswordOpen} onOpenChange={setIsPasswordOpen}>
+                <DialogTrigger asChild>
+                  <button className="w-full flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all group tap-scale text-left">
+                    <div className="flex items-center gap-4">
+                      <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
+                        <Lock className="text-slate-400" />
+                      </div>
+                      <span className="font-bold text-slate-700 group-hover:text-primary transition-colors">Security & Password</span>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-slate-300 group-hover:translate-x-1 group-hover:text-primary transition-all" />
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle className="font-headline text-2xl flex items-center gap-2">
+                      <ShieldCheck className="text-emerald-500" /> Account Security
+                    </DialogTitle>
+                    <DialogDescription>Update your login password below.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold tracking-widest text-slate-400">New Password</Label>
+                      <Input 
+                        type="password" 
+                        placeholder="••••••••" 
+                        className="rounded-xl h-11 bg-slate-50"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Confirm New Password</Label>
+                      <Input 
+                        type="password" 
+                        placeholder="••••••••" 
+                        className="rounded-xl h-11 bg-slate-50"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button 
+                      className="w-full h-12 rounded-xl font-bold tap-scale shadow-lg shadow-primary/20" 
+                      onClick={handleUpdatePassword}
+                      disabled={isUpdatingPassword || !newPassword}
+                    >
+                      {isUpdatingPassword ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
+                      Update Security Credentials
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
               <ProfileListItem icon={<CircleUser className="text-slate-400" />} label="Account Settings" />
             </div>
           </CardContent>
