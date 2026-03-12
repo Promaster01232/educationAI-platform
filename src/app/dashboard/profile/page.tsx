@@ -1,11 +1,22 @@
 
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Mail, Calendar, Settings, Loader2 } from "lucide-react";
+import { 
+  User, 
+  Mail, 
+  Calendar, 
+  Settings, 
+  Loader2, 
+  ChevronRight, 
+  Activity, 
+  Trophy, 
+  CircleUser,
+  ListTodo
+} from "lucide-react";
 import { useUser } from "@/firebase";
 import { useEffect, useState } from "react";
 import { 
@@ -56,7 +67,7 @@ export default function ProfilePage() {
   const userAvatar = user?.photoURL || "";
   const joinDate = user?.metadata.creationTime 
     ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) 
-    : "Joining now";
+    : "March 2026";
 
   const handleSaveProfile = async () => {
     if (!user || !editName.trim()) return;
@@ -80,48 +91,54 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
-      <Card className="glass-card border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden shadow-2xl">
-        <CardContent className="p-8 pt-12 md:p-12 text-center md:text-left md:flex md:items-center md:gap-12">
-          <Avatar className="h-32 w-32 mx-auto md:mx-0 border-4 border-white shadow-2xl hover:scale-105 transition-transform duration-500 cursor-pointer">
-            <AvatarImage src={userAvatar} />
-            <AvatarFallback className="bg-slate-100 text-slate-400">
-              <User size={64} />
-            </AvatarFallback>
-          </Avatar>
-          <div className="space-y-4 mt-6 md:mt-0 flex-1">
-            <div className="space-y-1">
-              <div className="flex items-center justify-center md:justify-start gap-3">
-                <h1 className="text-3xl font-headline font-bold text-slate-900">
+    <div className="max-w-4xl mx-auto space-y-8 animate-page-in pb-20">
+      {/* Profile Header Card */}
+      <Card className="border-none bg-white shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] rounded-[2.5rem] overflow-hidden">
+        <CardContent className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left">
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/5 rounded-full scale-125 blur-xl animate-pulse" />
+            <Avatar className="h-36 w-36 border-[6px] border-white shadow-[0_8px_30px_rgb(0,0,0,0.06)] bg-white">
+              <AvatarImage src={userAvatar} />
+              <AvatarFallback className="bg-slate-50 text-slate-300">
+                <User size={64} strokeWidth={1.5} />
+              </AvatarFallback>
+            </Avatar>
+          </div>
+          
+          <div className="space-y-6 flex-1">
+            <div className="space-y-2">
+              <div className="flex flex-col md:flex-row items-center gap-3">
+                <h1 className="text-4xl font-headline font-bold text-slate-900 leading-tight">
                   {displayName}
                 </h1>
-                <Badge className="bg-primary text-white border-none shadow-lg px-3 py-1">
-                  {user?.isAnonymous ? "Guest Member" : "Pro Member"}
+                <Badge className="bg-[#0047AB] hover:bg-[#0047AB]/90 text-white border-none px-4 py-1 rounded-full text-[11px] font-bold tracking-tight">
+                  Pro Member
                 </Badge>
               </div>
-              <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2 md:gap-4 text-sm text-slate-500 font-medium">
-                <span className="flex items-center gap-1.5">
-                  <Mail size={14} className="text-primary" /> 
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-slate-400 font-medium">
+                <span className="flex items-center gap-2">
+                  <Mail size={16} className="text-slate-300" /> 
                   {userEmail}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar size={14} className="text-accent" /> 
+                <span className="flex items-center gap-2">
+                  <Calendar size={16} className="text-slate-300" /> 
                   Joined {joinDate}
                 </span>
               </div>
             </div>
-            <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+
+            <div className="flex flex-wrap justify-center md:justify-start gap-3">
               <Dialog open={isEditing} onOpenChange={setIsEditing}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="gap-2 bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg shadow-primary/20 transition-all hover-lift active:scale-95">
-                    <Settings size={14} /> Edit Profile
+                  <Button className="gap-2 bg-primary hover:bg-primary/90 text-white rounded-xl px-6 h-11 font-bold transition-all hover-lift">
+                    <Settings size={16} /> Edit Profile
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[425px]">
                   <DialogHeader>
                     <DialogTitle className="font-headline">Edit Profile</DialogTitle>
                     <DialogDescription>
-                      Update your personal information below. Changes will be reflected across Pathshala AI.
+                      Update your display name below.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
@@ -129,7 +146,6 @@ export default function ProfilePage() {
                       <Label htmlFor="name" className="text-xs uppercase font-bold text-slate-400">Full Name</Label>
                       <Input
                         id="name"
-                        placeholder="e.g. Rahul Kumar"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         className="rounded-xl border-slate-200 focus:ring-primary h-11"
@@ -140,20 +156,44 @@ export default function ProfilePage() {
                     <Button 
                       onClick={handleSaveProfile} 
                       disabled={isSaving || !editName.trim()}
-                      className="rounded-xl font-bold uppercase tracking-widest text-xs h-11 px-8 shadow-lg shadow-primary/20"
+                      className="rounded-xl font-bold h-11 px-8"
                     >
                       {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-              <Button size="sm" variant="outline" className="gap-2 border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 transition-all hover-lift active:scale-95">
+              <Button variant="outline" className="gap-2 border-slate-200 text-slate-600 rounded-xl h-11 px-6 font-bold hover:bg-slate-50 transition-all hover-lift">
                 Public Profile
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Profile Actions List */}
+      <Card className="border-none bg-white shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] rounded-[2.5rem] overflow-hidden">
+        <div className="divide-y divide-slate-50">
+          <ProfileListItem icon={<ListTodo className="text-slate-400" />} label="Activity" />
+          <ProfileListItem icon={<Trophy className="text-slate-400" />} label="Achievements" />
+          <ProfileListItem icon={<Settings className="text-slate-400" />} label="Settings" />
+          <ProfileListItem icon={<CircleUser className="text-slate-400" />} label="Account" />
+        </div>
+      </Card>
     </div>
+  );
+}
+
+function ProfileListItem({ icon, label }: { icon: React.ReactNode, label: string }) {
+  return (
+    <button className="w-full flex items-center justify-between p-6 md:px-8 hover:bg-slate-50/50 transition-all group">
+      <div className="flex items-center gap-4">
+        <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all">
+          {icon}
+        </div>
+        <span className="font-bold text-slate-700">{label}</span>
+      </div>
+      <ChevronRight className="h-5 w-5 text-slate-300 group-hover:translate-x-1 transition-transform" />
+    </button>
   );
 }
