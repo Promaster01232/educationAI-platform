@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
@@ -5,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PenTool, Sparkles, Copy, FileText, History, Loader2, Check } from "lucide-react";
+import { PenTool, Sparkles, Copy, FileText, History, Loader2, Check, Volume2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { writingAssistant } from "@/ai/flows/ai-writing-assistant-flow";
+import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { useToast } from "@/hooks/use-toast";
 
 function WritingContent() {
@@ -19,6 +21,7 @@ function WritingContent() {
   const [tone, setTone] = useState("academic");
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
+  const [voicing, setVoicing] = useState(false);
   const [result, setResult] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -32,6 +35,7 @@ function WritingContent() {
   const handleGenerate = async () => {
     if (!content.trim()) return;
     setLoading(true);
+    setResult("");
     try {
       const response = await writingAssistant({
         tool: tool as any,
@@ -47,6 +51,26 @@ function WritingContent() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReadAloud = async () => {
+    if (!result) return;
+    setVoicing(true);
+    try {
+      const response = await voiceStudio({ text: result, mode: 'tts' });
+      if (response.audioDataUri) {
+        const audio = new Audio(response.audioDataUri);
+        audio.play();
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not generate voice for this piece.",
+      });
+    } finally {
+      setVoicing(false);
     }
   };
 
@@ -120,11 +144,23 @@ function WritingContent() {
           </Card>
 
           {result && (
-            <Card className="animate-in fade-in slide-in-from-top-4 duration-500 border-primary/20 bg-white shadow-xl">
+            <Card className="animate-in fade-in slide-in-from-top-4 duration-500 border-primary/20 bg-white shadow-xl overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50">
-                <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary flex items-center gap-2">
-                  <FileText className="h-4 w-4" /> AI Result
-                </CardTitle>
+                <div className="flex items-center gap-4">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                    <FileText className="h-4 w-4" /> AI Result
+                  </CardTitle>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="gap-2 font-bold text-xs" 
+                    onClick={handleReadAloud}
+                    disabled={voicing}
+                  >
+                    {voicing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+                    Listen
+                  </Button>
+                </div>
                 <Button variant="ghost" size="sm" onClick={handleCopy} className="gap-2 font-bold text-xs h-8 px-3">
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? "Copied" : "Copy Result"}

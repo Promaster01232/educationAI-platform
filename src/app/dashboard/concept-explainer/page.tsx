@@ -1,20 +1,26 @@
+
 "use client";
 
 import { useState } from "react";
 import { explainConcept, ConceptExplainerOutput } from "@/ai/flows/ai-concept-explainer-flow";
+import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Lightbulb, Search, GraduationCap } from "lucide-react";
+import { Loader2, Lightbulb, Search, GraduationCap, Volume2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ConceptExplainerPage() {
+  const { toast } = useToast();
   const [topic, setTopic] = useState("");
   const [loading, setLoading] = useState(false);
+  const [voicing, setVoicing] = useState(false);
   const [result, setResult] = useState<ConceptExplainerOutput | null>(null);
 
   const handleExplain = async () => {
     if (!topic.trim()) return;
     setLoading(true);
+    setResult(null);
     try {
       const response = await explainConcept({ topic });
       setResult(response);
@@ -22,6 +28,26 @@ export default function ConceptExplainerPage() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReadAloud = async () => {
+    if (!result) return;
+    setVoicing(true);
+    try {
+      const response = await voiceStudio({ text: result.explanation, mode: 'tts' });
+      if (response.audioDataUri) {
+        const audio = new Audio(response.audioDataUri);
+        audio.play();
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not generate voice for this explanation.",
+      });
+    } finally {
+      setVoicing(false);
     }
   };
 
@@ -68,12 +94,21 @@ export default function ConceptExplainerPage() {
       )}
 
       {result && !loading && (
-        <Card className="animate-in fade-in zoom-in-95 duration-500 border-none shadow-2xl hover-lift bg-white">
-          <CardHeader className="border-b">
+        <Card className="animate-in fade-in zoom-in-95 duration-500 border-none shadow-2xl hover-lift bg-white overflow-hidden">
+          <CardHeader className="border-b flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-3 text-2xl font-headline">
               <Lightbulb className="h-6 w-6 text-accent fill-accent/20" />
               Explaining: {topic}
             </CardTitle>
+            <Button 
+              variant="outline" 
+              className="gap-2 font-bold" 
+              onClick={handleReadAloud}
+              disabled={voicing}
+            >
+              {voicing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+              Listen to Explanation
+            </Button>
           </CardHeader>
           <CardContent className="p-8 prose prose-blue lg:prose-xl max-w-none">
             <div className="whitespace-pre-wrap leading-relaxed text-slate-700">

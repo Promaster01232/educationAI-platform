@@ -1,21 +1,27 @@
+
 "use client";
 
 import { useState } from "react";
 import { smartNotesGenerator, SmartNotesGeneratorOutput } from "@/ai/flows/smart-notes-generator-flow";
+import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, PenTool, FileText, Copy, Check } from "lucide-react";
+import { Loader2, PenTool, FileText, Copy, Check, Volume2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SmartNotesPage() {
+  const { toast } = useToast();
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
+  const [voicing, setVoicing] = useState(false);
   const [result, setResult] = useState<SmartNotesGeneratorOutput | null>(null);
   const [copied, setCopied] = useState(false);
 
   const handleGenerate = async () => {
     if (!content.trim()) return;
     setLoading(true);
+    setResult(null);
     try {
       const response = await smartNotesGenerator({ text_content: content });
       setResult(response);
@@ -23,6 +29,26 @@ export default function SmartNotesPage() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReadAloud = async () => {
+    if (!result) return;
+    setVoicing(true);
+    try {
+      const response = await voiceStudio({ text: result.notes, mode: 'tts' });
+      if (response.audioDataUri) {
+        const audio = new Audio(response.audioDataUri);
+        audio.play();
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not generate voice for these notes.",
+      });
+    } finally {
+      setVoicing(false);
     }
   };
 
@@ -79,11 +105,22 @@ export default function SmartNotesPage() {
           ) : result ? (
             <Card className="h-full border-primary/30 shadow-lg">
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <div>
+                <div className="flex flex-col">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <FileText className="h-5 w-5 text-primary" /> Revision Notes
                   </CardTitle>
-                  <CardDescription>AI-generated summary</CardDescription>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="gap-2 h-7 px-2 text-[10px] font-bold" 
+                      onClick={handleReadAloud}
+                      disabled={voicing}
+                    >
+                      {voicing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+                      Listen
+                    </Button>
+                  </div>
                 </div>
                 <Button variant="outline" size="sm" onClick={copyToClipboard}>
                   {copied ? <Check className="h-4 w-4 text-green-500 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}

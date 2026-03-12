@@ -1,17 +1,21 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { aiDoubtSolver, DoubtSolverOutput } from "@/ai/flows/ai-doubt-solver-flow";
+import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle } from "lucide-react";
+import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle, Volume2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useToast } from "@/hooks/use-toast";
 
 function DoubtSolverContent() {
   const searchParams = useSearchParams();
   const cat = searchParams.get("cat") || "general";
+  const { toast } = useToast();
   
   const subjectName = cat === 'math' ? 'Mathematics' : 
                       cat === 'physics' ? 'Physics' : 
@@ -23,6 +27,7 @@ function DoubtSolverContent() {
 
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
+  const [voicing, setVoicing] = useState<string | null>(null);
   const [result, setResult] = useState<DoubtSolverOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,6 +35,7 @@ function DoubtSolverContent() {
     if (!question.trim()) return;
     setLoading(true);
     setError(null);
+    setResult(null);
     try {
       const response = await aiDoubtSolver({ questionText: `[Subject: ${subjectName}] ${question}` });
       setResult(response);
@@ -37,6 +43,27 @@ function DoubtSolverContent() {
       setError("Failed to solve doubt. Please try again later.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReadAloud = async (text: string, id: string) => {
+    setVoicing(id);
+    try {
+      const response = await voiceStudio({ text, mode: 'tts' });
+      if (response.audioDataUri) {
+        const audio = new Audio(response.audioDataUri);
+        audio.play();
+      } else {
+        throw new Error("No audio generated");
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not generate voice for this content.",
+      });
+    } finally {
+      setVoicing(null);
     }
   };
 
@@ -97,22 +124,42 @@ function DoubtSolverContent() {
 
       {result && (
         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Card className="hover-lift border-none shadow-lg">
-            <CardHeader className="bg-primary/5 rounded-t-lg">
+          <Card className="hover-lift border-none shadow-lg overflow-hidden">
+            <CardHeader className="bg-primary/5 rounded-t-lg flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-primary" /> Step-by-Step Solution
               </CardTitle>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="gap-2 font-bold text-xs" 
+                onClick={() => handleReadAloud(result.solution, 'sol')}
+                disabled={voicing === 'sol'}
+              >
+                {voicing === 'sol' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+                Listen
+              </Button>
             </CardHeader>
             <CardContent className="p-6 prose max-w-none prose-blue">
               <div className="whitespace-pre-wrap">{result.solution}</div>
             </CardContent>
           </Card>
 
-          <Card className="hover-lift border-none shadow-lg">
-            <CardHeader className="bg-accent/5 rounded-t-lg">
+          <Card className="hover-lift border-none shadow-lg overflow-hidden">
+            <CardHeader className="bg-accent/5 rounded-t-lg flex flex-row items-center justify-between">
               <CardTitle className="text-accent-foreground flex items-center gap-2">
                 <BrainCircuit className="h-5 w-5" /> Conceptual Explanation
               </CardTitle>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="gap-2 font-bold text-xs" 
+                onClick={() => handleReadAloud(result.explanation, 'exp')}
+                disabled={voicing === 'exp'}
+              >
+                {voicing === 'exp' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+                Listen
+              </Button>
             </CardHeader>
             <CardContent className="p-6 prose max-w-none prose-cyan">
               <div className="whitespace-pre-wrap">{result.explanation}</div>

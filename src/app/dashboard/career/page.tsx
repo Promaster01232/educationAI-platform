@@ -1,15 +1,18 @@
+
 "use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Target, Briefcase, FileUser, MessageSquare, Compass, Sparkles, ArrowRight, Loader2, BookOpen } from "lucide-react";
+import { Target, Briefcase, FileUser, MessageSquare, Compass, Sparkles, ArrowRight, Loader2, BookOpen, Volume2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getCareerRoadmap, CareerAdvisorOutput } from "@/ai/flows/ai-career-advisor-flow";
+import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 
 export default function AICareerPage() {
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [voicing, setVoicing] = useState(false);
   const [roadmap, setRoadmap] = useState<CareerAdvisorOutput | null>(null);
 
   const handleGetRoadmap = async () => {
@@ -33,6 +36,27 @@ export default function AICareerPage() {
       });
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleReadAloud = async () => {
+    if (!roadmap) return;
+    setVoicing(true);
+    try {
+      const fullText = `Roadmap: ${roadmap.roadmap}. Required Skills: ${roadmap.skillsToLearn.join(', ')}`;
+      const response = await voiceStudio({ text: fullText, mode: 'tts' });
+      if (response.audioDataUri) {
+        const audio = new Audio(response.audioDataUri);
+        audio.play();
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not generate voice for this roadmap.",
+      });
+    } finally {
+      setVoicing(false);
     }
   };
 
@@ -73,11 +97,22 @@ export default function AICareerPage() {
 
       {roadmap && (
         <Card className="animate-in zoom-in-95 duration-700 border-none shadow-2xl bg-white overflow-hidden">
-          <CardHeader className="bg-emerald-50/50 border-b p-8">
-            <CardTitle className="text-2xl flex items-center gap-3">
-              <Compass className="text-emerald-500" /> Your Software Developer Roadmap
-            </CardTitle>
-            <CardDescription>AI-generated curriculum based on current industry trends.</CardDescription>
+          <CardHeader className="bg-emerald-50/50 border-b p-8 flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-2xl flex items-center gap-3">
+                <Compass className="text-emerald-500" /> Your Software Developer Roadmap
+              </CardTitle>
+              <CardDescription>AI-generated curriculum based on current industry trends.</CardDescription>
+            </div>
+            <Button 
+              variant="outline" 
+              className="gap-2 font-bold border-emerald-200 text-emerald-700" 
+              onClick={handleReadAloud}
+              disabled={voicing}
+            >
+              {voicing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+              Listen to Roadmap
+            </Button>
           </CardHeader>
           <CardContent className="p-8 grid md:grid-cols-2 gap-12">
             <div className="space-y-6">

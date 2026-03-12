@@ -1,11 +1,13 @@
+
 "use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Globe, Languages, GraduationCap, ArrowRightLeft, Sparkles, BookCheck, Loader2, Copy, Check } from "lucide-react";
+import { Globe, Languages, GraduationCap, ArrowRightLeft, Sparkles, BookCheck, Loader2, Copy, Check, Volume2 } from "lucide-react";
 import { translateLanguage } from "@/ai/flows/ai-language-translator-flow";
+import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -15,12 +17,14 @@ export default function AILanguagePage() {
   const [from, setFrom] = useState("English");
   const [to, setTo] = useState("Hindi");
   const [loading, setLoading] = useState(false);
+  const [voicing, setVoicing] = useState(false);
   const [result, setResult] = useState("");
   const [copied, setCopied] = useState(false);
 
   const handleTranslate = async () => {
     if (!text.trim()) return;
     setLoading(true);
+    setResult("");
     try {
       const response = await translateLanguage({ text, from, to });
       setResult(response.translation);
@@ -32,6 +36,26 @@ export default function AILanguagePage() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReadAloud = async () => {
+    if (!result) return;
+    setVoicing(true);
+    try {
+      const response = await voiceStudio({ text: result, mode: 'tts' });
+      if (response.audioDataUri) {
+        const audio = new Audio(response.audioDataUri);
+        audio.play();
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not generate voice for this translation.",
+      });
+    } finally {
+      setVoicing(false);
     }
   };
 
@@ -108,7 +132,19 @@ export default function AILanguagePage() {
                 {result && (
                   <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-primary">AI Translation</label>
+                      <div className="flex items-center gap-4">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-primary">AI Translation</label>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 px-2 text-[10px] font-bold gap-1.5" 
+                          onClick={handleReadAloud}
+                          disabled={voicing}
+                        >
+                          {voicing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+                          Listen
+                        </Button>
+                      </div>
                       <Button variant="ghost" size="sm" onClick={handleCopy} className="h-7 px-2 text-[10px] font-bold gap-1.5">
                         {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                         {copied ? "Copied" : "Copy"}

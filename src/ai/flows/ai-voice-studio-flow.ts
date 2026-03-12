@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI Voice Studio for TTS and Voice Tutoring.
@@ -6,6 +7,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
+import wav from 'wav';
 
 const VoiceStudioInputSchema = z.object({
   text: z.string().describe('The text to convert to speech or the query for the tutor.'),
@@ -39,18 +41,71 @@ const aiVoiceStudioFlow = ai.defineFlow(
   },
   async (input) => {
     let responseText = input.text;
-    
+    let audioDataUri: string | undefined;
+
     if (input.mode === 'tutor') {
       const { output } = await tutorPrompt({ text: input.text });
       responseText = output!.response;
     }
 
-    // TTS implementation would typically go here using gemini-2.5-flash-preview-tts
-    // For now, we return the text response. 
-    // In a real scenario, we'd use the TTS model as shown in the developer instructions.
-    
+    // Generate Audio for the text (either the tutor's response or the input text in tts mode)
+    try {
+      const { media } = await ai.generate({
+        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            },
+          },
+        },
+        prompt: responseText,
+      });
+
+      if (media && media.url) {
+        const audioBuffer = Buffer.from(
+          media.url.substring(media.url.indexOf(',') + 1),
+          'base64'
+        );
+        const wavBase64 = await toWav(audioBuffer);
+        audioDataUri = 'data:audio/wav;base64,' + wavBase64;
+      }
+    } catch (e) {
+      console.error('TTS Generation failed:', e);
+      // In tutor mode, we still return the text even if audio fails
+    }
+
     return {
       response: responseText,
+      audioDataUri,
     };
   }
 );
+
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    let bufs = [] as any[];
+    writer.on('error', reject);
+    writer.on('data', function (d) {
+      bufs.push(d);
+    });
+    writer.on('end', function () {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
