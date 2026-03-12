@@ -1,17 +1,54 @@
-
 "use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Globe, Languages, GraduationCap, ArrowRightLeft, Sparkles, BookCheck } from "lucide-react";
+import { Globe, Languages, GraduationCap, ArrowRightLeft, Sparkles, BookCheck, Loader2, Copy, Check } from "lucide-react";
+import { translateLanguage } from "@/ai/flows/ai-language-translator-flow";
+import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AILanguagePage() {
+  const { toast } = useToast();
   const [text, setText] = useState("");
+  const [from, setFrom] = useState("English");
+  const [to, setTo] = useState("Hindi");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const handleTranslate = async () => {
+    if (!text.trim()) return;
+    setLoading(true);
+    try {
+      const response = await translateLanguage({ text, from, to });
+      setResult(response.translation);
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Translation Error",
+        description: "Could not translate text. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(result);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const swapLanguages = () => {
+    const temp = from;
+    setFrom(to);
+    setTo(temp);
+  };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
+    <div className="max-w-6xl mx-auto space-y-8 animate-page-in">
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-headline font-bold flex items-center gap-2">
@@ -21,80 +58,116 @@ export default function AILanguagePage() {
         </div>
       </section>
 
-      <div className="grid lg:grid-cols-[1fr_350px] gap-8">
+      <div className="grid lg:grid-cols-[1fr_380px] gap-8">
         <div className="space-y-6">
-          <Card className="glass-card border-none">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 pb-6">
+          <Card className="glass-card border-none bg-white shadow-xl">
+            <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 pb-6">
               <div className="flex items-center gap-4">
-                <Button variant="ghost" className="h-auto p-2 font-bold flex flex-col items-center">
-                  <span className="text-[10px] uppercase text-muted-foreground">From</span>
-                  <span>English</span>
+                <Select value={from} onValueChange={setFrom}>
+                  <SelectTrigger className="w-[140px] h-10 border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {["English", "Hindi", "French", "Spanish", "German", "Japanese"].map(l => (
+                      <SelectItem key={l} value={l}>{l}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                <Button variant="ghost" size="icon" onClick={swapLanguages} className="h-9 w-9 text-primary hover:bg-primary/10 rounded-full">
+                  <ArrowRightLeft className="h-4 w-4" />
                 </Button>
-                <ArrowRightLeft className="h-4 w-4 text-primary" />
-                <Button variant="ghost" className="h-auto p-2 font-bold flex flex-col items-center text-primary">
-                  <span className="text-[10px] uppercase text-muted-foreground">To</span>
-                  <span>Hindi</span>
-                </Button>
+
+                <Select value={to} onValueChange={setTo}>
+                  <SelectTrigger className="w-[140px] h-10 border-slate-200 font-bold text-primary">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {["English", "Hindi", "French", "Spanish", "German", "Japanese"].map(l => (
+                      <SelectItem key={l} value={l}>{l}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <Button size="sm" variant="outline" className="gap-2">
-                <Sparkles className="h-3 w-3" /> Auto-Detect
+              <Button size="sm" variant="outline" className="gap-2 h-9 border-slate-200 text-xs font-bold uppercase tracking-tighter">
+                <Sparkles className="h-3 w-3 text-primary" /> Auto-Detect
               </Button>
             </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              <div className="grid gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Input Text</label>
+            <CardContent className="pt-8 space-y-6">
+              <div className="grid gap-8">
+                <div className="space-y-3">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Input Text</label>
                   <Textarea 
                     placeholder="Enter word, phrase or paragraph..."
-                    className="min-h-[150px] bg-white/5 border-white/10 text-lg"
+                    className="min-h-[150px] bg-slate-50/50 border-slate-200 text-lg p-4 focus-visible:ring-primary/30"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">AI Translation</label>
-                  <div className="min-h-[150px] bg-primary/5 border border-primary/10 rounded-xl p-4 text-lg">
-                    {text ? "AI Translation will appear here..." : ""}
+                
+                {result && (
+                  <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-primary">AI Translation</label>
+                      <Button variant="ghost" size="sm" onClick={handleCopy} className="h-7 px-2 text-[10px] font-bold gap-1.5">
+                        {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                        {copied ? "Copied" : "Copy"}
+                      </Button>
+                    </div>
+                    <div className="min-h-[150px] bg-primary/[0.03] border border-primary/10 rounded-xl p-5 text-xl font-medium text-slate-800 leading-relaxed shadow-inner">
+                      {result}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
-              <Button className="w-full h-12 font-bold">Translate Now</Button>
+              <Button 
+                className="w-full h-14 font-bold text-lg shadow-xl shadow-primary/20 transition-all hover-lift active:scale-95" 
+                onClick={handleTranslate}
+                disabled={loading || !text.trim()}
+              >
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Translate Now"}
+              </Button>
             </CardContent>
           </Card>
         </div>
 
         <div className="space-y-6">
-          <Card className="glass-card border-none">
+          <Card className="glass-card border-none bg-white shadow-xl">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <BookCheck className="text-blue-400 h-5 w-5" /> Word of the Day
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 rounded-xl bg-white/5 border border-white/5 text-center">
-                <p className="text-2xl font-bold text-primary">Ephemeral</p>
-                <p className="text-[10px] text-muted-foreground italic mt-1">/əˈfem(ə)rəl/</p>
-                <p className="text-sm mt-3">Lasting for a very short time.</p>
-                <Button variant="ghost" className="text-xs text-primary mt-4 h-8">Add to Vocab List</Button>
+              <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-50 border border-blue-100/50 text-center space-y-1">
+                <p className="text-2xl font-bold text-primary">Eloquent</p>
+                <p className="text-xs text-muted-foreground italic mt-1">/ˈeləkwənt/</p>
+                <div className="h-px bg-blue-100 w-12 mx-auto my-4" />
+                <p className="text-sm leading-relaxed text-slate-600">Fluent or persuasive in speaking or writing.</p>
+                <Button variant="outline" className="text-xs font-bold text-primary mt-6 h-9 rounded-xl border-primary/20 hover:bg-primary/5">
+                  Add to My Vocab
+                </Button>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card border-none bg-accent/5">
+          <Card className="glass-card border-none bg-accent/5 shadow-xl hover-lift">
             <CardHeader>
               <CardTitle className="text-lg">Pronunciation Coach</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="p-4 rounded-xl bg-background/50 border border-white/5 flex items-center gap-4">
-                <div className="h-10 w-10 rounded-full bg-accent/20 flex items-center justify-center text-accent">
-                  <GraduationCap size={20} />
+              <div className="p-4 rounded-xl bg-white border border-slate-100 flex items-center gap-4 shadow-sm">
+                <div className="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                  <GraduationCap size={24} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold">Practice Session</p>
-                  <p className="text-[10px] text-muted-foreground">Improve your accent with AI.</p>
+                  <p className="text-sm font-bold">Accent Training</p>
+                  <p className="text-[10px] text-muted-foreground">Master {to} pronunciation with AI.</p>
                 </div>
               </div>
-              <Button className="w-full mt-4" variant="outline">Start Training</Button>
+              <Button className="w-full mt-4 h-11 font-bold" variant="outline" onClick={() => toast({ title: "Module Loading", description: "Preparing your pronunciation coach..." })}>
+                Start Training
+              </Button>
             </CardContent>
           </Card>
         </div>

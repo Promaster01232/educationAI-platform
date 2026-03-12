@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
@@ -6,17 +5,23 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PenTool, Sparkles, Copy, FileText, Languages, History, Loader2 } from "lucide-react";
+import { PenTool, Sparkles, Copy, FileText, History, Loader2, Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { writingAssistant } from "@/ai/flows/ai-writing-assistant-flow";
+import { useToast } from "@/hooks/use-toast";
 
 function WritingContent() {
   const searchParams = useSearchParams();
   const initialTool = searchParams.get("tool") || "essay";
+  const { toast } = useToast();
+  
   const [tool, setTool] = useState(initialTool);
+  const [tone, setTone] = useState("academic");
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  // Sync state with URL params when they change
   useEffect(() => {
     const currentTool = searchParams.get("tool");
     if (currentTool) {
@@ -24,12 +29,31 @@ function WritingContent() {
     }
   }, [searchParams]);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    if (!content.trim()) return;
     setLoading(true);
-    // Simulate AI generation
-    setTimeout(() => {
+    try {
+      const response = await writingAssistant({
+        tool: tool as any,
+        content,
+        tone,
+      });
+      setResult(response.result);
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: "AI was unable to process your request. Please try again.",
+      });
+    } finally {
       setLoading(false);
-    }, 2000);
+    }
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(result);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -41,17 +65,9 @@ function WritingContent() {
           </h1>
           <p className="text-muted-foreground">Professional AI assistance for essays, stories, and grammar.</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="gap-2">
-            <History className="h-4 w-4" /> History
-          </Button>
-          <Button variant="outline" size="sm" className="gap-2">
-            <FileText className="h-4 w-4" /> Templates
-          </Button>
-        </div>
       </section>
 
-      <div className="grid lg:grid-cols-[1fr_350px] gap-8">
+      <div className="grid lg:grid-cols-[1fr_400px] gap-8">
         <div className="space-y-6">
           <Card className="glass-card border-none">
             <CardHeader>
@@ -61,9 +77,9 @@ function WritingContent() {
             <CardContent className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Select Tool</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Select Tool</label>
                   <Select value={tool} onValueChange={setTool}>
-                    <SelectTrigger className="bg-white/5 border-white/10">
+                    <SelectTrigger className="bg-white/5 border-slate-200">
                       <SelectValue placeholder="Choose tool" />
                     </SelectTrigger>
                     <SelectContent>
@@ -76,9 +92,9 @@ function WritingContent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
-                  <Select defaultValue="academic">
-                    <SelectTrigger className="bg-white/5 border-white/10">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
+                  <Select value={tone} onValueChange={setTone}>
+                    <SelectTrigger className="bg-white/5 border-slate-200">
                       <SelectValue placeholder="Choose tone" />
                     </SelectTrigger>
                     <SelectContent>
@@ -92,32 +108,61 @@ function WritingContent() {
               </div>
               <Textarea
                 placeholder={tool === "grammar" ? "Paste your text here to check grammar..." : "Describe what you want the AI to write..."}
-                className="min-h-[300px] bg-white/5 border-white/10 focus-visible:ring-primary/50 text-lg leading-relaxed"
+                className="min-h-[250px] bg-slate-50/50 border-slate-200 focus-visible:ring-primary/50 text-base leading-relaxed p-4"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
-              <Button onClick={handleGenerate} className="w-full h-12 font-bold shadow-lg shadow-primary/20" disabled={loading || !content.trim()}>
+              <Button onClick={handleGenerate} className="w-full h-12 font-bold shadow-lg shadow-primary/20 transition-all hover-lift active:scale-95" disabled={loading || !content.trim()}>
                 {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
                 {loading ? "Generating..." : `Generate ${tool === "grammar" ? "Check" : "with AI"}`}
               </Button>
             </CardContent>
           </Card>
+
+          {result && (
+            <Card className="animate-in fade-in slide-in-from-top-4 duration-500 border-primary/20 bg-white shadow-xl">
+              <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50">
+                <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                  <FileText className="h-4 w-4" /> AI Result
+                </CardTitle>
+                <Button variant="ghost" size="sm" onClick={handleCopy} className="gap-2 font-bold text-xs h-8 px-3">
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Copied" : "Copy Result"}
+                </Button>
+              </CardHeader>
+              <CardContent className="p-8">
+                <div className="whitespace-pre-wrap text-slate-700 leading-relaxed text-lg font-medium">
+                  {result}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-6">
           <Card className="glass-card border-none bg-primary/5">
             <CardHeader>
-              <CardTitle className="text-sm uppercase tracking-widest text-primary">AI Writer Pro</CardTitle>
+              <CardTitle className="text-sm uppercase tracking-widest text-primary">Quick Templates</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 rounded-xl bg-background/50 border border-white/5 text-xs text-muted-foreground">
-                AI Writing tools help you structure your thoughts and improve your vocabulary.
+              <div className="p-4 rounded-xl bg-white/80 border border-slate-100 text-xs text-muted-foreground leading-relaxed shadow-sm">
+                Select a topic to quickly start drafting your next assignment.
               </div>
               <div className="grid gap-2">
-                <p className="text-xs font-bold">Recommended Topics:</p>
-                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5" onClick={() => setContent("Science in Everyday Life")}>Science in Everyday Life</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5" onClick={() => setContent("The Future of AI")}>The Future of AI</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8 hover:bg-white/5" onClick={() => setContent("Climate Change Impact")}>Climate Change Impact</Button>
+                {[
+                  { label: "Science in Everyday Life", prompt: "Write a detailed essay about the importance of science in our daily lives." },
+                  { label: "The Future of AI", prompt: "Generate a futuristic story about how AI will change education by 2050." },
+                  { label: "Climate Change Impact", prompt: "Summarize the major impacts of climate change on global agriculture." }
+                ].map((item) => (
+                  <Button 
+                    key={item.label}
+                    variant="ghost" 
+                    className="justify-start text-xs h-auto py-3 px-4 hover:bg-white border border-transparent hover:border-primary/10 transition-all text-left" 
+                    onClick={() => setContent(item.prompt)}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -129,7 +174,7 @@ function WritingContent() {
 
 export default function AIWritingPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex items-center justify-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
       <WritingContent />
     </Suspense>
   );
