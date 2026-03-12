@@ -30,7 +30,8 @@ import {
   BarChart3,
   Crown,
   ShieldCheck,
-  ArrowUpRight
+  ArrowUpRight,
+  Mic
 } from "lucide-react";
 import { useUser, useFirestore, updateDocumentNonBlocking, useCollection, useMemoFirebase } from "@/firebase";
 import { useEffect, useState, useMemo } from "react";
@@ -152,7 +153,7 @@ export default function ProfilePage() {
       <Card className="border-none bg-white shadow-[0_10px_50px_-15px_rgba(0,0,0,0.1)] rounded-[2.5rem] overflow-hidden">
         <CardContent className="p-0">
           {/* Header Section */}
-          <div className="p-8 md:p-12 flex flex-col md:row items-center gap-8 md:gap-12 text-center md:text-left bg-gradient-to-br from-white to-slate-50/30">
+          <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left bg-gradient-to-br from-white to-slate-50/30">
             <div className="relative">
               <div className="absolute inset-0 bg-primary/5 rounded-full scale-125 blur-xl animate-pulse" />
               <Avatar className="h-32 w-32 md:h-40 md:w-40 border-[6px] border-white shadow-2xl bg-white shrink-0">
@@ -314,7 +315,7 @@ export default function ProfilePage() {
 
       {/* Premium & usage Section */}
       <div className="grid md:grid-cols-3 gap-8">
-        <Card className="md:col-span-2 border-none bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-2xl rounded-[2.5rem] overflow-hidden relative group overflow-hidden">
+        <Card className="md:col-span-2 border-none bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-2xl rounded-[2.5rem] overflow-hidden relative group">
           <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:rotate-12 transition-transform duration-700">
             <Crown size={200} />
           </div>
@@ -332,7 +333,7 @@ export default function ProfilePage() {
               <PremiumBenefit icon={<PenTool className="text-amber-400" />} title="Advanced Writing" desc="Unlimited access to high-fidelity creative writing tools." />
             </div>
             
-            <div className="pt-4 border-t border-white/10 flex flex-col sm:row items-center justify-between gap-6">
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="space-y-2 w-full sm:w-1/2">
                 <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   <span>Premium Mastery</span>
