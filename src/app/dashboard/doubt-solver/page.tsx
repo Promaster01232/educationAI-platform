@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -42,36 +41,6 @@ type Message = {
   explanation?: string;
   timestamp: Date;
 };
-
-function Calculator({ onInput }: { onInput: (val: string) => void }) {
-  const keys = [
-    ['C', '(', ')', '/'],
-    ['7', '8', '9', '*'],
-    ['4', '5', '6', '-'],
-    ['1', '2', '3', '+'],
-    ['0', '.', '^', '=']
-  ];
-
-  return (
-    <div className="bg-slate-100/50 p-4 rounded-3xl border border-slate-200/50 space-y-3">
-      <div className="bg-slate-900 text-emerald-400 p-4 rounded-xl text-right font-mono text-2xl shadow-inner border-b-4 border-slate-800">
-        0
-      </div>
-      <div className="grid grid-cols-4 gap-2">
-        {keys.flat().map((key) => (
-          <Button
-            key={key}
-            variant={['/', '*', '-', '+', '=', 'C'].includes(key) ? "secondary" : "outline"}
-            className={`h-12 font-bold rounded-xl text-lg ${key === '=' ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white'}`}
-            onClick={() => key !== '=' && onInput(key)}
-          >
-            {key}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function DoubtSolverContent() {
   const searchParams = useSearchParams();
@@ -221,7 +190,7 @@ function DoubtSolverContent() {
                 <div className="relative">
                   <textarea 
                     placeholder="Enter your problem or equation..."
-                    className="w-full min-h-[100px] p-4 rounded-2xl bg-slate-50 border border-slate-100 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+                    className="w-full min-h-[150px] p-4 rounded-2xl bg-slate-50 border border-slate-100 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                   />
@@ -235,8 +204,6 @@ function DoubtSolverContent() {
                     <Mic size={18} /> Voice Input
                   </Button>
                 </div>
-
-                <Calculator onInput={(val) => setInput(prev => prev + val)} />
 
                 <Button 
                   className="w-full h-14 rounded-2xl font-bold text-lg shadow-xl shadow-primary/20 gap-2"
