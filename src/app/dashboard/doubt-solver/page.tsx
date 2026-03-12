@@ -1,21 +1,44 @@
+
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { aiDoubtSolver, DoubtSolverOutput } from "@/ai/flows/ai-doubt-solver-flow";
 import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Camera, Image as ImageIcon, Send, Loader2, BookOpen, AlertCircle, Volume2, Globe } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Loader2, 
+  Send, 
+  Volume2, 
+  Globe, 
+  Paperclip, 
+  Mic, 
+  MoreHorizontal,
+  Bot,
+  User as UserIcon,
+  ChevronLeft
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUser } from "@/firebase";
+
+type Message = {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  type?: 'text' | 'solution';
+  explanation?: string;
+  timestamp: Date;
+};
 
 function DoubtSolverContent() {
   const searchParams = useSearchParams();
   const cat = searchParams.get("cat") || "general";
   const { toast } = useToast();
+  const { user } = useUser();
+  const scrollRef = useRef<HTMLDivElement>(null);
   
   const subjectName = cat === 'math' ? 'Mathematics' : 
                       cat === 'physics' ? 'Physics' : 
@@ -25,26 +48,66 @@ function DoubtSolverContent() {
                       cat === 'geography' ? 'Geography' :
                       cat === 'economics' ? 'Economics' : 'Academic';
 
-  const [question, setQuestion] = useState("");
+  const [input, setInput] = useState("");
   const [language, setLanguage] = useState<'English' | 'Hindi'>('English');
   const [loading, setLoading] = useState(false);
   const [voicing, setVoicing] = useState<string | null>(null);
-  const [result, setResult] = useState<DoubtSolverOutput | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
 
-  const handleSolve = async () => {
-    if (!question.trim()) return;
+  useEffect(() => {
+    // Initial welcome message
+    setMessages([
+      {
+        id: 'welcome',
+        role: 'assistant',
+        content: `Hi! I'm your ${subjectName} Tutor. How can I help you learn today?`,
+        timestamp: new Date()
+      }
+    ]);
+  }, [subjectName]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = async () => {
+    if (!input.trim() || loading) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: input,
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInput("");
     setLoading(true);
-    setError(null);
-    setResult(null);
+
     try {
       const response = await aiDoubtSolver({ 
-        questionText: `[Subject: ${subjectName}] ${question}`,
+        questionText: `[Subject: ${subjectName}] ${input}`,
         language 
       });
-      setResult(response);
+
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: response.solution,
+        explanation: response.explanation,
+        type: 'solution',
+        timestamp: new Date()
+      };
+
+      setMessages(prev => [...prev, aiMessage]);
     } catch (err) {
-      setError("Failed to solve doubt. Please try again later.");
+      toast({
+        variant: "destructive",
+        title: "Tutor Unavailable",
+        description: "I'm having trouble connecting right now. Please try again.",
+      });
     } finally {
       setLoading(false);
     }
@@ -57,135 +120,158 @@ function DoubtSolverContent() {
       if (response.audioDataUri) {
         const audio = new Audio(response.audioDataUri);
         audio.play();
-      } else {
-        throw new Error("No audio generated");
       }
     } catch (err) {
       toast({
         variant: "destructive",
         title: "Voice Error",
-        description: "Could not generate voice for this content.",
+        description: "Could not generate voice audio.",
       });
     } finally {
       setVoicing(null);
     }
   };
 
-  const handleImageUpload = () => {
-    toast({ title: "Scan coming soon", description: "Camera/Photo integration is being updated." });
-  };
-
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
-      <section className="text-center space-y-4">
-        <h1 className="text-3xl font-headline font-bold">AI {subjectName} Solver</h1>
-        <p className="text-muted-foreground max-w-xl mx-auto">
-          Ask anything about {subjectName}. Get step-by-step solutions instantly in your preferred language.
-        </p>
-      </section>
-
-      <Card className="border-primary/20 shadow-xl overflow-hidden hover-lift bg-white/60 backdrop-blur-md">
-        <CardContent className="p-0">
-          <div className="p-6 space-y-4">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Ask Your Question</label>
-              <div className="flex items-center gap-2">
-                <Globe className="h-3 w-3 text-primary" />
-                <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
-                  <SelectTrigger className="w-[110px] h-8 text-[11px] font-bold border-none bg-slate-100 rounded-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="English">English</SelectItem>
-                    <SelectItem value="Hindi">Hindi</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+    <div className="max-w-4xl mx-auto h-[calc(100vh-12rem)] flex flex-col animate-page-in">
+      {/* Header */}
+      <Card className="rounded-t-[2.5rem] rounded-b-none border-none bg-white/80 backdrop-blur-md shadow-sm">
+        <CardContent className="p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shadow-inner">
+              <Bot size={28} />
             </div>
-            <Textarea
-              placeholder={`Type your ${subjectName} question here...`}
-              className="min-h-[150px] text-lg resize-none border-none focus-visible:ring-0 p-0 shadow-none bg-transparent"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-            <div className="flex items-center justify-between pt-4 border-t">
-              <div className="flex gap-2">
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary tap-scale" onClick={handleImageUpload}>
-                  <Camera className="h-5 w-5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary tap-scale" onClick={handleImageUpload}>
-                  <ImageIcon className="h-5 w-5" />
-                </Button>
-              </div>
-              <Button onClick={handleSolve} disabled={loading || !question.trim()} className="shadow-lg shadow-primary/25 rounded-xl font-bold">
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Solving...
-                  </>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4 mr-2" /> Solve Now
-                  </>
-                )}
-              </Button>
+            <div>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Chatting with:</p>
+              <h2 className="text-sm font-bold text-slate-900 leading-tight">PATHSHALA AI Tutor</h2>
             </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 rounded-full border border-slate-200">
+              <Globe className="h-3.5 w-3.5 text-primary" />
+              <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
+                <SelectTrigger className="h-5 w-[80px] border-none bg-transparent p-0 text-[11px] font-bold focus:ring-0">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="English">English</SelectItem>
+                  <SelectItem value="Hindi">Hindi</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400">
+              <MoreHorizontal size={20} />
+            </Button>
           </div>
         </CardContent>
       </Card>
 
-      {error && (
-        <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {result && (
-        <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Card className="hover-lift border-none shadow-lg overflow-hidden bg-white">
-            <CardHeader className="bg-primary/5 rounded-t-lg flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BookOpen className="h-5 w-5 text-primary" /> Step-by-Step Solution
-              </CardTitle>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="gap-2 font-bold text-xs" 
-                onClick={() => handleReadAloud(result.solution, 'sol')}
-                disabled={voicing === 'sol'}
+      {/* Chat Area */}
+      <div 
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto p-6 space-y-6 bg-gradient-to-b from-slate-50/50 to-white/50 scrollbar-hide"
+      >
+        {messages.map((msg) => (
+          <div 
+            key={msg.id} 
+            className={`flex items-end gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2 duration-300`}
+          >
+            <Avatar className="h-9 w-9 border shadow-sm shrink-0">
+              {msg.role === 'user' ? (
+                <>
+                  <AvatarImage src={user?.photoURL || ""} />
+                  <AvatarFallback className="bg-primary text-white"><UserIcon size={16} /></AvatarFallback>
+                </>
+              ) : (
+                <div className="h-full w-full bg-emerald-500 flex items-center justify-center text-white">
+                  <Bot size={18} />
+                </div>
+              )}
+            </Avatar>
+            
+            <div className={`flex flex-col gap-2 max-w-[80%] ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+              <div 
+                className={`p-4 rounded-3xl shadow-sm text-sm leading-relaxed ${
+                  msg.role === 'user' 
+                    ? 'bg-primary text-white rounded-br-none' 
+                    : 'bg-white border text-slate-700 rounded-bl-none'
+                }`}
               >
-                {voicing === 'sol' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
-                Listen
-              </Button>
-            </CardHeader>
-            <CardContent className="p-6 prose max-w-none prose-blue">
-              <div className="whitespace-pre-wrap leading-relaxed text-slate-700">{result.solution}</div>
-            </CardContent>
-          </Card>
+                <div className="whitespace-pre-wrap">{msg.content}</div>
+                
+                {msg.type === 'solution' && msg.explanation && (
+                  <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Teacher's Explanation:</p>
+                    <p className="text-xs italic text-slate-500 bg-slate-50 p-3 rounded-2xl">{msg.explanation}</p>
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex items-center gap-2 px-1">
+                <span className="text-[9px] text-muted-foreground font-medium">
+                  {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+                {msg.role === 'assistant' && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-6 w-6 text-slate-400 hover:text-primary"
+                    onClick={() => handleReadAloud(msg.content, msg.id)}
+                    disabled={voicing === msg.id}
+                  >
+                    {voicing === msg.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+        {loading && (
+          <div className="flex items-end gap-3 flex-row animate-in fade-in slide-in-from-bottom-2">
+            <div className="h-9 w-9 rounded-full bg-emerald-500 flex items-center justify-center text-white shrink-0">
+              <Bot size={18} />
+            </div>
+            <div className="bg-white border p-4 rounded-3xl rounded-bl-none shadow-sm flex items-center gap-2">
+              <div className="flex gap-1">
+                <div className="h-1.5 w-1.5 bg-slate-300 rounded-full animate-bounce" />
+                <div className="h-1.5 w-1.5 bg-slate-300 rounded-full animate-bounce [animation-delay:0.2s]" />
+                <div className="h-1.5 w-1.5 bg-slate-300 rounded-full animate-bounce [animation-delay:0.4s]" />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
-          <Card className="hover-lift border-none shadow-lg overflow-hidden bg-white">
-            <CardHeader className="bg-accent/5 rounded-t-lg flex flex-row items-center justify-between">
-              <CardTitle className="text-accent-foreground flex items-center gap-2 text-lg">
-                <BrainCircuit className="h-5 w-5" /> Conceptual Explanation
-              </CardTitle>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="gap-2 font-bold text-xs" 
-                onClick={() => handleReadAloud(result.explanation, 'exp')}
-                disabled={voicing === 'exp'}
-              >
-                {voicing === 'exp' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
-                Listen
-              </Button>
-            </CardHeader>
-            <CardContent className="p-6 prose max-w-none prose-cyan">
-              <div className="whitespace-pre-wrap leading-relaxed text-slate-700">{result.explanation}</div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      {/* Input Area */}
+      <Card className="rounded-b-[2.5rem] rounded-t-none border-none bg-white shadow-2xl relative z-10">
+        <CardContent className="p-4 pt-2">
+          <div className="flex items-center gap-2 bg-slate-50 rounded-[2rem] p-2 pr-3 border border-slate-100 shadow-inner group focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+            <Button variant="ghost" size="icon" className="text-slate-400 hover:text-primary transition-colors">
+              <Paperclip size={20} />
+            </Button>
+            <input 
+              placeholder="Type your question here..."
+              className="flex-1 bg-transparent border-none focus:outline-none text-sm font-medium text-slate-800 placeholder:text-slate-300 px-2"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            />
+            <Button variant="ghost" size="icon" className="text-slate-400 hover:text-primary transition-colors">
+              <Mic size={20} />
+            </Button>
+            <Button 
+              size="icon" 
+              className={`h-10 w-10 rounded-full shadow-lg transition-all ${
+                input.trim() ? 'bg-primary text-white shadow-primary/30 scale-100' : 'bg-slate-200 text-slate-400 scale-90'
+              }`}
+              onClick={handleSend}
+              disabled={loading || !input.trim()}
+            >
+              <Send size={18} className={input.trim() ? 'animate-in zoom-in' : ''} />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -193,36 +279,11 @@ function DoubtSolverContent() {
 export default function DoubtSolverPage() {
   return (
     <Suspense fallback={
-      <div className="flex items-center justify-center p-12">
+      <div className="flex items-center justify-center h-full">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     }>
       <DoubtSolverContent />
     </Suspense>
-  );
-}
-
-function BrainCircuit(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 4.5V10" />
-      <path d="M18 11V16" />
-      <path d="M6 11V16" />
-      <path d="M12 16V21" />
-      <path d="M12 10C10.8954 10 10 9.10457 10 8C10 6.89543 10.8954 6 12 6C13.1046 6 14 6.89543 14 8C14 9.10457 13.1046 10 12 10Z" />
-      <path d="M18 16C16.8954 16 16 15.1046 16 14C16 12.8954 16.8954 12 18 12C19.1046 12 20 12.8954 20 14C20 15.1046 19.1046 16 18 16Z" />
-      <path d="M6 16C4.89543 16 4 15.1046 4 14C4 12.8954 4.89543 12 6 12C7.10457 12 8 12.8954 8 14C8 15.1046 7.10457 16 6 16Z" />
-    </svg>
   );
 }
