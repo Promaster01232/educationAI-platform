@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview AI Voice Studio for TTS and Voice Tutoring.
@@ -6,7 +5,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
 import wav from 'wav';
 
 const VoiceStudioInputSchema = z.object({
@@ -29,7 +27,7 @@ const tutorPrompt = ai.definePrompt({
   name: 'voiceTutorPrompt',
   input: { schema: z.object({ text: z.string() }) },
   output: { schema: z.object({ response: z.string() }) },
-  prompt: `You are an AI Voice Tutor. Respond to the following student query concisely and clearly as if you are speaking to them.
+  prompt: `You are an AI Voice Tutor. Respond to the following student query concisely and clearly as if you are speaking to them. Keep your response brief as it will be read aloud.
 Query: {{{text}}}`,
 });
 
@@ -48,10 +46,10 @@ const aiVoiceStudioFlow = ai.defineFlow(
       responseText = output!.response;
     }
 
-    // Generate Audio for the text (either the tutor's response or the input text in tts mode)
+    // Generate Audio for the text
     try {
       const { media } = await ai.generate({
-        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        model: 'googleai/gemini-2.5-flash-preview-tts',
         config: {
           responseModalities: ['AUDIO'],
           speechConfig: {
@@ -64,16 +62,13 @@ const aiVoiceStudioFlow = ai.defineFlow(
       });
 
       if (media && media.url) {
-        const audioBuffer = Buffer.from(
-          media.url.substring(media.url.indexOf(',') + 1),
-          'base64'
-        );
+        const base64Data = media.url.split(',')[1] || media.url;
+        const audioBuffer = Buffer.from(base64Data, 'base64');
         const wavBase64 = await toWav(audioBuffer);
         audioDataUri = 'data:audio/wav;base64,' + wavBase64;
       }
     } catch (e) {
       console.error('TTS Generation failed:', e);
-      // In tutor mode, we still return the text even if audio fails
     }
 
     return {
@@ -96,12 +91,10 @@ async function toWav(
       bitDepth: sampleWidth * 8,
     });
 
-    let bufs = [] as any[];
+    let bufs: Buffer[] = [];
     writer.on('error', reject);
-    writer.on('data', function (d) {
-      bufs.push(d);
-    });
-    writer.on('end', function () {
+    writer.on('data', (d) => bufs.push(d));
+    writer.on('end', () => {
       resolve(Buffer.concat(bufs).toString('base64'));
     });
 
