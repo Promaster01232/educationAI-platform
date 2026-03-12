@@ -41,23 +41,18 @@ import {
   PenTool, 
   LayoutDashboard, 
   Search, 
-  Bell, 
   ChevronRight, 
   Calculator,
   LineChart,
   Calendar,
   Mic,
-  Globe,
   Settings,
   User,
   Crown,
-  ClipboardList,
-  Target,
   LogOut,
   Moon,
   Sun,
   Check,
-  Zap,
   GraduationCap,
   ShieldCheck,
   Briefcase
@@ -67,6 +62,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, useUser, initiateSignOut, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { doc, serverTimestamp } from "firebase/firestore";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navGroups = [
   {
@@ -167,7 +163,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (mounted && !isUserLoading && !user) {
       router.push("/");
     }
-    // Sync user profile to Firestore on login using non-blocking updates
     if (user && db && mounted) {
       const userRef = doc(db, "users", user.uid);
       setDocumentNonBlocking(userRef, {
@@ -308,9 +303,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex w-full items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-sidebar-accent/50 hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all outline-none group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:justify-center shadow-inner text-left">
-                  <div className="h-9 w-9 rounded-lg border border-primary/20 overflow-hidden shrink-0">
-                    <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/36/36`} alt="Avatar" className="w-full h-full object-cover" />
-                  </div>
+                  <Avatar className="h-9 w-9 rounded-lg border border-primary/20 shrink-0">
+                    <AvatarImage src={user?.photoURL || ""} />
+                    <AvatarFallback className="bg-slate-200 text-slate-400">
+                      <User size={18} />
+                    </AvatarFallback>
+                  </Avatar>
                   <div className="flex flex-col items-start min-w-0 group-data-[collapsible=icon]:hidden overflow-hidden">
                     <span className="text-xs font-bold text-slate-900 dark:text-sidebar-foreground truncate w-full">{user?.displayName || "Student"}</span>
                     <span className="text-[10px] text-slate-400 truncate w-full">{user?.email}</span>
@@ -383,9 +381,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
             <div className="ml-auto flex items-center gap-2.5">
               <Link href="/dashboard/profile" className="tap-scale">
-                <div className="h-8 w-8 rounded-lg border border-primary/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all duration-300">
-                  <img src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/32/32`} alt="Avatar" className="w-full h-full object-cover" />
-                </div>
+                <Avatar className="h-8 w-8 rounded-lg border border-primary/20 hover:border-primary/50 transition-all duration-300">
+                  <AvatarImage src={user?.photoURL || ""} />
+                  <AvatarFallback className="bg-slate-100 text-slate-400">
+                    <User size={16} />
+                  </AvatarFallback>
+                </Avatar>
               </Link>
             </div>
           </header>

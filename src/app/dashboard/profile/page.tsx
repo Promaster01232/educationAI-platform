@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, BookOpen, GraduationCap, Trophy, Settings, Mail, Calendar, MapPin, Loader2 } from "lucide-react";
+import { User, Mail, Calendar, Settings, Loader2 } from "lucide-react";
 import { useUser } from "@/firebase";
 import { useEffect, useState } from "react";
 import { 
@@ -51,10 +51,9 @@ export default function ProfilePage() {
     );
   }
 
-  // Get student details captured during signup or Google sign-in
   const displayName = user?.displayName || user?.email?.split('@')[0] || "Student";
   const userEmail = user?.email || (user?.isAnonymous ? "Guest Student" : "No email linked");
-  const userAvatar = user?.photoURL || `https://picsum.photos/seed/${user?.uid}/128/128`;
+  const userAvatar = user?.photoURL || "";
   const joinDate = user?.metadata.creationTime 
     ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) 
     : "Joining now";
@@ -82,12 +81,13 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-page-in">
-      {/* Profile Hero Card - Dynamically showing details from auth */}
       <Card className="glass-card border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden shadow-2xl">
         <CardContent className="p-8 pt-12 md:p-12 text-center md:text-left md:flex md:items-center md:gap-12">
           <Avatar className="h-32 w-32 mx-auto md:mx-0 border-4 border-white shadow-2xl hover:scale-105 transition-transform duration-500 cursor-pointer">
             <AvatarImage src={userAvatar} />
-            <AvatarFallback>{displayName[0]?.toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-slate-100 text-slate-400">
+              <User size={64} />
+            </AvatarFallback>
           </Avatar>
           <div className="space-y-4 mt-6 md:mt-0 flex-1">
             <div className="space-y-1">

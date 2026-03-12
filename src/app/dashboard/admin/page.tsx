@@ -58,6 +58,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const ADMIN_EMAIL = 'enterspaceindia@gmail.com';
 
@@ -68,7 +69,6 @@ export default function AdminPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Hardcoded Admin Email Check
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
@@ -202,9 +202,12 @@ export default function AdminPage() {
                   <TableRow key={u.id} className="group transition-colors">
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-lg border border-primary/10 overflow-hidden shadow-inner">
-                          <img src={u.profileImageUrl || `https://picsum.photos/seed/${u.id}/32/32`} alt="Avatar" className="w-full h-full object-cover" />
-                        </div>
+                        <Avatar className="h-8 w-8 rounded-lg border border-primary/10 overflow-hidden shadow-inner shrink-0">
+                          <AvatarImage src={u.profileImageUrl || ""} />
+                          <AvatarFallback className="bg-slate-100 text-slate-400">
+                            <UserIcon size={16} />
+                          </AvatarFallback>
+                        </Avatar>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-700">{u.name}</span>
                           {u.email === ADMIN_EMAIL && (
@@ -240,7 +243,7 @@ export default function AdminPage() {
                             <DialogContent className="max-w-md">
                               <DialogHeader>
                                 <DialogTitle className="flex items-center gap-2">
-                                  <UserIcon className="h-5 w-5 text-primary" /> Student Profile
+                                  <UserIcon size={20} className="text-primary" /> Student Profile
                                 </DialogTitle>
                                 <DialogDescription>Full record for {u.name}</DialogDescription>
                               </DialogHeader>
