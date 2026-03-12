@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -23,8 +24,11 @@ import {
   LineChart,
   BrainCircuit,
   PlusCircle,
-  Delete,
-  Equal
+  Book,
+  BookOpen,
+  Zap,
+  Activity,
+  Box
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,6 +50,7 @@ function DoubtSolverContent() {
   const searchParams = useSearchParams();
   const cat = searchParams.get("cat") || "general";
   const isMath = cat === 'math';
+  const isPhysics = cat === 'physics';
   const { toast } = useToast();
   const { user } = useUser();
   const db = useFirestore();
@@ -276,6 +281,161 @@ function DoubtSolverContent() {
                       </Button>
                       <Button variant="outline" className="rounded-xl font-bold">
                         Explain Step 4
+                      </Button>
+                      <Button variant="outline" className="rounded-xl font-bold">
+                        Practice Similar Problems
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Specialized Physics Solver UI
+  if (isPhysics) {
+    return (
+      <div className="max-w-7xl mx-auto space-y-6 animate-page-in pb-10">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-600/20">
+              <Zap size={28} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-headline font-bold">AI Physics Solver</h1>
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Advanced Logical Reasoning</p>
+            </div>
+          </div>
+          <Badge className="bg-emerald-500 text-white border-none h-8 px-4 font-bold">
+            <CheckCircle2 size={14} className="mr-2" /> Solved
+          </Badge>
+        </header>
+
+        <div className="grid lg:grid-cols-[480px_1fr] gap-8">
+          {/* Physics Input Panel */}
+          <div className="space-y-6">
+            <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white">
+              <CardHeader className="border-b bg-slate-50/50">
+                <CardTitle className="text-lg">Input Panel</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-6">
+                <div className="relative">
+                  <textarea 
+                    placeholder="Describe your physics problem (e.g. A block slides down a frictionless incline...)"
+                    className="w-full min-h-[120px] p-4 rounded-2xl bg-slate-50 border border-slate-100 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all resize-none"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="default" className="h-12 rounded-xl font-bold gap-2 bg-blue-600 hover:bg-blue-700 shadow-md">
+                    <Camera size={18} /> Upload Photo
+                  </Button>
+                  <Button variant="default" className="h-12 rounded-xl font-bold gap-2 bg-emerald-500 hover:bg-emerald-600 shadow-md">
+                    <Mic size={18} /> Voice Input
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="outline" className="h-12 rounded-xl font-bold gap-2 border-blue-200 text-blue-600 hover:bg-blue-50">
+                    <BookOpen size={18} /> Physics Formulas
+                  </Button>
+                  <Button variant="outline" className="h-12 rounded-xl font-bold gap-2 border-blue-200 text-blue-600 hover:bg-blue-50">
+                    <Activity size={18} /> Physics Constants
+                  </Button>
+                </div>
+
+                <div className="mt-4 p-8 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center min-h-[250px] relative group overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {/* Inclined Plane SVG Diagram Placeholder */}
+                  <svg width="200" height="150" viewBox="0 0 200 150" className="relative z-10 drop-shadow-sm">
+                    <path d="M 20 130 L 180 130 L 180 30 Z" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <rect x="80" y="70" width="30" height="20" transform="rotate(-32 95 80)" fill="gray" stroke="currentColor" strokeWidth="1" />
+                    <text x="40" y="100" fontSize="12" fill="currentColor">x</text>
+                    <text x="100" y="60" fontSize="12" fill="currentColor">x)</text>
+                    <line x1="95" y1="80" x2="95" y2="40" stroke="currentColor" strokeWidth="1" markerEnd="url(#arrow)" />
+                    <line x1="95" y1="80" x2="135" y2="80" stroke="currentColor" strokeWidth="1" markerEnd="url(#arrow)" />
+                  </svg>
+                </div>
+
+                <Button 
+                  className="w-full h-14 rounded-2xl font-bold text-lg shadow-xl shadow-blue-600/20 gap-2 bg-blue-600"
+                  onClick={handleSend}
+                  disabled={loading || !input.trim()}
+                >
+                  {loading ? <Loader2 className="animate-spin" /> : <Send size={20} />}
+                  {loading ? "Analyzing Forces..." : "Calculate Solution"}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Physics Solution Panel */}
+          <div className="space-y-6">
+            <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white min-h-[650px] flex flex-col">
+              <CardHeader className="border-b bg-blue-50/50">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <BrainCircuit className="text-blue-600" /> Step-Step Solution
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-8 flex-1">
+                {!lastSolution && !loading ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-30">
+                    <Box size={80} strokeWidth={1} />
+                    <p className="text-xl font-medium">Ready to solve physics problems.</p>
+                  </div>
+                ) : loading ? (
+                  <div className="h-full flex flex-col items-center justify-center space-y-6">
+                    <div className="relative">
+                      <div className="h-24 w-24 border-4 border-blue-600/10 border-t-blue-600 rounded-full animate-spin" />
+                      <Zap size={40} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-blue-600" />
+                    </div>
+                    <p className="font-bold text-slate-400 animate-pulse uppercase tracking-widest text-xs">AI Calculating Physics...</p>
+                  </div>
+                ) : (
+                  <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="space-y-6 text-slate-700">
+                      <div className="space-y-2">
+                        <p className="font-bold text-sm uppercase tracking-widest text-blue-600">1. Problem Analysis:</p>
+                        <p className="text-lg font-medium bg-slate-50 p-4 rounded-xl border border-slate-100">
+                          {messages[messages.length - 2]?.content}
+                        </p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <p className="font-bold text-sm uppercase tracking-widest text-blue-600">2. Given Data & Forces:</p>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-3 bg-blue-50/50 rounded-lg border border-blue-100 text-sm font-bold text-blue-800">Mass (m) = ? kg</div>
+                          <div className="p-3 bg-blue-50/50 rounded-lg border border-blue-100 text-sm font-bold text-blue-800">Gravity (g) = 9.8 m/s²</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="font-bold text-sm uppercase tracking-widest text-blue-600">3. Mathematical Derivation:</p>
+                        <div className="whitespace-pre-wrap leading-relaxed font-mono bg-slate-900 text-emerald-400 p-6 rounded-2xl shadow-inner text-sm">
+                          {lastSolution?.solution}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="font-bold text-sm uppercase tracking-widest text-blue-600">4. Final Verification:</p>
+                        <p className="italic text-slate-500 border-l-4 border-blue-600 pl-4 py-2">
+                          "{lastSolution?.explanation}"
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-3 pt-6 border-t">
+                      <Button variant="secondary" className="rounded-xl font-bold gap-2">
+                        <LineChart size={16} /> View Graph
+                      </Button>
+                      <Button variant="outline" className="rounded-xl font-bold">
+                        Explain Step 3
                       </Button>
                       <Button variant="outline" className="rounded-xl font-bold">
                         Practice Similar Problems
