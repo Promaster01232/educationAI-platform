@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
@@ -10,11 +11,15 @@ import { useSearchParams } from "next/navigation";
 import { writingAssistant } from "@/ai/flows/ai-writing-assistant-flow";
 import { voiceStudio } from "@/ai/flows/ai-voice-studio-flow";
 import { useToast } from "@/hooks/use-toast";
+import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection } from "firebase/firestore";
 
 function WritingContent() {
   const searchParams = useSearchParams();
   const initialTool = searchParams.get("tool") || "essay";
   const { toast } = useToast();
+  const { user } = useUser();
+  const db = useFirestore();
   
   const [tool, setTool] = useState(initialTool);
   const [tone, setTone] = useState("academic");
@@ -44,6 +49,20 @@ function WritingContent() {
         language
       });
       setResult(response.result);
+
+      // Log AI Activity
+      if (db && user?.uid) {
+        const activityRef = collection(db, "users", user.uid, "activity");
+        addDocumentNonBlocking(activityRef, {
+          type: 'writing-assistant',
+          title: `AI ${tool.charAt(0).toUpperCase() + tool.slice(1)} Created`,
+          description: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
+          timestamp: new Date().toISOString(),
+          language: language,
+          tone: tone
+        });
+      }
+
     } catch (err) {
       toast({
         variant: "destructive",

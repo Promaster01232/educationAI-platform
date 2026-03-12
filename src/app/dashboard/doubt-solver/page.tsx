@@ -22,7 +22,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection } from "firebase/firestore";
 
 type Message = {
   id: string;
@@ -38,6 +39,7 @@ function DoubtSolverContent() {
   const cat = searchParams.get("cat") || "general";
   const { toast } = useToast();
   const { user } = useUser();
+  const db = useFirestore();
   const scrollRef = useRef<HTMLDivElement>(null);
   
   const subjectName = cat === 'math' ? 'Mathematics' : 
@@ -55,7 +57,6 @@ function DoubtSolverContent() {
   const [messages, setMessages] = useState<Message[]>([]);
 
   useEffect(() => {
-    // Initial welcome message
     setMessages([
       {
         id: 'welcome',
@@ -102,6 +103,20 @@ function DoubtSolverContent() {
       };
 
       setMessages(prev => [...prev, aiMessage]);
+
+      // Log AI Activity
+      if (db && user?.uid) {
+        const activityRef = collection(db, "users", user.uid, "activity");
+        addDocumentNonBlocking(activityRef, {
+          type: 'doubt-solver',
+          title: `Doubt Solved (${subjectName})`,
+          description: input.substring(0, 50) + (input.length > 50 ? '...' : ''),
+          timestamp: new Date().toISOString(),
+          subject: subjectName,
+          language: language
+        });
+      }
+
     } catch (err) {
       toast({
         variant: "destructive",
