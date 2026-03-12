@@ -1,6 +1,7 @@
+
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -26,7 +27,10 @@ import {
   Sparkles,
   CheckCircle2,
   Zap,
-  BarChart3
+  BarChart3,
+  Crown,
+  ShieldCheck,
+  ArrowUpRight
 } from "lucide-react";
 import { useUser, useFirestore, updateDocumentNonBlocking, useCollection, useMemoFirebase } from "@/firebase";
 import { useEffect, useState, useMemo } from "react";
@@ -148,7 +152,7 @@ export default function ProfilePage() {
       <Card className="border-none bg-white shadow-[0_10px_50px_-15px_rgba(0,0,0,0.1)] rounded-[2.5rem] overflow-hidden">
         <CardContent className="p-0">
           {/* Header Section */}
-          <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left bg-gradient-to-br from-white to-slate-50/30">
+          <div className="p-8 md:p-12 flex flex-col md:row items-center gap-8 md:gap-12 text-center md:text-left bg-gradient-to-br from-white to-slate-50/30">
             <div className="relative">
               <div className="absolute inset-0 bg-primary/5 rounded-full scale-125 blur-xl animate-pulse" />
               <Avatar className="h-32 w-32 md:h-40 md:w-40 border-[6px] border-white shadow-2xl bg-white shrink-0">
@@ -165,8 +169,8 @@ export default function ProfilePage() {
                   <h1 className="text-3xl md:text-4xl font-headline font-bold text-slate-900 leading-tight">
                     {displayName}
                   </h1>
-                  <Badge className="bg-primary hover:bg-primary/90 text-white border-none px-4 py-1 rounded-full text-[10px] font-bold tracking-tight shadow-lg shadow-primary/20">
-                    Pro Member
+                  <Badge className="bg-gradient-to-r from-yellow-400 to-amber-600 hover:opacity-90 text-white border-none px-4 py-1 rounded-full text-[10px] font-bold tracking-tight shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+                    <Crown size={10} className="fill-white" /> Pathshala Pro
                   </Badge>
                 </div>
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-slate-400 font-medium">
@@ -230,7 +234,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Achievements Stats Bar - Now Dynamic */}
+          {/* Achievements Stats Bar - Dynamic */}
           <div className="px-8 md:px-12 pt-4 pb-8">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div className="space-y-3">
@@ -251,7 +255,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Dynamic Achievement Cards */}
-          <div className="px-8 md:px-12 pb-8">
+          <div className="px-8 md:px-12 pb-12">
              <div className="flex items-center justify-between mb-6">
                <h3 className="text-lg font-bold flex items-center gap-2">
                  <Zap className="text-amber-400 fill-amber-400/20" /> Your Academic Mastery
@@ -305,95 +309,118 @@ export default function ProfilePage() {
                </div>
              )}
           </div>
-
-          {/* Footer View All */}
-          <div className="px-8 md:px-12 pb-12">
-            <Button variant="ghost" className="w-full h-11 border border-slate-100 rounded-xl font-bold text-slate-400 hover:text-slate-900 transition-all tap-scale">
-              View Your Full Performance Graph
-            </Button>
-          </div>
         </CardContent>
       </Card>
 
-      {/* Profile Actions List */}
-      <Card className="border-none bg-white shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] rounded-[2.5rem] overflow-hidden">
-        <div className="divide-y divide-slate-50">
-          <Dialog open={isActivityOpen} onOpenChange={setIsActivityOpen}>
-            <DialogTrigger asChild>
-              <button className="w-full flex items-center justify-between p-6 md:px-8 hover:bg-slate-50/50 transition-all group tap-scale text-left">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
-                    <ListTodo className="text-slate-400" />
-                  </div>
-                  <span className="font-bold text-slate-700 group-hover:text-primary transition-colors">AI Activity Log</span>
+      {/* Premium & usage Section */}
+      <div className="grid md:grid-cols-3 gap-8">
+        <Card className="md:col-span-2 border-none bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-2xl rounded-[2.5rem] overflow-hidden relative group overflow-hidden">
+          <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:rotate-12 transition-transform duration-700">
+            <Crown size={200} />
+          </div>
+          <CardHeader className="p-8 md:p-10 pb-0">
+            <div className="flex items-center gap-3 text-amber-400 font-bold text-xs uppercase tracking-widest mb-2">
+              <ShieldCheck className="h-4 w-4" /> Pathshala Pro Benefits
+            </div>
+            <CardTitle className="text-3xl font-headline font-bold">Premium Status: Active</CardTitle>
+          </CardHeader>
+          <CardContent className="p-8 md:p-10 space-y-8">
+            <div className="grid sm:grid-cols-2 gap-6">
+              <PremiumBenefit icon={<Zap className="text-amber-400" />} title="Unlimited AI Doubts" desc="Instant solutions for all subjects without any daily limit." />
+              <PremiumBenefit icon={<Mic className="text-amber-400" />} title="Voice Tutoring" desc="Full access to real-time interactive vocal explanations." />
+              <PremiumBenefit icon={<BarChart3 className="text-amber-400" />} title="Deep Analysis" desc="Detailed weekly performance reports and weak area mapping." />
+              <PremiumBenefit icon={<PenTool className="text-amber-400" />} title="Advanced Writing" desc="Unlimited access to high-fidelity creative writing tools." />
+            </div>
+            
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:row items-center justify-between gap-6">
+              <div className="space-y-2 w-full sm:w-1/2">
+                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  <span>Premium Mastery</span>
+                  <span className="text-amber-400">85% Unlocked</span>
                 </div>
-                <ChevronRight className="h-5 w-5 text-slate-300 group-hover:translate-x-1 group-hover:text-primary transition-all" />
-              </button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px] h-[600px] flex flex-col p-0 overflow-hidden">
-              <DialogHeader className="p-6 pb-2">
-                <DialogTitle className="font-headline text-2xl flex items-center gap-2">
-                  <Activity className="text-primary" /> Your Learning Footprint
-                </DialogTitle>
-                <DialogDescription>Your recent interactions with Pathshala AI tools.</DialogDescription>
-              </DialogHeader>
-              <ScrollArea className="flex-1 p-6 pt-0">
-                {isActivityLoading ? (
-                  <div className="flex flex-col items-center justify-center h-full py-12 gap-3">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Scanning logs...</p>
-                  </div>
-                ) : activities && activities.length > 0 ? (
-                  <div className="space-y-4 pt-4">
-                    {activities.map((act) => (
-                      <div key={act.id} className="flex gap-4 p-4 rounded-2xl bg-slate-50/50 border border-slate-100/50 group hover:bg-white hover:shadow-md transition-all">
-                        <div className="h-10 w-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
-                          {act.type === 'doubt-solver' ? <Brain className="text-orange-400 h-5 w-5" /> : 
-                           act.type === 'quiz' ? <Trophy className="text-emerald-500 h-5 w-5" /> :
-                           <PenTool className="text-purple-400 h-5 w-5" />}
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-sm font-bold text-slate-800">{act.title}</p>
-                          <p className="text-xs text-slate-500 line-clamp-1">{act.description}</p>
-                          <div className="flex items-center gap-2 pt-1">
-                            <Clock className="h-3 w-3 text-slate-300" />
-                            <span className="text-[10px] text-slate-400 font-medium">{new Date(act.timestamp).toLocaleString()}</span>
-                            {act.subject && (
-                              <Badge variant="outline" className="text-[8px] h-3.5 px-1 bg-white border-slate-100">{act.subject}</Badge>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-full py-12 text-center space-y-4">
-                    <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-200">
-                      <Activity size={32} />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="font-bold text-slate-900">No activity yet</p>
-                      <p className="text-xs text-slate-500 max-w-[200px]">Start using AI tools to see your progress logs here.</p>
-                    </div>
-                  </div>
-                )}
-              </ScrollArea>
-              <DialogFooter className="p-6 pt-2">
-                <Button onClick={() => setIsActivityOpen(false)} className="w-full rounded-xl h-11 font-bold">Close Logs</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                <Progress value={85} className="h-1.5 bg-white/10" />
+              </div>
+              <Button asChild variant="outline" className="border-white/20 text-white hover:bg-white/5 rounded-xl font-bold gap-2 px-6 tap-scale shrink-0">
+                <Link href="/dashboard/premium">Manage Pro <ArrowUpRight size={14} /></Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
-          <ProfileListItem icon={<Trophy className="text-slate-400" />} label="Detailed Performance Graph" />
-          <ProfileListItem icon={<Settings className="text-slate-400" />} label="Privacy Settings" />
-          <ProfileListItem icon={<CircleUser className="text-slate-400" />} label="Security & Access" />
-        </div>
-      </Card>
+        <Card className="border-none bg-white shadow-xl rounded-[2.5rem] overflow-hidden flex flex-col">
+          <CardHeader className="p-8 pb-4">
+            <CardTitle className="text-lg">Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0 flex-1">
+            <div className="divide-y divide-slate-50">
+              <Dialog open={isActivityOpen} onOpenChange={setIsActivityOpen}>
+                <DialogTrigger asChild>
+                  <button className="w-full flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all group tap-scale text-left">
+                    <div className="flex items-center gap-4">
+                      <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
+                        <ListTodo className="text-slate-400" />
+                      </div>
+                      <span className="font-bold text-slate-700 group-hover:text-primary transition-colors">Activity Log</span>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-slate-300 group-hover:translate-x-1 group-hover:text-primary transition-all" />
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[500px] h-[600px] flex flex-col p-0 overflow-hidden">
+                  <DialogHeader className="p-6 pb-2">
+                    <DialogTitle className="font-headline text-2xl flex items-center gap-2">
+                      <Activity className="text-primary" /> Your Learning Footprint
+                    </DialogTitle>
+                    <DialogDescription>Your recent interactions with Pathshala AI tools.</DialogDescription>
+                  </DialogHeader>
+                  <ScrollArea className="flex-1 p-6 pt-0">
+                    {isActivityLoading ? (
+                      <div className="flex flex-col items-center justify-center h-full py-12 gap-3">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Scanning logs...</p>
+                      </div>
+                    ) : activities && activities.length > 0 ? (
+                      <div className="space-y-4 pt-4">
+                        {activities.map((act) => (
+                          <div key={act.id} className="flex gap-4 p-4 rounded-2xl bg-slate-50/50 border border-slate-100/50 group hover:bg-white hover:shadow-md transition-all">
+                            <div className="h-10 w-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
+                              {act.type === 'doubt-solver' ? <Brain className="text-orange-400 h-5 w-5" /> : 
+                               act.type === 'quiz' ? <Trophy className="text-emerald-500 h-5 w-5" /> :
+                               <PenTool className="text-purple-400 h-5 w-5" />}
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm font-bold text-slate-800">{act.title}</p>
+                              <p className="text-xs text-slate-500 line-clamp-1">{act.description}</p>
+                              <div className="flex items-center gap-2 pt-1">
+                                <Clock className="h-3 w-3 text-slate-300" />
+                                <span className="text-[10px] text-slate-400 font-medium">{new Date(act.timestamp).toLocaleString()}</span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center h-full py-12 text-center space-y-4">
+                        <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-200">
+                          <Activity size={32} />
+                        </div>
+                        <p className="text-xs text-slate-500">No activity logged yet.</p>
+                      </div>
+                    )}
+                  </ScrollArea>
+                </DialogContent>
+              </Dialog>
+
+              <ProfileListItem icon={<ShieldCheck className="text-slate-400" />} label="Privacy & Security" />
+              <ProfileListItem icon={<CircleUser className="text-slate-400" />} label="Account Settings" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
 
-function AchievementCard({ icon, title, desc, status, progress, reward, isSpecial }: any) {
+function AchievementCard({ icon, title, desc, status, progress, reward }: any) {
   return (
     <div className="bg-white border border-slate-50 rounded-2xl p-4 flex gap-4 hover:shadow-lg hover:shadow-slate-100/50 transition-all group">
       <div className="h-16 w-16 md:h-20 md:w-20 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shrink-0 shadow-inner">
@@ -434,9 +461,23 @@ function AchievementCard({ icon, title, desc, status, progress, reward, isSpecia
   );
 }
 
+function PremiumBenefit({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2">
+        <div className="h-6 w-6 rounded-full bg-white/5 flex items-center justify-center">
+          {icon}
+        </div>
+        <h4 className="text-sm font-bold text-slate-100">{title}</h4>
+      </div>
+      <p className="text-[11px] text-slate-400 leading-relaxed pl-8">{desc}</p>
+    </div>
+  );
+}
+
 function ProfileListItem({ icon, label }: { icon: React.ReactNode, label: string }) {
   return (
-    <button className="w-full flex items-center justify-between p-6 md:px-8 hover:bg-slate-50/50 transition-all group tap-scale text-left">
+    <button className="w-full flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all group tap-scale text-left">
       <div className="flex items-center gap-4">
         <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
           {icon}
